@@ -22,3 +22,10 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# tex2web output
+.generated/
+# generated design tokens
+packages/kolom-tokens/dist/
+# lighthouse ci
+.lighthouseci/
