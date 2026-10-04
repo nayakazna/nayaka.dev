@@ -1,0 +1,74 @@
+// @ts-check
+import { defineConfig, fontProviders } from 'astro/config';
+import svelte from '@astrojs/svelte';
+import mdx from '@astrojs/mdx';
+import sitemap from '@astrojs/sitemap';
+import { defaultLocale, locales } from './src/i18n/config.ts';
+import { isUnindexed } from './src/seo.ts';
+
+export default defineConfig({
+  site: 'https://nayaka.dev',
+  trailingSlash: 'always',
+  integrations: [
+    svelte(),
+    mdx(),
+    // hreflang alternates in the sitemap too; placeholders and fixtures left out (src/seo.ts)
+    sitemap({
+      i18n: { defaultLocale, locales: Object.fromEntries(locales.map((l) => [l, l])) },
+      filter: (page) => !isUnindexed(new URL(page).pathname),
+    }),
+  ],
+  i18n: {
+    locales: [...locales],
+    defaultLocale,
+    routing: { prefixDefaultLocale: false },
+  },
+  // hover/viewport prefetch; upgraded to speculation-rules prerender where supported
+  prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
+  experimental: { clientPrerender: true },
+  // the whole stylesheet is a few KB: inlining it removes the only render-blocking request
+  build: { inlineStylesheets: 'always' },
+  fonts: [
+    {
+      // body and interface. by Tokotype, Jakarta
+      provider: fontProviders.fontsource(),
+      name: 'Plus Jakarta Sans',
+      cssVariable: '--font-sans',
+      weights: [400, 600],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Arial', 'sans-serif'],
+    },
+    {
+      // display: headings, entry titles, the ribbon and the plates. a large x-height that sits level
+      // with Jakarta's, where a Garamond would look shrunken beside it
+      provider: fontProviders.fontsource(),
+      name: 'Newsreader',
+      cssVariable: '--font-serif',
+      weights: [400, 500],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Libertinus Mono',
+      cssVariable: '--font-mono',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['latin', 'latin-ext'],
+      fallbacks: ['monospace'],
+    },
+    {
+      // Aksara Jawa: only downloaded on pages that contain U+A980–A9DF
+      provider: fontProviders.fontsource(),
+      name: 'Noto Sans Javanese',
+      cssVariable: '--font-javanese',
+      weights: [400, 700],
+      styles: ['normal'],
+      subsets: ['javanese'],
+      unicodeRange: ['U+A980-A9DF'],
+      fallbacks: [],
+    },
+  ],
+});
