@@ -1,0 +1,77 @@
+%% kolom-palette.sty
+%% kolom colours and type, for non-beamer classes. xelatex/lualatex only.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kolom-palette}[2026/11/22 kolom colours and type]
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{kolom-palette}{Kolom needs XeLaTeX or LuaLaTeX}%
+    {The palette uses OpenType fonts. Compile with xelatex or lualatex.}
+\fi
+\RequirePackage{pgfopts}
+\RequirePackage{etoolbox}
+\RequirePackage{xcolor}
+
+\def\kolom@palette{lasem}
+\def\kolom@paper{mori}
+\newif\ifkolom@dark
+\pgfkeys{/kolompal/.cd,
+  palette/.store in=\kolom@palette, palette=lasem,
+  paper/.store in=\kolom@paper, paper=mori,
+  dark/.is if=kolom@dark, dark/.default=true,
+}
+\ProcessPgfPackageOptions{/kolompal}
+
+% colours: logic in kolom-colors.tex, values generated from tokens.json
+\input{kolom-colors.tex}
+
+% type: libertinus if present, else pagella, else mathpazo legacy
+\def\kolom@legacy{legacy}
+\IfFileExists{LibertinusMath-Regular.otf}{\def\kolom@math{libertinus}}{%
+  \IfFileExists{texgyrepagella-math.otf}{\def\kolom@math{pagella}}{%
+    \def\kolom@math{legacy}}}
+\ifx\kolom@math\kolom@legacy
+  \RequirePackage[sc]{mathpazo}
+  \RequirePackage[no-math]{fontspec}
+\else
+  \RequirePackage{fontspec}
+  \RequirePackage{unicode-math}
+\fi
+
+\def\kolom@tmp{libertinus}
+\ifx\kolom@math\kolom@tmp
+  \setmainfont{LibertinusSerif}[Extension=.otf,
+    UprightFont=*-Regular, ItalicFont=*-Italic,
+    BoldFont=*-Semibold, BoldItalicFont=*-SemiboldItalic,
+    Numbers={OldStyle,Proportional}]
+  \setmathfont{LibertinusMath-Regular.otf}
+\else
+  \setmainfont{texgyrepagella}[Extension=.otf,
+    UprightFont=*-regular, ItalicFont=*-italic,
+    BoldFont=*-bold, BoldItalicFont=*-bolditalic,
+    Numbers={OldStyle,Proportional}]
+  \ifx\kolom@math\kolom@legacy\else
+    \setmathfont{texgyrepagella-math.otf}
+  \fi
+\fi
+
+% empty hooks for sans/thin labels
+\providecommand\kolomsans{}
+\providecommand\kolomthin{}
+
+% small caps label, slightly letterspaced
+\newcommand\kolomkicker[1]{{\kolomsans\fontsize{10}{12}\selectfont
+  \addfontfeatures{LetterSpace=4}\scshape #1}}
+
+% mono for code: libertinus mono, else tex gyre cursor
+\IfFileExists{LibertinusMono-Regular.otf}{%
+  \setmonofont{LibertinusMono-Regular.otf}[Scale=MatchLowercase]}{%
+  \IfFileExists{texgyrecursor-regular.otf}{%
+    \setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular,
+      ItalicFont=*-italic, BoldFont=*-bold, BoldItalicFont=*-bolditalic,
+      Scale=MatchLowercase]}{}}
+
+\newcommand\kolompagecolor{%
+  \pagecolor{kolompaper}%
+  \color{kolomink}}
+
+\endinput

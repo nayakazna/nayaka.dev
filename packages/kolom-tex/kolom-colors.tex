@@ -1,0 +1,64 @@
+%% kolom-colors.tex
+%% the colour logic shared by kolom-palette.sty and beamerthemekolom.sty.
+%% the values live in kolom-palette-colors.tex, generated from
+%% packages/kolom-tokens/tokens.json (run `pnpm tokens`), so the PDFs and the
+%% website always use the same palette. expects \kolom@palette, \kolom@paper
+%% and \ifkolom@dark to be set by the caller's options.
+\input{kolom-palette-colors.tex}
+% old names, so nothing breaks
+\let\kolom@pal@red\kolom@pal@lasem
+\let\kolom@pal@vermilion\kolom@pal@lasem
+\let\kolom@pal@blue\kolom@pal@nila
+\let\kolom@pal@ultramarine\kolom@pal@nila
+\let\kolom@pal@green\kolom@pal@pandan
+\let\kolom@pal@verdigris\kolom@pal@pandan
+\let\kolom@pal@ochre\kolom@pal@soga
+\let\kolom@pal@black\kolom@pal@mangsi
+\ifkolom@dark
+  \definecolor{kolompaper}{HTML}{\kolom@paperD}
+  \definecolor{kolomink}{HTML}{\kolom@inkD}
+  \definecolor{kolommuted}{HTML}{\kolom@mutedD}
+  \definecolor{kolomrule}{HTML}{\kolom@ruleD}
+\else
+  \definecolor{kolomink}{HTML}{\kolom@inkL}
+  \definecolor{kolommuted}{HTML}{\kolom@mutedL}
+  % a ground for the tumpal mix until \kolompaper runs
+  \csname kolom@pap@\kolom@defaultpaper\endcsname
+  \definecolor{kolompaper}{HTML}{\kolom@papA}
+  \definecolor{kolomrule}{HTML}{\kolom@papB}
+\fi
+% dark dyes come from the tokens too (explicit, or derived there as A!55!white, B!45!white)
+\newcommand\kolom@usepalette{%
+  \ifkolom@dark
+    \definecolor{kolomaccent}{HTML}{\kolom@dyeAd}%
+    \definecolor{kolomnila}{HTML}{\kolom@dyeBd}%
+  \else
+    \definecolor{kolomaccent}{HTML}{\kolom@dyeA}%
+    \definecolor{kolomnila}{HTML}{\kolom@dyeB}%
+  \fi
+  \ifx\kolom@dyeO\@undefined
+    \colorlet{kolom@orn}{kolomaccent}%
+  \else
+    \ifkolom@dark\definecolor{kolom@orn}{HTML}{\kolom@dyeOd}%
+    \else\definecolor{kolom@orn}{HTML}{\kolom@dyeO}\fi
+  \fi
+  \colorlet{kolom@tum}{kolomnila!85!kolompaper}}
+\newcommand\kolompalette[1]{%
+  \@ifundefined{kolom@pal@#1}%
+    {\PackageError{kolom}{Unknown palette `#1'}%
+      {Use soga, lasem, nila, pandan or mangsi.}}%
+    {\let\kolom@dyeO\@undefined
+     \csname kolom@pal@#1\endcsname\kolom@usepalette}}
+\newcommand\kolompaper[1]{%
+  \@ifundefined{kolom@pap@#1}%
+    {\PackageError{kolom}{Unknown paper `#1'}%
+      {Use mori, kapas or sogan.}}%
+    {\csname kolom@pap@#1\endcsname
+     \ifkolom@dark\else
+       \definecolor{kolompaper}{HTML}{\kolom@papA}%
+       \definecolor{kolomrule}{HTML}{\kolom@papB}%
+       \colorlet{kolom@tum}{kolomnila!85!kolompaper}%
+     \fi}}
+\kolompalette{\kolom@palette}
+\kolompaper{\kolom@paper}
+\endinput
