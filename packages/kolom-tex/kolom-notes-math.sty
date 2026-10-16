@@ -1,0 +1,76 @@
+%% kolom-notes-math.sty
+%% maths, theorems and code for kolom notes
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kolom-notes-math}[2026/11/22 kolom notes maths helpers]
+\RequirePackage{kolom-palette}
+
+\newif\ifkolom@physics
+\pgfkeys{/kolommath/.cd,
+  physics/.is if=kolom@physics, physics/.default=true,
+}
+\ProcessPgfPackageOptions{/kolommath}
+\ifkolom@physics
+  \RequirePackage{physics}
+\fi
+
+% maths, units, tables
+\RequirePackage{mathtools}
+\RequirePackage{amssymb}
+\RequirePackage{bm}
+\RequirePackage{siunitx}
+\sisetup{detect-all, per-mode=symbol}
+\RequirePackage{booktabs}
+\RequirePackage{array}
+
+% theorems look like the beamer blocks: italic accent head, hairline, no box
+\RequirePackage{amsthm}
+% a hairline filling the rest of the head line, at half x-height. the forced
+% break after it puts the body on the next line (amsthm's \newline clashes with tufte)
+\newcommand\kolom@thmrule{{\color{kolomrule}%
+  \leaders\vrule height \dimexpr0.3ex+0.4pt\relax depth -0.3ex\hfill}}
+\newtheoremstyle{kolomthm}
+  {0.8em}{0.8em}{\itshape}{0pt}{\color{kolomaccent}\itshape}{}{0pt}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}\ \kolom@thmrule\penalty-10000\relax}
+\newtheoremstyle{kolomdef}
+  {0.8em}{0.8em}{\normalfont}{0pt}{\color{kolomaccent}\itshape}{}{0pt}
+  {\thmname{#1}\thmnumber{ #2}\thmnote{ (#3)}\ \kolom@thmrule\penalty-10000\relax}
+\theoremstyle{kolomthm}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{kolomdef}
+\newtheorem{definition}{Definition}[section]
+\newtheorem{example}{Example}[section]
+\newtheorem*{remark}{Remark}
+
+% proof: muted italic label, small square at the end
+\renewcommand\proofname{\textcolor{kolommuted}{Proof}}
+\renewcommand\qedsymbol{\textcolor{kolommuted}{\ensuremath{\square}}}
+
+% code
+\RequirePackage{listings}
+\lstdefinestyle{kolom}{
+  basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true, breaklines=true,
+  keywordstyle=\color{kolomaccent}, commentstyle=\itshape\color{kolommuted},
+  stringstyle=\color{kolomink},
+  numbers=left, numberstyle=\scriptsize\color{kolommuted}, numbersep=1em,
+  xleftmargin=1.9em, frame=l, rulecolor=\color{kolomrule},
+  aboveskip=0.6em, belowskip=0.6em}
+\lstset{style=kolom}
+
+% small caps run-in label
+\newcommand\kolomnote[1]{\par\noindent{\kolomkicker{#1}}\hspace{1em}}
+
+% maths shorthands. \providecommand so nothing clashes with physics
+\providecommand\vect[1]{\bm{#1}}
+\providecommand\dd{\mathrm{d}}
+\providecommand\E{\mathrm{e}}
+\providecommand\ii{\mathrm{i}}
+\makeatletter
+\@ifundefined{sgn}{\DeclareMathOperator\sgn{sgn}}{}
+\@ifundefined{Tr}{\DeclareMathOperator\Tr{Tr}}{}
+\makeatother
+
+\endinput
