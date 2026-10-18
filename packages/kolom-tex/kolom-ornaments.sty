@@ -1,0 +1,478 @@
+%% kolom-ornaments.sty
+%% geometric + maths ornaments for kolom.
+%% each one is a tikz pic at unit size (1 unit = 1cm):
+%%   \pic[scale=..] at (x,y) {kolom/<name>};
+%% line widths don't scale, so hairlines stay thin at any size.
+%%
+%% what's in here (and the maths behind it):
+%%   phyllotaxis   vogel's sunflower model, golden angle 137.508 deg   [-1,1]^2
+%%   ford          ford circles over p/q, q in [ford min,ford max]    [-.5,1.5]x[0,1]
+%%   golden        golden rectangles + fibonacci spiral                [0,1]x[0,.618]
+%%   cardioid      times table chords k*i mod n on a circle            [-1,1]^2
+%%   truchet       truchet tiles, quarter circle kind               [0,1]^2
+%%   hilbert       hilbert curve, order 4                [0,1]^2
+%%   sierpinski    sierpinski triangle (l-system), order 5            [0,1]x[0,.866] 
+%%   koch          koch snowflake, order 3                            [-.5,.5]x[-.58,.58]
+%%   lissajous     lissajous figure, a:b = 3:4                         [-1,1]^2
+%%   spirograph    hypotrochoid R=8, r=5, d=5                          [-1,1]^2
+%%   euclid        euclid I.1: equilateral triangle from two circles  [-1.5,1.5]x[-1,1]
+%%   dotgrid       dot grid with axes                        [0,1]^2
+%%   star          star polygon {n/k}, the per-section mark            [-1,1]^2
+%%   kawung        four petal lattice (batik kawung), dot in each middle  [-1,1]^2
+%%   kawungfill    one solid kawung, for borders                    [-1,1]^2
+%%   parang        diagonal S curves from tangent semicircles    [-1,1]^2
+%%   truntum       {8/3} stars on a lattice + dots           [-1,1]^2
+%%   rosette       8 petals from 8 circles, {8/3} star inside    [-1,1]^2
+%%   gunungan      the leaf that opens a play: rim, tree of curls, gate    [-1,1]^2
+%%   gareng        wayang clown-servant in profile, round, kuncung curl    [-1,1]^2
+%%   nakula        wayang hero in profile, long nose, gelung coil          [-1,1]^2
+%%   sawat         flame crown, fanned pointed tongues                [-.33,.96]x[-.62,.73]
+%%   tumpal        triangle border band with cecek dots          [-1,1]x[0,.21]
+%%   tumpalfill    one solid tumpal tooth, for borders                 [0,.5]x[0,.45]
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{kolom-ornaments}[2026/11/11 v0.1 Kolom geometric ornaments]
+\RequirePackage{tikz}
+\usetikzlibrary{lindenmayersystems,decorations.markings}
+
+% ---- styles (override to recolour everything at once) ----
+\providecolor{kolom@orn}{gray}{0.5}
+\providecolor{kolompaper}{gray}{1}
+\tikzset{
+  kolom/line/.style={draw=kolom@orn, line width=0.6pt, line cap=round, line join=round},
+  kolom/hair/.style={draw=kolom@orn, line width=0.3pt},
+  kolom/rosette line/.store in=\kolom@roslw, kolom/rosette line=0.4pt,
+  kolom/kawung n/.store in=\kolom@kawn, kolom/kawung n=3,
+  kolom/tumpal n/.store in=\kolom@tumpaln, kolom/tumpal n=9,
+  kolom/curl width/.store in=\kolom@curlw, kolom/curl width=0.3pt,
+  kolom/stripe/.store in=\kolom@stripe, kolom/stripe=0.4,
+  kolom/dot/.style={fill=kolom@orn, draw=none},
+  % params
+  kolom/times/.store in=\kolom@times, kolom/times=2,
+  kolom/points/.store in=\kolom@points, kolom/points=96,
+  kolom/star n/.store in=\kolom@starn, kolom/star n=7,
+  kolom/star k/.store in=\kolom@stark, kolom/star k=3,
+  kolom/tiles/.store in=\kolom@tiles, kolom/tiles=10,
+  kolom/seed/.store in=\kolom@seed, kolom/seed=1729,
+  kolom/dots/.store in=\kolom@dots, kolom/dots=320,
+  kolom/ford min/.store in=\kolom@fordmin, kolom/ford min=1,
+  kolom/ford max/.store in=\kolom@fordmax, kolom/ford max=12,
+}
+
+% ---- l-systems ----
+\pgfdeclarelindenmayersystem{kolom-hilbert}{%
+  \symbol{X}{\pgflsystemdrawforward}%
+  \rule{A -> +BF-AFA-FB+}%
+  \rule{B -> -AF+BFB+FA-}}
+\pgfdeclarelindenmayersystem{kolom-sierpinski}{%
+  \symbol{G}{\pgflsystemdrawforward}%
+  \rule{F -> F+G-F-G+F}%
+  \rule{G -> GG}}
+\pgfdeclarelindenmayersystem{kolom-koch}{%
+  \rule{F -> F-F++F-F}}
+
+% ---- pilin: the spiral curl that wayang and batik are built out of ----
+% \kolomcurl{x}{y}{dir}{turns}{r0}{r1}
+% an archimedean spiral, r = r0..r1 over `turns` revolutions, starting at
+% (x,y) and leaving it along `dir` degrees. because the tangent at the start
+% is `dir`, a curl continues a stem without a kink, which is what makes the
+% scrollwork look drawn rather than assembled.
+% pgfmath trig is in degrees, so a revolution is 360, not 2pi.
+\newcommand\kolomcurl[6]{%
+  \pgfmathsetmacro\kolom@ct{#4*360}%
+  \pgfmathsetmacro\kolom@cb{(#6-#5)/\kolom@ct}%
+  \pgfmathsetmacro\kolom@cph{#3-90}%
+  \pgfmathsetmacro\kolom@ccx{#1-#5*cos(\kolom@cph)}%
+  \pgfmathsetmacro\kolom@ccy{#2-#5*sin(\kolom@cph)}%
+  \draw[kolom/curl, smooth, samples=200, domain=0:\kolom@ct, variable=\t]
+    plot ({\kolom@ccx+(#5+\kolom@cb*\t)*cos(\kolom@cph+\t)},
+          {\kolom@ccy+(#5+\kolom@cb*\t)*sin(\kolom@cph+\t)});}
+% ---- band: a tapering spiral ribbon, as a closed path you can fill or clip ----
+% \kolom@band{x}{y}{dir}{turns}{r0}{r1}{w0}{w1}{sgn}
+% same spiral as \kolomcurl (starts at (x,y), leaves along `dir`, radius r0 -> r1
+% over `turns` revolutions), but with a width that tapers w0 -> w1, so it can be
+% filled. sgn = 1 curls counter-clockwise, -1 clockwise (the mirror image).
+% it's a path fragment: put it inside \fill or \clip. in a clip with the even-odd
+% rule it becomes a light cut-out in whatever solid is drawn after it.
+\newcommand\kolom@band[9]{%
+  plot[domain=0:(#4)*360, samples=64, smooth, variable=\t]
+    ({(#1)-(#5)*cos((#3)-90*(#9))
+       +((#5)+((#6)-(#5))*\t/((#4)*360)+((#7)+((#8)-(#7))*\t/((#4)*360))/2)*cos((#3)-90*(#9)+(#9)*\t)},
+     {(#2)-(#5)*sin((#3)-90*(#9))
+       +((#5)+((#6)-(#5))*\t/((#4)*360)+((#7)+((#8)-(#7))*\t/((#4)*360))/2)*sin((#3)-90*(#9)+(#9)*\t)})
+  -- plot[domain=(#4)*360:0, samples=64, smooth, variable=\t]
+    ({(#1)-(#5)*cos((#3)-90*(#9))
+       +((#5)+((#6)-(#5))*\t/((#4)*360)-((#7)+((#8)-(#7))*\t/((#4)*360))/2)*cos((#3)-90*(#9)+(#9)*\t)},
+     {(#2)-(#5)*sin((#3)-90*(#9))
+       +((#5)+((#6)-(#5))*\t/((#4)*360)-((#7)+((#8)-(#7))*\t/((#4)*360))/2)*sin((#3)-90*(#9)+(#9)*\t)})
+  -- cycle}
+\tikzset{kolom/solid/.style={fill=kolom@orn, draw=none, nonzero rule}}
+
+\tikzset{kolom/curl/.style={draw=kolom@orn, line width=\kolom@curlw,
+  line cap=round}}
+
+% the gunungan's leaf outline, as a path fragment: \draw[..] \kolom@leaf;
+\newcommand\kolom@leaf{%
+  (0,1) .. controls (0.24,0.66) and (0.58,0.36) .. (0.66,0)
+  .. controls (0.72,-0.40) and (0.54,-0.72) .. (0.30,-0.82)
+  -- (-0.30,-0.82)
+  .. controls (-0.54,-0.72) and (-0.72,-0.40) .. (-0.66,0)
+  .. controls (-0.58,0.36) and (-0.24,0.66) .. cycle}
+% a frond for the gunungan's tree: a stem leaves the spine at (0,y), runs out
+% `len` to the left and rolls under into a curl of radius r0
+\newcommand\kolom@frond[3]{% y, len, r0
+  \draw[kolom/curl] (0,#1) .. controls ({-0.25*#2},{#1+0.33*#2})
+    and ({-0.65*#2},{#1+0.4*#2}) .. ({-#2},{#1+0.2*#2});
+  \kolomcurl{-#2}{#1+0.2*#2}{209.7}{0.95}{#3}{0.015}}
+% kalung: the crescent collar under a wayang head, with three cecek hanging off it
+\newcommand\kolom@collar[3]{% left x, right x, y
+  \fill[kolom/solid] (#1,#3)
+    .. controls ({#1+0.16},{#3-0.22}) and ({#2-0.14},{#3-0.22}) .. (#2,#3)
+    .. controls ({#2-0.14},{#3-0.11}) and ({#1+0.16},{#3-0.11}) .. cycle;
+  \foreach \kolom@cx/\kolom@cy in {0/0.25,-0.13/0.21,0.13/0.21}
+    \fill[kolom/dot] ({(#1+#2)/2+\kolom@cx},{#3-\kolom@cy}) circle[radius=0.022];}
+
+\tikzset{
+% -- vogel: r = sqrt(k/N), theta = k * golden angle --
+kolom/phyllotaxis/.pic={
+  \foreach \k in {1,...,\kolom@dots}{
+    \pgfmathsetmacro\kor{sqrt(\k/\kolom@dots)}
+    \pgfmathsetmacro\kos{0.006+0.018*\kor}
+    % golden angle in 1e-4 deg, so the mod 360 happens in integers
+    \edef\koa{\the\numexpr \k*1375078 - ((\k*1375078 - 1800000)/3600000)*3600000\relax}%
+    \edef\koi{\the\numexpr (\koa - 5000)/10000\relax}%
+    \edef\kof{\the\numexpr 10000 + \koa - \koi*10000\relax}%
+    \edef\koa{\koi.\expandafter\@gobble\kof}%
+    \fill[kolom/dot] (\koa:\kor) circle[radius=\kos];
+  }
+},
+% -- ford circles: centre (p/q, 1/2q^2), radius 1/2q^2, gcd(p,q)=1 --
+kolom/ford/.pic={
+  \draw[kolom/hair] (-0.02,0) -- (1.02,0);
+  \foreach \q in {\kolom@fordmin,...,\kolom@fordmax}{
+    \foreach \p in {0,...,\q}{
+      \pgfmathtruncatemacro\kog{gcd(\p,\q)}
+      \ifnum\kog=1
+        \pgfmathsetmacro\rr{1/(2*\q*\q)}
+        \draw[kolom/line] ({\p/\q},\rr) circle[radius=\rr];
+      \fi
+    }
+  }
+},
+% -- golden rectangles + quarter arc fibonacci spiral --
+kolom/golden/.pic={
+  \draw[kolom/hair] (0,0) rectangle (1,0.6180);
+  \draw[kolom/hair] (0.0000,0.0000) rectangle (0.6180,0.6180);
+  \draw[kolom/hair] (0.6180,0.2361) rectangle (1.0000,0.6180);
+  \draw[kolom/hair] (0.7639,0.0000) rectangle (1.0000,0.2361);
+  \draw[kolom/hair] (0.6180,0.0000) rectangle (0.7639,0.1459);
+  \draw[kolom/hair] (0.6180,0.1459) rectangle (0.7082,0.2361);
+  \draw[kolom/hair] (0.7082,0.1803) rectangle (0.7639,0.2361);
+  \draw[kolom/hair] (0.7295,0.1459) rectangle (0.7639,0.1803);
+  \draw[kolom/hair] (0.7082,0.1459) rectangle (0.7295,0.1672);
+  \draw[kolom/line] (0.0000,0.0000) arc[start angle=180,end angle=90,radius=0.6180]
+    arc[start angle=90,end angle=0,radius=0.3820]
+    arc[start angle=0,end angle=-90,radius=0.2361]
+    arc[start angle=-90,end angle=-180,radius=0.1459]
+    arc[start angle=180,end angle=90,radius=0.0902]
+    arc[start angle=90,end angle=0,radius=0.0557]
+    arc[start angle=0,end angle=-90,radius=0.0344]
+    arc[start angle=-90,end angle=-180,radius=0.0213];
+},
+% -- times table on a circle: chord i -> k*i mod n (k=2 cardioid, k=3 nephroid) --
+kolom/cardioid/.pic={
+  \draw[kolom/hair] (0,0) circle[radius=1];
+  \foreach \i in {1,...,\kolom@points}{
+    \pgfmathsetmacro\koa{90+\i/\kolom@points*360}
+    \pgfmathsetmacro\kob{90+mod(\kolom@times*\i,\kolom@points)/\kolom@points*360}
+    \draw[kolom/hair] (\koa:1) -- (\kob:1);
+  }
+},
+% -- truchet tiles (seeded, so every compile looks the same) --
+kolom/truchet/.pic={
+  \pgfmathsetseed{\kolom@seed}
+  \pgfmathsetmacro\kou{1/\kolom@tiles}
+  \pgfmathtruncatemacro\m{\kolom@tiles-1}
+  \foreach \i in {0,...,\m}{
+    \foreach \j in {0,...,\m}{
+      \pgfmathtruncatemacro\flip{random(0,1)}
+      \begin{scope}[shift={(\i*\kou,\j*\kou)}]
+        \ifnum\flip=0
+          \draw[kolom/line] (\kou/2,0) arc[start angle=0,end angle=90,radius=\kou/2];
+          \draw[kolom/line] (\kou,\kou/2) arc[start angle=-90,end angle=-180,radius=\kou/2];
+        \else
+          \draw[kolom/line] (0,\kou/2) arc[start angle=-90,end angle=0,radius=\kou/2];
+          \draw[kolom/line] (\kou/2,0) arc[start angle=180,end angle=90,radius=\kou/2];
+        \fi
+      \end{scope}
+    }
+  }
+},
+% -- hilbert, order 4: side = 15 steps --
+kolom/hilbert/.pic={
+  \draw[kolom/line, lindenmayer system={kolom-hilbert, axiom=A, order=4,
+        step=1cm/15, angle=90}] lindenmayer system;
+},
+% -- sierpinski, order 5: side = 32 steps --
+kolom/sierpinski/.pic={
+  \draw[kolom/line, line width=0.4pt, rotate=0,
+        lindenmayer system={kolom-sierpinski, axiom=F+G+G, order=5,
+        step=1cm/32, angle=120}] lindenmayer system;
+},
+% -- koch snowflake, order 3 --
+kolom/koch/.pic={
+  \begin{scope}[shift={(-0.5,-0.2887)}]
+  \draw[kolom/line, lindenmayer system={kolom-koch, axiom=F++F++F, order=3,
+        step=1cm/27, angle=60}] lindenmayer system;
+  \end{scope}
+},
+% -- lissajous 3:4 --
+kolom/lissajous/.pic={
+  \draw[kolom/line, smooth, samples=400, domain=0:360, variable=\t]
+    plot ({sin(3*\t+90)},{sin(4*\t)});
+},
+% -- hypotrochoid: R=8, r=5, d=5 (closes after 5 turns) --
+kolom/spirograph/.pic={
+  \draw[kolom/line, line width=0.4pt, smooth, samples=1200, domain=0:1800, variable=\t]
+    plot ({(3*cos(\t)+5*cos(3*\t/5))/8},{(3*sin(\t)-5*sin(3*\t/5))/8});
+},
+% -- euclid, elements I.1 --
+kolom/euclid/.pic={
+  \draw[kolom/hair] (-0.5,0) circle[radius=1];
+  \draw[kolom/hair] ( 0.5,0) circle[radius=1];
+  \draw[kolom/line] (-0.5,0) -- (0.5,0) -- (0,0.8660) -- cycle;
+  \draw[kolom/hair, dashed] (0,-0.8660) -- (0,0.8660);
+  \foreach \p in {(-0.5,0),(0.5,0),(0,0.8660),(0,-0.8660)}
+    \fill[kolom/dot] \p circle[radius=0.025];
+},
+% -- dot grid with axes --
+kolom/dotgrid/.pic={
+  \foreach \i in {0,...,10}{\foreach \j in {0,...,10}{
+    \fill[kolom/dot] (\i/10,\j/10) circle[radius=0.008];}}
+  \draw[kolom/hair] (0,0) -- (1,0) (0,0) -- (0,1);
+},
+% -- rosette: 8 circles of radius 1/2, all through the centre, = 8 petals.
+%    {8/3} star inside, rim outside. the little flower in the header
+kolom/rosette/.pic={
+  \foreach \a in {0,45,...,315}
+    \draw[kolom/hair, line width=\kolom@roslw] (\a:0.5) circle[radius=0.5];
+  \draw[kolom/hair, line width=\kolom@roslw]
+    (0:0.5) \foreach \i in {1,...,8}{ -- ({135*\i}:0.5) } -- cycle;
+  \draw[kolom/hair, line width=\kolom@roslw] (0,0) circle[radius=1];
+  \fill[kolom/dot] (0,0) circle[radius=0.09];
+},
+% -- kawung: javanese four petal lattice. 4 ellipses round each node,
+%    tips touch the neighbours' tips, a dot (cecek) in the middle.
+%    underneath it's a square lattice, p4m symmetry
+kolom/kawung/.pic={
+  \pgfmathsetmacro\kolom@kc{2/\kolom@kawn}
+  \begin{scope}
+    \clip (-1,-1) rectangle (1,1);
+    \foreach \i in {1,...,\kolom@kawn}{\foreach \j in {1,...,\kolom@kawn}{
+      \begin{scope}[shift={(-1+\kolom@kc*\i-0.5*\kolom@kc, -1+\kolom@kc*\j-0.5*\kolom@kc)}]
+        \foreach \a in {0,90,180,270}
+          \draw[kolom/hair, rotate=\a] (0.25*\kolom@kc,0)
+            ellipse[x radius=0.25*\kolom@kc, y radius=0.135*\kolom@kc];
+        \fill[kolom/dot] (0,0) circle[radius=0.045*\kolom@kc];
+      \end{scope}}}
+  \end{scope}
+},
+% -- kawung, solid: one motif, 4 filled petals, hole in the middle for the cecek.
+%    the border version, small enough to sit in a row
+kolom/kawungfill/.pic={
+  \foreach \a in {0,90,180,270}
+    \fill[kolom@orn, rotate=\a] (0.5,0) ellipse[x radius=0.5, y radius=0.27];
+  \fill[kolompaper] (0,0) circle[radius=0.15];
+},
+% -- parang: diagonal bands of S curves. each S = 2 tangent semicircles (same
+%    arcs as a truchet tile), dot between neighbours, lerek line between bands.
+%    one translation along the diagonal repeats the whole thing
+kolom/parang/.pic={
+  \begin{scope}
+    \clip (-1,-1) rectangle (1,1);
+    \begin{scope}[rotate=45]
+      \foreach \r in {-5,...,5}{
+        \draw[kolom/hair] (-2,{\r*0.4+0.2}) -- (2,{\r*0.4+0.2});
+        \foreach \k in {-7,...,7}{
+          \begin{scope}[shift={({\k*0.32},{\r*0.4})}]
+            \draw[kolom/hair] (0,0.16) arc[start angle=90, end angle=270, radius=0.08]
+              arc[start angle=90, end angle=-90, radius=0.08];
+            \fill[kolom/dot] (0.16,0) circle[radius=0.018];
+          \end{scope}}}
+    \end{scope}
+  \end{scope}
+},
+% -- truntum: {8/3} star on every lattice node, dot on every midpoint.
+%    same star polygon as the footer mark, just used as batik
+kolom/truntum/.pic={
+  \begin{scope}
+    \clip (-1,-1) rectangle (1,1);
+    \foreach \i in {-3,...,3}{\foreach \j in {-3,...,3}{
+      \begin{scope}[shift={({0.5*\i+0.25*mod(\j,2)},{0.5*\j})}]
+        \draw[kolom/hair] (0:0.19) \foreach \m in {1,...,8}{ -- ({135*\m}:0.19) } -- cycle;
+        \fill[kolom/dot] (0,0) circle[radius=0.02];
+        \fill[kolom/dot] (0.25,0.25) circle[radius=0.018];
+      \end{scope}}}
+  \end{scope}
+},
+% -- sawat: the flame crown worn by kings and gods. tongues on a fan, each one
+%    wide at the shoulders, gathered to a point and curled sideways at the tip;
+%    the centre tongue is longest, so the silhouette peaks on the axis.
+kolom/sawat/.pic={
+  \foreach \kolom@sa in {-78,-64,...,78}{
+    \pgfmathsetmacro\kolom@sL{0.26+0.38*cos(\kolom@sa)}
+    \draw[kolom/hair]
+      ({\kolom@sa-4.6}:0.32)
+      .. controls ({\kolom@sa-2.6}:{0.32+0.44*\kolom@sL}) and
+                  ({\kolom@sa+7.0}:{0.32+0.92*\kolom@sL}) ..
+                  ({\kolom@sa+10.0}:{0.32+\kolom@sL})
+      .. controls ({\kolom@sa+14.0}:{0.32+0.80*\kolom@sL}) and
+                  ({\kolom@sa+1.0}:{0.32+0.36*\kolom@sL}) ..
+                  ({\kolom@sa+4.6}:0.32);
+  }
+  \draw[kolom/line] (0.32,0) arc[start angle=0,end angle=180,radius=0.32];
+  \fill[kolom/dot] (0,0) circle[radius=0.028];
+},
+% -- tumpal: the triangle border band. teeth on a baseline, cecek dots
+%    between them, a hairline underneath. [-1,1] wide, sits on y=0.
+kolom/tumpal/.pic={
+  \pgfmathsetmacro\kolom@tw{2/\kolom@tumpaln}
+  \pgfmathtruncatemacro\kolom@tlast{\kolom@tumpaln-1}
+  \foreach \kolom@ti in {0,...,\kolom@tlast}{
+    \pgfmathsetmacro\kolom@tx{-1+\kolom@tw*(\kolom@ti+0.5)}
+    \pgfmathsetmacro\kolom@ty{0.9*\kolom@tw}
+    \pgfmathsetmacro\kolom@td{0.055*\kolom@tw}
+    \draw[kolom/hair]
+      ({-1+\kolom@tw*\kolom@ti},0) -- (\kolom@tx,\kolom@ty)
+      -- ({-1+\kolom@tw*(\kolom@ti+1)},0);
+    \fill[kolom/dot] (\kolom@tx,\kolom@td) circle[radius=\kolom@td];
+  }
+  \draw[kolom/hair] (-1,0) -- (1,0);
+},
+% -- tumpalfill: one solid tooth, for borders and bullet marks
+kolom/tumpalfill/.pic={
+  \fill[kolom@orn] (0,0) -- (0.5,0) -- (0.25,0.45) -- cycle;
+},
+% ---- wayang: drawn like the rest of the file, a 0.6pt contour, hairline detail,
+% cecek dots, and the pilin curl. each figure gets one solid part, the coil of
+% hair (or the gate on the gunungan), the way a puppet's darkest leather reads
+% first against the screen.
+% -- gunungan: a lancet leaf with a double rim and a row of cecek between, a
+%    spine with three tiers of paired curls, the stepped gate at its foot.
+kolom/gunungan/.pic={
+  \begin{scope}[shift={(0,0.02)}]
+    \draw[kolom/line] \kolom@leaf;
+    \draw[kolom/hair] [shift={(0,-0.05)}, scale=0.88] \kolom@leaf;
+    \path[shift={(0,-0.025)}, scale=0.94, postaction={decorate},
+      decoration={markings, mark=between positions 0.02 and 0.98 step 0.032
+        with {\fill[kolom/dot] (0,0) circle[radius=0.012];}}]
+      (0,1) .. controls (0.24,0.66) and (0.58,0.36) .. (0.66,0)
+      .. controls (0.72,-0.40) and (0.54,-0.72) .. (0.30,-0.82)
+      -- (-0.30,-0.82)
+      .. controls (-0.54,-0.72) and (-0.72,-0.40) .. (-0.66,0)
+      .. controls (-0.58,0.36) and (-0.24,0.66) .. cycle;
+    \draw[kolom/hair] (0,0.78) -- (0,-0.40);
+    \fill[kolom/dot] (0,0.80) circle[radius=0.03];
+    % the tree: each curl leaves the spine and rolls over outward. drawn on
+    % the left, then mirrored
+    \foreach \kolom@sx in {1,-1}{
+      \begin{scope}[xscale=\kolom@sx, kolom/curl width=0.4pt]
+        \kolom@frond{0.50}{0.20}{0.055}
+        \kolom@frond{0.22}{0.29}{0.075}
+        \kolom@frond{-0.06}{0.36}{0.09}
+        \kolomcurl{-0.24}{-0.60}{170}{0.9}{0.09}{0.02}
+        \fill[kolom/dot] (-0.07,0.66) circle[radius=0.018];
+        \fill[kolom/dot] (-0.09,0.40) circle[radius=0.018];
+        \fill[kolom/dot] (-0.11,0.13) circle[radius=0.018];
+      \end{scope}}
+    % gate: two roofs, the body, a step, an arched door
+    \fill[kolom/solid]
+      (-0.07,-0.40) -- (0.07,-0.40) -- (0.13,-0.45) -- (0.16,-0.45) -- (0.24,-0.51)
+      -- (0.17,-0.51) -- (0.17,-0.73) -- (0.22,-0.73) -- (0.22,-0.77)
+      -- (-0.22,-0.77) -- (-0.22,-0.73) -- (-0.17,-0.73) -- (-0.17,-0.51)
+      -- (-0.24,-0.51) -- (-0.16,-0.45) -- (-0.13,-0.45) -- cycle;
+    \fill[kolompaper] (-0.045,-0.73) -- (-0.045,-0.63)
+      arc[start angle=180, end angle=0, radius=0.045] -- (0.045,-0.73) -- cycle;
+    % stalk and foot
+    \draw[kolom/line] (0,-0.82) -- (0,-0.94);
+    \draw[kolom/line] (-0.12,-0.97) -- (0.12,-0.97);
+  \end{scope}
+},
+% -- nakula: the hero, facing left and looking down. forehead and nose are one
+%    long line to a sharp tip, small lips, a pointed chin. an almond eye under
+%    a brow, the jamang band over the forehead, an ear curl, and the gelung,
+%    a big solid coil at the back of the head.
+kolom/nakula/.pic={
+  \begin{scope}[shift={(0.10,0.06)}, scale=1.08]
+    \draw[kolom/line] (0.05,0.59)
+      .. controls (-0.20,0.48) and (-0.58,0.16) .. (-0.88,-0.06)
+      .. controls (-0.76,-0.09) and (-0.62,-0.10) .. (-0.54,-0.12)
+      .. controls (-0.50,-0.13) and (-0.49,-0.17) .. (-0.50,-0.20)
+      .. controls (-0.47,-0.22) and (-0.46,-0.25) .. (-0.48,-0.28)
+      .. controls (-0.44,-0.38) and (-0.32,-0.42) .. (-0.20,-0.42)
+      .. controls (-0.14,-0.42) and (-0.12,-0.50) .. (-0.12,-0.68);
+    \draw[kolom/line] (0.05,0.59) arc[start angle=112, end angle=-40, radius=0.40]
+      .. controls (0.42,-0.20) and (0.30,-0.40) .. (0.30,-0.68);
+    % jamang: two arcs round the skull with cecek between
+    \draw[kolom/hair] (0.20,0.22) ++(152:0.33) arc[start angle=152, end angle=78, radius=0.33];
+    \draw[kolom/hair] (0.20,0.22) ++(150:0.26) arc[start angle=150, end angle=82, radius=0.26];
+    \foreach \kolom@a in {140,124,108,92}
+      \fill[kolom/dot] (0.20,0.22) ++(\kolom@a:0.295) circle[radius=0.014];
+    % brow and eye, tilted down along the nose
+    \begin{scope}[shift={(-0.30,0.15)}, rotate=-28]
+      \draw[kolom/hair] (-0.12,0.07) .. controls (-0.03,0.13) and (0.08,0.11) .. (0.14,0.05);
+      \draw[kolom/line, line width=0.45pt] (-0.11,0)
+        .. controls (-0.03,0.045) and (0.05,0.045) .. (0.11,0)
+        .. controls (0.03,-0.02) and (-0.05,-0.02) .. cycle;
+      \fill[kolom/dot] (0.01,0.012) circle[radius=0.016];
+    \end{scope}
+    \draw[kolom/hair] (-0.49,-0.24) -- (-0.43,-0.235);
+    % sumping: the ear, a curl with a dot
+    \begin{scope}[kolom/curl width=0.4pt]\kolomcurl{0.16}{-0.06}{90}{1.0}{0.07}{0.015}\end{scope}
+    % gelung: a solid bun at the back of the head, a light coil wound into it
+    \fill[kolom/solid] (0.40,0.40) circle[radius=0.20];
+    \begin{scope}[kolom/curl/.append style={draw=kolompaper}, kolom/curl width=0.9pt]
+      \kolomcurl{0.55}{0.40}{90}{1.6}{0.15}{0.02}
+    \end{scope}
+    \kolom@collar{-0.26}{0.44}{-0.60}
+  \end{scope}
+},
+% -- gareng: the servant-clown, soft where nakula is sharp. the same build
+%    (skull, one profile line, neck, collar) but every feature is a bulb: round
+%    brow, ball nose, a lower lip that drops. a round staring eye, and the
+%    kuncung, a solid curl of hair standing up and rolling forward.
+kolom/gareng/.pic={
+  \begin{scope}[shift={(0.08,0.0)}, scale=1.08]
+    \draw[kolom/line] (0.002,0.58)
+      .. controls (-0.18,0.56) and (-0.32,0.44) .. (-0.32,0.30)
+      .. controls (-0.32,0.24) and (-0.31,0.21) .. (-0.33,0.18)
+      .. controls (-0.52,0.22) and (-0.70,0.10) .. (-0.66,-0.03)
+      .. controls (-0.63,-0.13) and (-0.48,-0.13) .. (-0.40,-0.08)
+      .. controls (-0.46,-0.11) and (-0.50,-0.16) .. (-0.47,-0.20)
+      .. controls (-0.58,-0.26) and (-0.56,-0.38) .. (-0.44,-0.40)
+      .. controls (-0.38,-0.41) and (-0.36,-0.46) .. (-0.30,-0.50)
+      .. controls (-0.22,-0.52) and (-0.14,-0.54) .. (-0.12,-0.68);
+    \draw[kolom/line] (0.002,0.58) arc[start angle=115, end angle=-35, radius=0.42]
+      .. controls (0.44,-0.22) and (0.32,-0.40) .. (0.30,-0.68);
+    \draw[kolom/hair] (-0.27,0.33) .. controls (-0.20,0.40) and (-0.08,0.39) .. (-0.02,0.32);
+    \draw[kolom/line, line width=0.45pt] (-0.15,0.22) circle[radius=0.075];
+    \fill[kolom/dot] (-0.18,0.21) circle[radius=0.032];
+    \fill[kolom/dot] (-0.52,-0.05) circle[radius=0.018];
+    \draw[kolom/hair] (-0.47,-0.20) .. controls (-0.43,-0.22) .. (-0.38,-0.215);
+    \begin{scope}[kolom/curl width=0.4pt]\kolomcurl{0.20}{-0.06}{90}{1.0}{0.07}{0.015}\end{scope}
+    % kuncung: a tuft that stands up off the crown and rolls forward
+    \fill[kolom/solid] \kolom@band{0.107}{0.614}{100}{1.2}{0.15}{0.025}{0.075}{0.015}{1};
+    \kolom@collar{-0.26}{0.44}{-0.60}
+  \end{scope}
+},
+% -- star polygon {n/k} --
+kolom/star/.pic={
+  \draw[kolom/line, line width=0.5pt]
+    (90:1) \foreach \i in {1,...,\kolom@starn}{ -- ({90+360*\kolom@stark*\i/\kolom@starn}:1) } -- cycle;
+},
+}
+
+% shortcut: \kolomornament[<tikz options>]{<name>} for a standalone inline picture
+\newcommand\kolomornament[2][]{%
+  \tikz[baseline=0pt]{\pic[#1]{kolom/#2};}}
+
+\endinput
