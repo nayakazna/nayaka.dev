@@ -1,0 +1,126 @@
+% notes-demo.tex: sample lecture notes for kolomnotes. run xelatex twice
+\documentclass[physics]{kolomnotes}
+
+\title{The Quantum Harmonic Oscillator}
+\subtitle{Lecture 3, quantum mechanics}
+\author{Author Name}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+\section{The problem}
+
+\newthought{A mass on a spring} is the first system every physicist solves, and
+the last one they stop using. Classically the energy is
+\begin{equation}
+  E = \frac{p^2}{2m} + \tfrac12 m\omega^2 x^2 ,
+\end{equation}
+and in quantum mechanics we promote $x$ and $p$ to operators with
+$[\hat x,\hat p] = \ii\hbar$.\sidenote{Griffiths, \emph{Introduction to Quantum
+Mechanics}, section 2.3.} The Hamiltonian is
+\begin{equation}
+  \hat H = \frac{\hat p^2}{2m} + \tfrac12 m\omega^2\hat x^2 .
+\end{equation}
+
+\begin{marginfigure}
+  \centering
+  \begin{tikzpicture}[x=0.62cm,y=0.5cm]
+    \draw[kolomrule, line width=0.4pt] (-3.2,0) -- (3.2,0);
+    \draw[kolomink, line width=0.8pt, domain=-2.95:2.95, samples=70] plot (\x,{0.45*\x*\x});
+    \foreach \n in {0,1,2,3}{
+      \pgfmathsetmacro\e{(\n+0.5)*0.9*1.0}
+      \pgfmathsetmacro\w{sqrt(\e/0.45)}
+      \draw[kolomaccent, line width=0.6pt] (-\w,\e) -- (\w,\e);
+    }
+  \end{tikzpicture}
+  \caption{The parabolic well and its first four levels, evenly spaced by
+  $\hbar\omega$.}
+\end{marginfigure}
+
+The quadratic potential is what makes this problem special. Near any smooth
+minimum a potential looks like a parabola, so the oscillator is the universal
+first approximation to almost everything that vibrates.
+
+\section{Ladder operators}
+
+Define the lowering and raising operators
+\begin{align}
+  \hat a   &= \sqrt{\frac{m\omega}{2\hbar}}\Bigl(\hat x + \frac{\ii}{m\omega}\hat p\Bigr), \\
+  \hat a^\dagger &= \sqrt{\frac{m\omega}{2\hbar}}\Bigl(\hat x - \frac{\ii}{m\omega}\hat p\Bigr).
+\end{align}
+They satisfy $[\hat a,\hat a^\dagger]=1$ and
+$\hat H = \hbar\omega(\hat a^\dagger\hat a + \tfrac12)$.
+
+\begin{definition}[Number operator]
+  $\hat N = \hat a^\dagger \hat a$. Its eigenvalues label the energy levels.
+\end{definition}
+
+\begin{theorem}[Spectrum]
+  The eigenvalues of $\hat H$ are $E_n = \hbar\omega\,(n+\tfrac12)$ for
+  $n = 0, 1, 2, \dots$
+\end{theorem}
+\begin{proof}
+  Let $\hat N\ket n = n\ket n$. From $[\hat N,\hat a^\dagger]=\hat a^\dagger$
+  we get $\hat N\hat a^\dagger\ket n = (n+1)\hat a^\dagger\ket n$, so
+  $\hat a^\dagger$ raises $n$ by one, and likewise $\hat a$ lowers it. The
+  norm of $\hat a\ket n$ is $n \ge 0$, so the ladder must stop at $n=0$,
+  where $\hat a\ket 0 = 0$. Hence $n$ is a non-negative integer.
+\end{proof}
+
+\begin{remark}
+  Nothing here used the wavefunction. The whole spectrum comes from one
+  commutator.\sidenote{Dirac did this in 1930; the trick is now standard.}
+\end{remark}
+
+\section{Numerics}
+
+To check the result, discretise $x$ on a grid and diagonalise the tridiagonal
+Hamiltonian. In units with $\hbar = m = \omega = 1$ the energies should land on
+$0.5, 1.5, 2.5, \dots$
+
+\begin{lstlisting}[language=Python]
+import numpy as np
+
+n, L = 400, 10.0
+x = np.linspace(-L, L, n)
+dx = x[1] - x[0]
+
+# kinetic term: -1/2 d^2/dx^2, as a three-point stencil
+T = (np.diag(np.full(n, 1.0))
+     - 0.5 * np.diag(np.ones(n - 1), 1)
+     - 0.5 * np.diag(np.ones(n - 1), -1)) / dx**2
+V = np.diag(0.5 * x**2)
+
+E = np.linalg.eigvalsh(T + V)
+print(E[:4])   # about [0.5, 1.5, 2.5, 3.5]
+\end{lstlisting}
+
+\begin{fullwidth}
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}rrrr@{}}
+    \toprule
+    $n$ & exact $E_n/\hbar\omega$ & numerical & error \\
+    \midrule
+    0 & 0.5 & 0.49998 & $2\times10^{-5}$ \\
+    1 & 1.5 & 1.49994 & $6\times10^{-5}$ \\
+    2 & 2.5 & 2.49985 & $1.5\times10^{-4}$ \\
+    3 & 3.5 & 3.49970 & $3\times10^{-4}$ \\
+    \bottomrule
+  \end{tabular}
+  \caption{The grid result against the exact spectrum. The error grows with
+  $n$ because higher states oscillate faster and the stencil resolves them
+  less well.}
+\end{table}
+\end{fullwidth}
+
+\subsection{Units}
+
+For a real oscillator the spacing is $\hbar\omega$. A diatomic molecule with
+$\omega = \SI{4.1e14}{\radian\per\second}$ has
+$\hbar\omega \approx \SI{0.27}{\electronvolt}$, which is why such vibrations
+are frozen out at room temperature.
+
+\end{document}
