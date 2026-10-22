@@ -1,0 +1,546 @@
+%% beamerthemekolom.sty
+%% kolom, a beamer theme for lectures. any subject, maths or not
+%%
+%%   \documentclass[aspectratio=169]{beamer}
+%%   \usetheme[palette=lasem]{kolom}      % compile with XeLaTeX or LuaLaTeX
+%%
+%% 12 column grid. frame title hangs in cols 1-4, content goes in 5-12
+%%
+%% options
+%%   palette = lasem | soga | nila | pandan | mangsi   (default lasem)
+%%   paper   = mori | kapas | sogan                      (default mori)
+%%   \kolompalette{name}, \kolompaper{name}: swap colours mid-deck
+%%   dark                    light text on a dark indigo ground
+%%   ornament = light | full | none   (default light) full adds the tumpal/kawung
+%%                           border under the header, none drops the rosette
+%%                           and the title page border too
+%%   sectionopeners=false    no auto opener slides
+%%   sectionword = <text>    no longer shown, the opener's numeral says it. kept so old decks compile
+%%   contentsword = <text>   title of the contents slide (default "Contents")
+%%
+%% layouts
+%%   \begin{frame}{Title}          hanging title, the default
+%%   \begin{frame}[wide]{Title}    title on top, body gets all 12 cols
+%%   \begin{frame}[plain]\titlepage\end{frame}
+%%   \section{...}                 opener slide, comes with an ornament
+%%   pullquote environment         big quote, hanging mark
+%%   \spread[<label>]{<graphic>}{<caption>}   full bleed picture, caption in cols 1-4
+%%   \aside{...}                   margin note, bottom of the title column
+%%   \kolomsectionornament{name}   choose the ornament for the next opener
+%%   \kolomcontents                contents slide, one row per section
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthemekolom}[2026/11/11 v0.2 Kolom beamer theme]
+
+\RequirePackage{iftex}
+\ifPDFTeX
+  \PackageError{beamerthemekolom}{Kolom needs XeLaTeX or LuaLaTeX}%
+    {The theme uses OpenType fonts. Compile with xelatex or lualatex.}
+\fi
+\RequirePackage{pgfopts}
+\RequirePackage{etoolbox}
+\RequirePackage{kolom-ornaments}
+\usetikzlibrary{calc}
+
+%  options
+\newif\ifkolom@dark
+\newif\ifkolom@openers \kolom@openerstrue
+\newif\ifkolom@wide
+\pgfkeys{/kolom/.cd,
+  palette/.store in=\kolom@palette, palette=lasem,
+  paper/.store in=\kolom@paper, paper=mori,
+  dark/.is if=kolom@dark, dark/.default=true,
+  ornament/.store in=\kolom@ornament, ornament=light,
+  sectionopeners/.is if=kolom@openers, sectionopeners/.default=true,
+  sectionword/.store in=\kolom@sectionword, sectionword=Section,
+  contentsword/.store in=\kolom@contentsword, contentsword=Contents,
+}
+\ProcessPgfPackageOptions{/kolom}
+
+%  grid: 12 cols, 8mm outer margin, 4mm gutters
+\newlength\kolom@outer   \setlength\kolom@outer{8mm}
+\newlength\kolom@gutter  \setlength\kolom@gutter{4mm}
+\newlength\kolom@col
+\setlength\kolom@col{\dimexpr(\paperwidth-2\kolom@outer-11\kolom@gutter)/12\relax}
+\newlength\kolom@titlew   % cols 1-4
+\setlength\kolom@titlew{\dimexpr4\kolom@col+3\kolom@gutter\relax}
+\newlength\kolom@contentx % left edge of col 5
+\setlength\kolom@contentx{\dimexpr\kolom@outer+4\kolom@col+4\kolom@gutter\relax}
+\newlength\kolom@fullw
+\setlength\kolom@fullw{\dimexpr\paperwidth-2\kolom@outer\relax}
+\newlength\kolom@headh   \setlength\kolom@headh{13mm}
+\newlength\kolom@foot    \setlength\kolom@foot{10mm}
+\newlength\kolom@titletop\setlength\kolom@titletop{17mm}
+
+\edef\kolom@tmp{\noexpand\setbeamersize{%
+  text margin left=\the\kolom@contentx, text margin right=\the\kolom@outer}}
+\kolom@tmp
+\beamer@centeredfalse          % top aligned by default, no vertical centring
+\beamer@onlytextwidthtrue      % keeps columns inside the content area
+
+%  colour
+% colour = two separate picks, swap either whenever
+%   palette: the two dyes (accent + second one)
+%   paper:   the cloth it's printed on, light mode only
+% set as pkg options or call these anywhere in the deck:
+%   \kolompalette{<name>}    \kolompaper{<name>}
+% values are meant to look like dyes, not screen colours
+
+% colours: logic in kolom-colors.tex, values generated from tokens.json
+\input{kolom-colors.tex}
+
+\setbeamercolor{background canvas}{bg=kolompaper}
+\setbeamercolor{normal text}{fg=kolomink, bg=kolompaper}
+\setbeamercolor{structure}{fg=kolomaccent}
+\setbeamercolor{alerted text}{fg=kolomaccent}
+\setbeamercolor{example text}{fg=kolommuted}
+\setbeamercolor{frametitle}{fg=kolomink}
+\setbeamercolor{title}{fg=kolomink}
+\setbeamercolor{block title}{fg=kolomaccent}
+\setbeamercolor{block title alerted}{fg=kolomaccent}
+\setbeamercolor{block title example}{fg=kolommuted}
+\setbeamercolor{footnote}{fg=kolommuted}
+\setbeamercolor{footnote mark}{fg=kolomaccent}
+\setbeamercolor{caption name}{fg=kolomaccent}
+\setbeamercolor{bibliography entry author}{fg=kolomink}
+\setbeamercolor{bibliography entry note}{fg=kolommuted}
+\setbeamercolor{bibliography entry location}{fg=kolommuted}
+
+%  type
+%  body font: libertinus (text + math) if you have it, else tex gyre pagella
+%  + pagella math, else pagella text with mathpazo maths (last resort).
+%  labels, folios, numerals all use the same serif so it's one family.
+%  want something else? \setmainfont / \setmathfont after \usetheme, or
+%  \renewcommand\kolomsans{\sffamily} for a sans on labels.
+\usefonttheme{professionalfonts}
+\usefonttheme{serif}
+\def\kolom@legacy{legacy}
+\IfFileExists{LibertinusMath-Regular.otf}{\def\kolom@math{libertinus}}{%
+  \IfFileExists{texgyrepagella-math.otf}{\def\kolom@math{pagella}}{%
+    \def\kolom@math{legacy}}}
+\ifx\kolom@math\kolom@legacy
+  \RequirePackage[sc]{mathpazo}
+  \RequirePackage[no-math]{fontspec}
+\else
+  \RequirePackage{fontspec}
+  \RequirePackage{unicode-math}
+\fi
+
+\def\kolom@tmp{libertinus}
+\ifx\kolom@math\kolom@tmp
+  \setmainfont{LibertinusSerif}[Extension=.otf,
+    UprightFont=*-Regular, ItalicFont=*-Italic,
+    BoldFont=*-Semibold, BoldItalicFont=*-SemiboldItalic,
+    Numbers={OldStyle,Proportional}]
+  \setmathfont{LibertinusMath-Regular.otf}
+\else
+  \setmainfont{texgyrepagella}[Extension=.otf,
+    UprightFont=*-regular, ItalicFont=*-italic,
+    BoldFont=*-bold, BoldItalicFont=*-bolditalic,
+    Numbers={OldStyle,Proportional}]
+  \ifx\kolom@math\kolom@legacy\else
+    \setmathfont{texgyrepagella-math.otf}
+  \fi
+\fi
+
+% \kolomsans / \kolomthin: empty hooks, baiknya jgn diapa-apakan
+\providecommand\kolomsans{}
+\providecommand\kolomthin{}
+
+% small caps label, slightly letterspaced
+\newcommand\kolomkicker[1]{{\kolomsans\fontsize{10}{12}\selectfont
+  \addfontfeatures{LetterSpace=4}\scshape #1}}
+
+% mono for code: libertinus mono, else tex gyre cursor. ini font goated cok
+\IfFileExists{LibertinusMono-Regular.otf}{%
+  \setmonofont{LibertinusMono-Regular.otf}[Scale=MatchLowercase]}{%
+  \IfFileExists{texgyrecursor-regular.otf}{%
+    \setmonofont{texgyrecursor}[Extension=.otf, UprightFont=*-regular,
+      ItalicFont=*-italic, BoldFont=*-bold, BoldItalicFont=*-bolditalic,
+      Scale=MatchLowercase]}{}}
+
+\setbeamerfont{normal text}{size=\fontsize{12}{16.5}\selectfont}
+\setbeamerfont{frametitle}{size=\fontsize{20}{23}\selectfont}
+\setbeamerfont{framesubtitle}{size=\fontsize{12}{14.5}\selectfont, shape=\itshape}
+\setbeamerfont{title}{size=\fontsize{30}{33}\selectfont}
+\setbeamerfont{subtitle}{size=\fontsize{15}{18}\selectfont, shape=\itshape}
+\setbeamerfont{footnote}{size=\fontsize{9}{11}\selectfont}
+\setbeamerfont{aside}{size=\fontsize{9.5}{12}\selectfont}
+\setbeamerfont{itemize/enumerate subbody}{size=\fontsize{11}{14.5}\selectfont}
+\setbeamerfont{caption}{size=\fontsize{10}{12.5}\selectfont}
+
+\setbeamertemplate{navigation symbols}{}
+
+%  opener ornament bookkeeping
+\def\kolom@orn@default{%
+  \ifcase\value{section} euclid\or kawung\or phyllotaxis\or parang\or golden\or
+    cardioid\or truntum\or truchet\or ford\or spirograph\or sierpinski\or
+    koch\or gunungan\or sawat\or gareng\or nakula\else lissajous\fi}
+\let\kolom@orn@next\@empty
+\newcommand\kolomsectionornament[1]{\gdef\kolom@orn@next{#1}}
+% shifts so each pic's centre sits at (0,0). only pics drawn away from the
+% origin need an entry; the ones drawn around it already are centred.
+\def\kolom@off@ford{(-0.5,-0.5)}      \def\kolom@off@golden{(-0.5,-0.309)}
+\def\kolom@off@truchet{(-0.5,-0.5)}    \def\kolom@off@hilbert{(-0.5,-0.5)}
+\def\kolom@off@dotgrid{(-0.5,-0.5)}    \def\kolom@off@sierpinski{(-0.5,-0.433)}
+\def\kolom@off@sawat{(-0.315,-0.055)}
+% \kolomcentredornament[<pic options>]{<name>}  (use inside a tikzpicture)
+% unit-width ones get doubled so everything spans roughly [-1,1]
+\def\kolom@mul@euclid{0.67}\def\kolom@mul@golden{2}   \def\kolom@mul@truchet{2}
+\def\kolom@mul@hilbert{2} \def\kolom@mul@dotgrid{2}  \def\kolom@mul@sierpinski{2}
+\def\kolom@mul@koch{1.7}
+\newcommand\kolomcentredornament[2][]{%
+  \edef\kolom@tmp{\expandafter\ifx\csname kolom@off@#2\endcsname\relax
+    (0,0)\else\csname kolom@off@#2\endcsname\fi}%
+  \edef\kolom@mul{\expandafter\ifx\csname kolom@mul@#2\endcsname\relax
+    1\else\csname kolom@mul@#2\endcsname\fi}%
+  \begin{scope}[#1]\begin{scope}[scale=\kolom@mul]
+    \pic[transform shape] at \kolom@tmp {kolom/#2};
+  \end{scope}\end{scope}}
+
+%  headline: section name + running title on a hairline.
+%  over the content col hangs the cantor set, iterations 0-1:
+%  cut the middle third out of every segment, repeat.
+\def\kolom@cantor{0/0.0000/1.0000,1/0.0000/0.3333,1/0.6667/1.0000,2/0.0000/0.1111,%
+  2/0.2222/0.3333,2/0.6667/0.7778,2/0.8889/1.0000,3/0.0000/0.0370,%
+  3/0.0741/0.1111,3/0.2222/0.2593,3/0.2963/0.3333,3/0.6667/0.7037,%
+  3/0.7407/0.7778,3/0.8889/0.9259,3/0.9630/1.0000,4/0.0000/0.0123,%
+  4/0.0247/0.0370,4/0.0741/0.0864,4/0.0988/0.1111,4/0.2222/0.2346,%
+  4/0.2469/0.2593,4/0.2963/0.3086,4/0.3210/0.3333,4/0.6667/0.6790,%
+  4/0.6914/0.7037,4/0.7407/0.7531,4/0.7654/0.7778,4/0.8889/0.9012,%
+  4/0.9136/0.9259,4/0.9630/0.9753,4/0.9877/1.0000}
+% border: tumpal triangle, kawung, tumpal, ... sebanyak 27 cells buat polanya yg di header
+% \kolom@border{origin}{x0}{width}{y}{dir}  dir=-1 hangs below y, +1 sits on top of it
+\newcommand\kolom@border[5]{%
+  \pgfmathsetlengthmacro\kolom@sw{(#3)/27}%
+  \foreach \t in {0,...,26}{%
+    \pgfmathsetlengthmacro\kolom@cx{(#2)+(\t+0.5)*(#3)/27}%
+    \ifodd\t
+      \pic[scale=0.12, kolom@orn] at ($(#1)+(\kolom@cx,#4+#5*1.25mm)$) {kolom/kawungfill};%
+    \else
+      \fill[kolom@tum] ($(#1)+(\kolom@cx-0.4*\kolom@sw,#4)$)
+        -- ($(#1)+(\kolom@cx+0.4*\kolom@sw,#4)$)
+        -- ($(#1)+(\kolom@cx,#4+#5*2.4mm)$) -- cycle;%
+    \fi}}
+\setbeamertemplate{headline}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\kolom@headh);
+    \node[anchor=base west, inner sep=0, text=kolomink]
+      at (\kolom@outer,\kolom@headh-7mm) {\kolomkicker{\secname}};
+    \node[anchor=base east, inner sep=0, text=kolommuted]
+      at (\paperwidth-\kolom@outer,\kolom@headh-7mm) {\kolomkicker{\beamer@shorttitle}};
+    \draw[kolomink, line width=0.8pt]
+      (\kolom@outer,\kolom@headh-9mm) -- ++(\kolom@titlew,0);
+    \coordinate (kolomA) at (\kolom@contentx,\kolom@headh-9mm);
+    \coordinate (kolomB) at (\paperwidth-\kolom@outer,\kolom@headh-9mm);
+    \foreach \cn/\ca/\cb in \kolom@cantor {%
+      \ifnum\cn<2
+        \draw[kolommuted, line width=0.6pt]
+          ($(kolomA)!\ca!(kolomB)+(0,-\cn*1.2mm)$) -- ($(kolomA)!\cb!(kolomB)+(0,-\cn*1.2mm)$);
+      \fi}
+    % rosette in the gutter, where the title rule turns into the cantor set.
+    % ornament=full adds the border under the cantor rules
+    \def\kolom@tmp{none}\ifx\kolom@ornament\kolom@tmp\else
+      \pic[scale=0.17, kolom/rosette line=0.35pt] at
+        (\kolom@contentx-0.5\kolom@gutter,\kolom@headh-9mm) {kolom/rosette};
+      \def\kolom@tmp{full}\ifx\kolom@ornament\kolom@tmp
+        \coordinate (kolomO) at (0,0);
+        \kolom@border{kolomO}{\kolom@contentx}{\paperwidth-\kolom@outer-\kolom@contentx}{\kolom@headh-9mm-2.1mm}{-1}
+      \fi
+    \fi
+  \end{tikzpicture}}
+
+%  footline: author, folio.
+%  over the content col there's a slide rule C scale (ticks at log10 x, x = 1..10).
+%  accent cursor shows how far into the deck you are, on the same log scale.
+\newcommand\kolom@sliderule[2]{% #1 left pt, #2 right pt (named coords)
+  \draw[kolomrule, line width=0.4pt] (#1) -- (#2);
+  \foreach \n in {1,...,10}
+    \draw[kolommuted, line width=0.4pt] ($(#1)!{ln(\n)/ln(10)}!(#2)$) -- ++(0,1.5mm);
+  \foreach \n in {11,...,19}
+    \draw[kolomrule, line width=0.3pt] ($(#1)!{ln(\n/10)/ln(10)}!(#2)$) -- ++(0,0.7mm);
+  \foreach \n in {15,25,35,45,55,65,75,85,95}
+    \draw[kolomrule, line width=0.3pt] ($(#1)!{ln(\n/10)/ln(10)}!(#2)$) -- ++(0,1mm);}
+\setbeamertemplate{footline}{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\paperwidth,\kolom@foot);
+    \node[anchor=base west, inner sep=0, text=kolommuted]
+      at (\kolom@outer,2.6mm) {\kolomkicker{\beamer@shortauthor}};
+    \coordinate (kolomL) at (\kolom@contentx,6.9mm);
+    \coordinate (kolomR) at (\paperwidth-\kolom@outer,6.9mm);
+    \kolom@sliderule{kolomL}{kolomR}
+    % cursor is on the log scale, snapped to the nearest 0.5 so it always
+    % lands on a tick. frame 1 -> 1, last frame -> 10
+    \pgfmathsetmacro\kolom@prog{min(1,max(0,(\insertframenumber-1)/max(1,\inserttotalframenumber-1)))}
+    \pgfmathsetmacro\kolom@logprog{ln(round(2*(1+9*\kolom@prog))/2)/ln(10)}
+    \coordinate (kolomC) at ($(kolomL)!\kolom@logprog!(kolomR)$);
+    \draw[kolomaccent, line width=0.7pt] (kolomC) -- ++(0,1.5mm);
+    \fill[kolomaccent] ([yshift=-0.2mm]kolomC) -- ++(-0.9mm,-1.3mm) -- ++(1.8mm,0) -- cycle;
+    \node[anchor=base east, inner sep=0]
+      at (\paperwidth-\kolom@outer,2.6mm)
+      {{\fontsize{9}{11}\selectfont
+       {\color{kolomink}\insertframenumber}\,{\color{kolommuted}/\,\inserttotalframenumber}}};
+  \end{tikzpicture}}
+
+%  frame title: cols 1-4. [wide] frames put it on top instead
+\define@key{beamerframe}{wide}[true]{\global\kolom@widetrue}
+% reset wide at the start of every frame (hooks a key beamer sets each frame)
+\let\kolom@envkey\KV@beamerframe@environment
+\def\KV@beamerframe@environment#1{\global\kolom@widefalse\kolom@envkey{#1}}
+
+\setbeamertemplate{frametitle}{%
+  \ifkolom@wide
+    \vskip0.5mm
+    \hspace*{\dimexpr\kolom@outer-\kolom@contentx\relax}%
+    \begin{minipage}[t]{\kolom@fullw}\raggedright
+      {\usebeamerfont{frametitle}\color{kolomink}\insertframetitle}%
+      \ifx\insertframesubtitle\@empty\else
+        \hspace{0.6em}{\usebeamerfont{framesubtitle}\color{kolommuted}\insertframesubtitle}%
+      \fi
+    \end{minipage}\par\vskip1mm
+  \else
+    \begin{tikzpicture}[remember picture, overlay]
+      \node[anchor=north west, inner sep=0, text width=\kolom@titlew,
+            align=flush left, text=kolomink, font=\usebeamerfont{frametitle}]
+        (kolomtitle) at ([xshift=\kolom@outer, yshift=-\kolom@titletop]current page.north west)
+        {\insertframetitle
+         \ifx\insertframesubtitle\@empty\else\par\vspace{4pt}%
+           {\usebeamerfont{framesubtitle}\color{kolommuted}\insertframesubtitle}\fi};
+    \end{tikzpicture}%
+  \fi}
+
+% [wide]: body is set 12 cols wide then shoved left.
+% heads up, allowframebreaks doesn't work in wide frames
+\newbox\kolom@widebox
+\AtBeginEnvironment{beamer@framepauses}{%
+  \ifkolom@wide
+    \setbox\kolom@widebox\vbox\bgroup
+      \hsize=\kolom@fullw \textwidth=\kolom@fullw
+      \linewidth=\kolom@fullw \columnwidth=\kolom@fullw
+  \fi}
+\AtEndEnvironment{beamer@framepauses}{%
+  \ifkolom@wide
+    \par\egroup
+    \moveleft\dimexpr\kolom@contentx-\kolom@outer\relax\box\kolom@widebox
+  \fi}
+
+%  margin note, title column
+\newcommand\aside[1]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south west, inner sep=0, text width=\kolom@titlew-3mm,
+          align=flush left, text=kolommuted, font=\usebeamerfont{aside}]
+      (kolomaside) at ([xshift=\kolom@outer, yshift=\kolom@foot+3mm]current page.south west) {#1};
+    \draw[kolommuted, line width=0.8pt]
+      ([yshift=2.2mm]kolomaside.north west) -- ++(5mm,0);
+  \end{tikzpicture}}
+
+%  lists, blocks, captions
+\setbeamertemplate{itemize item}{{\color{kolommuted}\textbullet}}
+\setbeamertemplate{itemize subitem}{{\color{kolommuted}\textendash}}
+\setbeamertemplate{itemize subsubitem}{{\color{kolommuted}\textperiodcentered}}
+\setbeamertemplate{enumerate item}{{\color{kolommuted}\arabic{enumi}.}}
+\setbeamertemplate{enumerate subitem}{{\color{kolommuted}(\alph{enumii})}}
+\setbeamertemplate{description item}{{\itshape\insertdescriptionitem}}
+\setlength\leftmargini{1.5em}
+\setlength\leftmarginii{1.3em}
+
+\def\kolom@blockhead#1{\par\vskip0.7em
+  {\usebeamercolor[fg]{#1}\itshape\insertblocktitle}\par
+  \kern2.5pt{\color{kolomrule}\hrule height0.4pt}\kern5pt}
+\setbeamertemplate{block begin}{\kolom@blockhead{block title}}
+\setbeamertemplate{block end}{\par\vskip0.7em}
+\setbeamertemplate{block alerted begin}{\kolom@blockhead{block title alerted}}
+\setbeamertemplate{block alerted end}{\par\vskip0.7em}
+\setbeamertemplate{block example begin}{\kolom@blockhead{block title example}}
+\setbeamertemplate{block example end}{\par\vskip0.7em}
+% alert blocks: thicker accent rule, otherwise they look just like plain blocks
+\setbeamertemplate{block alerted begin}{\par\vskip0.7em
+  {\usebeamercolor[fg]{block title alerted}\itshape\insertblocktitle}\par
+  \kern2.5pt{\color{kolomaccent}\hrule height0.9pt}\kern5pt}
+
+% theorem-ish envs: same head as blocks
+\setbeamertemplate{theorem begin}{\par\vskip0.7em
+  {\usebeamercolor[fg]{block title}\itshape\inserttheoremname
+   \ifx\inserttheoremaddition\@empty\else\ (\inserttheoremaddition)\fi}\par
+  \kern2.5pt{\color{kolomrule}\hrule height0.4pt}\kern5pt\usebeamerfont{theorem}}
+\setbeamertemplate{theorem end}{\par\vskip0.7em}
+\setbeamerfont{theorem}{shape=\itshape}
+\setbeamertemplate{proof begin}{\par\vskip0.5em
+  {\color{kolommuted}\itshape\proofname.}\ }
+\setbeamertemplate{proof end}{\par\vskip0.7em}
+
+% quote in running text (pullquote is for a whole slide)
+\renewenvironment{quote}
+  {\list{}{\leftmargin1.4em\rightmargin0pt\topsep0.4em}\item\relax
+   \itshape\color{kolomink}}
+  {\endlist}
+
+% tables: looser rows, heavier top/bottom rules
+\RequirePackage{booktabs,array}
+\renewcommand\arraystretch{1.15}
+\setlength\heavyrulewidth{0.8pt}
+\setlength\lightrulewidth{0.4pt}
+
+% code
+\RequirePackage{listings}
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, keepspaces=true,
+  showstringspaces=false, upquote=true,
+  keywordstyle=\color{kolomaccent}, commentstyle=\itshape\color{kolommuted},
+  stringstyle=\color{kolomink}, numbers=left, numberstyle=\scriptsize\color{kolommuted},
+  numbersep=1em, xleftmargin=1.9em, frame=l, rulecolor=\color{kolomrule},
+  aboveskip=0.5em, belowskip=0.5em}
+
+% bibliography: plain text, no little icons
+\setbeamertemplate{bibliography item}{}
+\setbeamerfont{bibliography entry author}{size=\fontsize{11}{14}\selectfont}
+\setbeamerfont{bibliography entry title}{size=\fontsize{11}{14}\selectfont}
+\setbeamerfont{bibliography entry location}{size=\fontsize{11}{14}\selectfont, shape=\itshape}
+\setbeamerfont{bibliography entry note}{size=\fontsize{11}{14}\selectfont}
+\setbeamertemplate{itemize/enumerate body begin}{\setlength\itemsep{0.35em}}
+
+\setbeamertemplate{caption}{{\usebeamerfont{caption}%
+  {\usebeamercolor[fg]{caption name}\kolomkicker{\insertcaptionname~\insertcaptionnumber}}%
+  \quad\insertcaption\par}}
+\setbeamertemplate{footnote}{%
+  \parindent0pt\hangindent1em\hangafter1\noindent
+  \makebox[1em][l]{\usebeamercolor[fg]{footnote mark}\insertfootnotemark}%
+  \insertfootnotetext\par}
+
+%  title page: byline in the title col, title in the content col,
+%  ford circle frieze + border at the bottom
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (SW) at (current page.south west);
+    % top row
+    \node[anchor=base west, inner sep=0, text=kolomink]
+      at ([xshift=\kolom@outer, yshift=\paperheight-7mm]SW) {\kolomkicker{\insertdate}};
+    \node[anchor=base east, inner sep=0, text=kolommuted]
+      at ([xshift=\paperwidth-\kolom@outer, yshift=\paperheight-7mm]SW)
+      {\kolomkicker{\beamer@shortinstitute}};
+    \draw[kolomrule, line width=0.4pt]
+      ([xshift=\kolom@outer, yshift=\paperheight-9mm]SW) -- ++(\kolom@fullw,0);
+    \draw[kolomink, line width=0.8pt]
+      ([xshift=\kolom@outer, yshift=\paperheight-9mm]SW) -- ++(\kolom@titlew,0);
+    % byline left, title + subtitle right
+    \node[anchor=north west, inner sep=0, text width=\kolom@titlew, align=flush left]
+      at ([xshift=\kolom@outer, yshift=\paperheight-19mm]SW)
+      {{\fontsize{12}{14.5}\selectfont\color{kolomink}\insertauthor}\par\vskip3pt
+       {\fontsize{9}{11.5}\selectfont\itshape\color{kolommuted}\insertinstitute}};
+    \node[anchor=north west, inner sep=0, text width=\paperwidth-\kolom@contentx-\kolom@outer-6mm,
+          align=flush left, text=kolomink, font=\usebeamerfont{title}]
+      (kolomT) at ([xshift=\kolom@contentx, yshift=\paperheight-19mm]SW) {\inserttitle};
+    \node[anchor=north west, inner sep=0, text width=\paperwidth-\kolom@contentx-\kolom@outer-6mm,
+          align=flush left, text=kolommuted, font=\usebeamerfont{subtitle}]
+      at ([yshift=-4.5mm]kolomT.south west) {\insertsubtitle};
+    % border along the bottom
+    \def\kolom@tmp{none}\ifx\kolom@ornament\kolom@tmp\else
+      \kolom@border{SW}{\kolom@outer}{\kolom@fullw}{0mm}{1}
+    \fi
+    % ford frieze, clipped to a band above the border
+    \begin{scope}
+      \clip ([xshift=\kolom@outer, yshift=3.4mm]SW) rectangle ([xshift=\paperwidth, yshift=21mm]SW);
+      \begin{scope}[shift={([xshift=\kolom@outer, yshift=3.4mm]SW)}]
+        \pic[scale=\paperwidth/1cm-\kolom@outer/1cm, kolom/ford min=3, kolom/ford max=16]{kolom/ford};
+      \end{scope}
+    \end{scope}
+  \end{tikzpicture}}
+
+%  section openers
+\newcommand\kolom@opener{%
+  \ifx\kolom@orn@next\@empty
+    \edef\kolom@thisorn{\kolom@orn@default}%
+  \else
+    \let\kolom@thisorn\kolom@orn@next
+    \global\let\kolom@orn@next\@empty
+  \fi
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (SW) at (current page.south west);
+    % big ornament, bleeds off the right edge
+    \begin{scope}
+      \clip (current page.south west) rectangle (current page.north east);
+      \kolomcentredornament[shift={([xshift=\paperwidth-30mm, yshift=0.55\paperheight]SW)},
+        scale=3.0]{\kolom@thisorn}
+    \end{scope}
+    % huge numeral, left
+    \node[anchor=base west, inner sep=0, text=kolomink,
+          font=\kolomthin\fontsize{60}{60}\selectfont\addfontfeatures{Numbers=Lining}]
+      (kolomN) at ([xshift=\kolom@outer, yshift=14mm]SW)
+      {\thesection};
+    % section title, right
+    \node[anchor=south west, inner sep=0, text width=0.34\paperwidth,
+          align=flush left, text=kolomink, font=\fontsize{27}{30}\selectfont]
+      at ([xshift=\kolom@contentx, yshift=12.6mm]SW) {\secname\strut};
+  \end{tikzpicture}}
+
+\AtBeginSection{%
+  \ifkolom@openers
+    \begin{frame}[plain, noframenumbering]\kolom@opener\end{frame}%
+  \fi}
+
+%  contents slide
+%    \kolomcontents                  every section, each in full colour
+%    \kolomcontents[currentsection]  same, but all except the current one are muted
+%  it's an ordinary hanging frame, so it takes the title column like any other.
+%  subsections are hidden. want them? use plain \tableofcontents,
+%  the same row styles apply there too.
+\setbeamercolor{section in toc}{fg=kolomink}
+\setbeamercolor{section in toc shaded}{fg=kolommuted}
+\setbeamercolor{subsection in toc}{fg=kolommuted}
+\newcommand\kolom@tocrow[1]{%
+  \par\vskip0.4em\noindent
+  \makebox[2.1em][l]{{\color{kolomaccent}\fontsize{17}{17}\selectfont
+    \addfontfeatures{Numbers=Lining}\inserttocsectionnumber}}%
+  {\fontsize{14}{16.5}\selectfont\color{#1}\inserttocsection}\par
+  \kern0.35em{\color{kolomrule}\hrule height0.4pt}}
+\setbeamertemplate{section in toc}{\kolom@tocrow{kolomink}}
+\setbeamertemplate{section in toc shaded}{\kolom@tocrow{kolommuted}}
+\setbeamertemplate{subsection in toc}{%
+  \par\noindent\hspace*{2.1em}{\itshape\color{kolommuted}\inserttocsubsection}\par}
+\setbeamertemplate{subsection in toc shaded}{%
+  \par\noindent\hspace*{2.1em}{\itshape\color{kolomrule}\inserttocsubsection}\par}
+\newcommand\kolomcontents[1][]{%
+  \begin{frame}[noframenumbering]{\kolom@contentsword}
+    \tableofcontents[hideallsubsections,#1]
+  \end{frame}}
+
+%  pull quote
+%    \begin{frame}[c]
+%      \begin{pullquote}[Attribution]  text  \end{pullquote}
+%    \end{frame}
+\newenvironment{pullquote}[1][]{%
+  \def\kolom@qattr{#1}%
+  \par\begingroup\fontsize{21}{27}\selectfont\itshape\raggedright\noindent
+  \makebox[0pt][r]{\color{kolomaccent}\upshape\char"201C}\ignorespaces}
+ {\par\endgroup
+  \ifx\kolom@qattr\@empty\else
+    \vskip1.1em{\color{kolommuted}\rule[0.3ex]{1.4em}{0.6pt}}\enspace
+    {\color{kolommuted}\upshape\kolom@qattr}\par
+  \fi}
+
+%  spread: full bleed graphic over cols 5-12, caption in cols 1-4.
+%  use in a [plain] frame. #2 is anything (tikz, \spreadimage{file}, ...)
+\newlength\kolom@spreadw
+\setlength\kolom@spreadw{\dimexpr\paperwidth-\kolom@contentx+\kolom@gutter\relax}
+\newcommand\spread[3][]{%
+  \begin{tikzpicture}[remember picture, overlay]
+    \coordinate (SW) at (current page.south west);
+    \begin{scope}
+      \clip ([xshift=\kolom@contentx-\kolom@gutter]SW) rectangle (current page.north east);
+      \node[inner sep=0] at ([xshift=\paperwidth-0.5\kolom@spreadw, yshift=0.5\paperheight]SW) {#2};
+    \end{scope}
+    \node[anchor=south west, inner sep=0, text width=\kolom@titlew-\kolom@gutter,
+          align=flush left, font=\usebeamerfont{caption}, text=kolomink]
+      (kolomcap) at ([xshift=\kolom@outer, yshift=8mm]SW)
+      {\ifx\relax#1\relax\else{\itshape #1}\par\vskip3pt\fi #3};
+    \draw[kolomink, line width=0.8pt] ([yshift=3mm]kolomcap.north west) -- ++(\kolom@titlew-\kolom@gutter,0);
+  \end{tikzpicture}}
+% \spreadimage{file}: scales an image to cover the spread area
+\newcommand\spreadimage[1]{%
+  \setbox0\hbox{\includegraphics{#1}}%
+  \pgfmathparse{(\wd0/\ht0) > (\kolom@spreadw/\paperheight) ? 1 : 0}%
+  \ifnum\pgfmathresult=1
+    \includegraphics[height=\paperheight]{#1}%
+  \else
+    \includegraphics[width=\kolom@spreadw]{#1}%
+  \fi}
+
+\endinput
