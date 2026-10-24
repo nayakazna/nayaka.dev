@@ -1,0 +1,246 @@
+% demo.tex: sample lecture for kolom. run xelatex twice
+\documentclass[aspectratio=169]{beamer}
+\usetheme[palette=lasem, paper=kapas]{kolom}
+
+\title{Claims, Evidence, Proof}
+\subtitle{A sample lecture in the Kolom theme, for the humanities and the sciences alike}
+\author{Author Name}
+\institute[ITB]{Institut Teknologi Bandung}
+\date{November 2026}
+
+\newcommand\cell[2]{\begin{tikzpicture}[baseline=0pt]
+    \useasboundingbox (-1.1,-1.45) rectangle (1.1,0.9);
+    \kolomcentredornament[scale=0.8]{#1}
+    \node[anchor=base] at (0,-1.35) {\kolomkicker{#2}};
+  \end{tikzpicture}}
+
+\begin{document}
+
+\begin{frame}[plain]
+  \titlepage
+\end{frame}
+
+\kolomcontents
+
+\section{Making a claim}
+
+\begin{frame}{A claim is a sentence that can be wrong}
+  A good claim says something definite about the world. ``Social media
+  harms democracy'' is a mood; ``heavier use of platform X raises
+  reported distrust of institutions'' is a claim, because a dataset
+  can contradict it.
+
+  \medskip
+  Say what would change your mind before you look at the data.
+  Then look.
+  \aside{Popper, \emph{The Logic of Scientific Discovery} (1959), ch.~4.}
+\end{frame}
+
+\begin{frame}[c]
+  \begin{pullquote}[Max Weber, Politics as a Vocation, 1919]
+    Politics is a strong and slow boring of hard boards.
+  \end{pullquote}
+\end{frame}
+
+\begin{frame}{Measure what you mean}{operationalisation}
+  \begin{definition}[Operationalisation]
+    Turning a concept into something observable: a survey item, a count,
+    a coded interview passage.
+  \end{definition}
+  \begin{enumerate}
+    \item Name the concept (for example, trust).
+    \item Choose indicators that stand for it.
+      \begin{itemize}
+        \item a survey scale, a behaviour, a record
+        \item each choice is an argument, and can be challenged
+      \end{itemize}
+    \item State how the indicators will be combined.
+  \end{enumerate}
+  \aside{Durkheim's \emph{Suicide} (1897) is the classic case of a
+  concept made measurable.}
+\end{frame}
+
+\begin{frame}[wide]{Methods and their limits}
+  \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.16\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}>{\raggedright\arraybackslash}p{0.40\linewidth}@{}}
+    \toprule
+    \kolomkicker{Method} & \kolomkicker{Good for} & \kolomkicker{Weak at} \\
+    \midrule
+    Survey      & comparable answers from many   & depth, the reasons behind answers \\
+    Interview   & meaning in people's own words  & generalising beyond the sample \\
+    Ethnography & what people actually do        & time, access, being observed \\
+    Experiment  & isolating a cause              & resemblance to ordinary life \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+\section{Proving it}
+
+\begin{frame}{There is no largest prime}
+  \begin{theorem}[Euclid]
+    There are infinitely many primes.
+  \end{theorem}
+  \begin{proof}
+    Suppose $p_1,\dots,p_n$ were all of them. Let
+    $N = p_1 p_2 \cdots p_n + 1$. No $p_i$ divides $N$, since each leaves
+    remainder $1$. So $N$ is prime or has a prime factor outside the list,
+    contradicting the assumption.
+  \end{proof}
+  \aside{\emph{Elements}, Book~IX, Prop.~20.}
+\end{frame}
+
+\begin{frame}[fragile]{The same idea, as a program}
+  \begin{lstlisting}[language=Python]
+def gcd(a, b):
+    # repeat until the remainder is 0
+    while b:
+        a, b = b, a % b
+    return a
+
+print(gcd(1071, 462))   # 21
+\end{lstlisting}
+  Each pass replaces the pair $(a,b)$ by $(b,\ a \bmod b)$, so the second
+  entry strictly shrinks and the loop must stop.
+\end{frame}
+
+\begin{frame}{Why sunflowers spiral}
+  \begin{columns}[T]
+    \begin{column}{0.55\linewidth}
+      Seed $k$ sits at radius $r_k = c\sqrt{k}$ and angle
+      \[
+        \theta_k = 2\pi k\,(1-\varphi^{-1}) \approx 137.5^\circ k,
+      \]
+      where $\varphi = (1+\sqrt5)/2$.
+      Because $\varphi$ is badly approximated by fractions, the seeds never
+      fall into straight rows, and they fill the disc evenly.
+    \end{column}
+    \begin{column}{0.36\linewidth}
+      \centering
+      \begin{tikzpicture}
+        \pic[scale=1.45]{kolom/phyllotaxis};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \aside{H.~Vogel, ``A better way to construct the sunflower head'',
+  \emph{Mathematical Biosciences} 44 (1979).}
+\end{frame}
+
+\begin{frame}{Batik repeats by rule}
+  \begin{columns}[T]
+    \begin{column}{0.52\linewidth}
+      A \emph{kawung} cloth is a square lattice: the same four petals recur
+      under every rotation by $90^\circ$ and every mirror through a node.
+      Those symmetries form the wallpaper group \texttt{p4m}.
+
+      \medskip
+      A \emph{parang} cloth has less symmetry. One translation along the
+      diagonal, $v = (1,1)$, carries every motif onto the next.
+    \end{column}
+    \begin{column}{0.40\linewidth}
+      \centering
+      \begin{tikzpicture}
+        \pic[scale=1.15]{kolom/kawung};
+        \pic[scale=1.15, shift={(2.35,0)}]{kolom/parang};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \aside{Idealised motifs. Hand-waxed cloth repeats by eye, not by rule.}
+\end{frame}
+
+\begin{frame}[plain]
+  \spread[Fig.~1 \quad Truchet tiling]{%
+    \begin{tikzpicture}
+      \fill[kolomaccent] (0,0) rectangle (11,9.2);
+      \begin{scope}[kolom/line/.append style={draw=kolompaper, line width=1.1pt}]
+        \pic[scale=11, kolom/tiles=14, kolom/seed=42]{kolom/truchet};
+      \end{scope}
+    \end{tikzpicture}}
+  {Each square holds two quarter-circles in one of two orientations, chosen at
+  random. The arcs meet at the midpoints of the edges, so they always join up.}
+\end{frame}
+
+\begin{frame}{Wayang, held up to the lamp}
+  \begin{columns}[T]
+    \begin{column}{0.52\linewidth}
+      A \emph{gunungan} opens the play. It is a lancet leaf with a tree
+      inside, its branches paired left and right, above a stepped gate.
+
+      \medskip
+      It comes back to close the play, and between scenes.
+    \end{column}
+    \begin{column}{0.34\linewidth}
+      \centering
+      \begin{tikzpicture}
+        \pic[scale=1.30]{kolom/gunungan};
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+  \aside{\emph{Wayang kulit}, the leather shadow play of Java and Bali.}
+\end{frame}
+
+\kolomsectionornament{gareng}
+\section{Wayang}
+
+\begin{frame}{Bapak and the hero}
+  \begin{columns}[T]
+    \begin{column}{0.48\linewidth}
+      Every wayang face is a character you can read before it speaks.
+
+      \medskip
+      \emph{Gareng} (left) is a servant-clown: round, drooping, a bulbous
+      nose. \emph{Nakula} (right) is a hero, thin and refined, with a long
+      pointed nose and hair in a \emph{gelung}.
+    \end{column}
+    \begin{column}{0.50\linewidth}
+      \centering
+      \begin{tikzpicture}[x=1.0cm,y=1.0cm]
+        \pic at (-1.1,0){kolom/gareng};
+        \pic at ( 1.1,0){kolom/nakula};
+      \end{tikzpicture}\\[1mm]
+      {\kolomkicker{gareng \quad nakula}}
+    \end{column}
+  \end{columns}
+  \aside{After the Noun Project icons by NKH.}
+\end{frame}
+
+\kolomsectionornament{golden}
+\section{Using Kolom}
+
+\begin{frame}{Six layouts, one grid}
+  \begin{description}
+    \item[Hang] the default: title in columns 1--4, body in 5--12.
+    \item[Wide] \texttt{[wide]}: title on top, body across all twelve.
+    \item[Opener] automatic at every \texttt{\textbackslash section}.
+    \item[Quote] the \texttt{pullquote} environment, for a single voice.
+    \item[Spread] \texttt{\textbackslash spread}: a full-bleed image with a caption.
+    \item[Aside] \texttt{\textbackslash aside}: a note in the title column.
+  \end{description}
+  \begin{alertblock}{Titles}
+    If a title needs more than three lines in the left column, split the slide.
+  \end{alertblock}
+\end{frame}
+
+\begin{frame}[wide]{Ornaments}
+  \centering
+  \cell{kawung}{kawung}\hfill
+  \cell{parang}{parang}\hfill
+  \cell{truntum}{truntum}\hfill
+  \cell{rosette}{rosette}\hfill
+  \cell{gunungan}{gunungan}\hfill
+  \cell{nakula}{nakula}\\[-1mm]
+  \cell{gareng}{gareng}\hfill
+  \cell{sawat}{sawat}\hfill
+  \cell{phyllotaxis}{phyllotaxis}\hfill
+  \cell{cardioid}{cardioid}\hfill
+  \cell{ford}{ford}\hfill
+  \cell{star}{star \{7/3\}}
+\end{frame}
+
+\begin{frame}{References}
+  \begin{thebibliography}{9}
+    \bibitem{durkheim} \'E.~Durkheim. \emph{Le Suicide}. Paris: F\'elix Alcan, 1897.
+    \bibitem{popper} K.~Popper. \emph{The Logic of Scientific Discovery}. London: Hutchinson, 1959.
+    \bibitem{weber} M.~Weber. ``Politics as a Vocation'', 1919.
+  \end{thebibliography}
+\end{frame}
+
+\end{document}
