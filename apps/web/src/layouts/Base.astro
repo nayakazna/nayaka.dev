@@ -1,0 +1,129 @@
+---
+import { Font } from 'astro:assets';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { locales, localizePath, unlocalizePath, useTranslations, type Locale } from '../i18n';
+import { localeTags } from '../i18n/config';
+import { author } from '../seo';
+import tokens from '@kolom/tokens/tokens.json';
+
+export type Alternates = Partial<Record<Locale, string | null>>;
+
+interface Props {
+  locale: Locale;
+  title?: string;
+  description?: string;
+  /** locale -> URL of this page in that locale; null = no translation. Defaults to the same path in every locale. */
+  alternates?: Alternates;
+  noindex?: boolean;
+  /** the page contains Aksara Jawa: preload that face so it doesn't shift the layout when it swaps in */
+  aksara?: boolean;
+}
+
+const { locale, title, description, noindex = false, aksara = false } = Astro.props;
+const t = useTranslations(locale);
+const base = unlocalizePath(Astro.url.pathname);
+const alternates: Alternates =
+  Astro.props.alternates ?? Object.fromEntries(locales.map((l) => [l, localizePath(l, base)]));
+const fullTitle = title ? `${title} · ${t('site.name')}` : t('site.name');
+const desc = description ?? t('site.tagline');
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL('/og.jpg', Astro.site);
+// structured data: who the site is by, on the home page
+const jsonld =
+  base === '/'
+    ? {
+        '@context': 'https://schema.org',
+        '@graph': [
+          { '@type': 'WebSite', '@id': `${Astro.site}#site`, url: String(Astro.site), name: t('site.name'), inLanguage: [...locales], publisher: { '@id': `${Astro.site}#me` } },
+          {
+            '@type': 'Person',
+            '@id': `${Astro.site}#me`,
+            name: author.name,
+            alternateName: author.alternateName,
+            url: String(Astro.site),
+            sameAs: [author.github, author.linkedin],
+            affiliation: { '@type': 'CollegeOrUniversity', ...author.affiliation },
+            knowsAbout: author.knowsAbout,
+            description: t('site.tagline'),
+          },
+        ],
+      }
+    : null;
+---
+
+<!doctype html>
+<html lang={localeTags[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={desc} />
+    <link rel="canonical" href={canonical} />
+    {
+      Object.entries(alternates).map(([l, href]) =>
+        href ? <link rel="alternate" hreflang={localeTags[l as Locale]} href={new URL(href, Astro.site)} /> : null,
+      )
+    }
+    {alternates.en && <link rel="alternate" hreflang="x-default" href={new URL(alternates.en, Astro.site)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={desc} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={t('site.name')} />
+    <meta property="og:locale" content={localeTags[locale]} />
+    {locales.filter((l) => l !== locale && alternates[l]).map((l) => <meta property="og:locale:alternate" content={localeTags[l]} />)}
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={t('og.alt')} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    <!-- the browser chrome takes the page's ground: mori by day, latar ireng by night -->
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content={tokens.papers.mori.paper} />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content={tokens.ink.dark.paper} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    <!-- set the stored theme and dye before first paint, so there is no flash -->
+    <script is:inline>
+      try {
+        const t = localStorage.getItem('k-theme');
+        if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+        const p = localStorage.getItem('k-palette');
+        if (/^(soga|lasem|nila|pandan|mangsi)$/.test(p)) document.documentElement.dataset.palette = p;
+      } catch {}
+    </script>
+    <!-- both faces are above the fold on every page: Jakarta for text, Newsreader for the headings.
+         on a page set in aksara the javanese face takes Newsreader's preload, keeping it to two -->
+    <Font cssVariable="--font-sans" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-serif" preload={aksara ? false : [{ weight: '400', style: 'normal', subset: 'latin' }]} />
+    <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-javanese" preload={aksara ? [{ weight: '400' }] : false} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip visually-hidden" href="#main">{t('nav.skip')}</a>
+    <Header locale={locale} alternates={alternates} />
+    <main id="main" class="page">
+      <slot />
+    </main>
+    <Footer locale={locale} />
+  </body>
+</html>
+
+<style>
+  .skip:focus {
+    position: fixed !important;
+    inset: var(--k-space-2) auto auto var(--k-space-2);
+    width: auto; height: auto; clip: auto;
+    padding: var(--k-space-2) var(--k-space-3);
+    background: var(--k-paper);
+    z-index: 10;
+  }
+</style>
