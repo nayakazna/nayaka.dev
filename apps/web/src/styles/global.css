@@ -1,0 +1,245 @@
+@layer reset, tokens, base, layout, kolom, components, utilities;
+
+@import '@kolom/tokens/tokens.css' layer(tokens);
+
+/* ---------- reset ---------- */
+@layer reset {
+  *, *::before, *::after { box-sizing: border-box; }
+  * { margin: 0; }
+  html { -webkit-text-size-adjust: none; text-size-adjust: none; }
+  img, picture, svg, video, canvas { display: block; max-width: 100%; }
+  input, button, textarea, select { font: inherit; color: inherit; }
+  p, h1, h2, h3, h4 { overflow-wrap: break-word; }
+}
+
+/* ---------- base: the printed page ---------- */
+@layer base {
+  :root {
+    /* the javanese face is unicode-range limited, so listing it first only claims Aksara Jawa */
+    --font-body: var(--font-javanese), var(--font-sans), sans-serif;
+    --font-display: var(--font-javanese), var(--font-serif), serif;
+    --measure: 34rem;
+    --margin-col: 15rem;
+    --gutter: 2.5rem;
+    --page-pad: clamp(1rem, 4vw, 3rem);
+  }
+
+  @view-transition { navigation: auto; }
+
+  html {
+    font-family: var(--font-body);
+    font-size: 100%;
+    background: var(--k-paper);
+    color: var(--k-ink);
+    font-variant-numeric: proportional-nums;
+    -webkit-font-smoothing: antialiased;
+    scrollbar-gutter: stable;
+  }
+
+  /* the footer follows the content: no min-height column pinning it to the bottom of the window */
+  body {
+    font-size: var(--k-size-base);
+    line-height: var(--k-leading);
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    line-height: 1.2;
+    text-wrap: balance;
+    font-variant-numeric: lining-nums;
+  }
+  h1 { font-size: var(--k-size-h1); }
+  h2 { font-size: var(--k-size-h2); margin-block: var(--k-space-5) var(--k-space-3); }
+  h3 { font-size: var(--k-size-h3); margin-block: var(--k-space-4) var(--k-space-2); }
+
+  p { text-wrap: pretty; hyphens: auto; }
+  p + p { margin-top: var(--k-space-3); }
+
+  a {
+    color: var(--k-accent);
+    text-decoration-color: color-mix(in srgb, var(--k-accent) 45%, transparent);
+    text-decoration-thickness: var(--k-rule-ink);
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 0.2s ease-out;
+  }
+  a:hover { text-decoration-color: var(--k-accent); }
+
+  html {
+    caret-color: var(--k-accent);
+    accent-color: var(--k-accent);
+    scrollbar-color: var(--k-rule) var(--k-paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--k-accent);
+    outline-offset: 2px;
+    border-radius: 1px;
+  }
+
+  hr { border: 0; border-top: var(--k-rule-hair) solid var(--k-rule); margin-block: var(--k-space-5); }
+
+  code, kbd, pre { font-family: var(--font-mono), monospace; font-size: 0.85em; }
+  /* Libertinus Math arrives in Phase 1 as a build-time subset of the glyphs actually used */
+  math { font-family: math; }
+
+  ::selection { background: color-mix(in srgb, var(--k-accent) 25%, transparent); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    @view-transition { navigation: none; }
+  }
+}
+
+/* ---------- layout: the tufte grid ---------- */
+@layer layout {
+  .page {
+    width: 100%;
+    max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
+    margin-inline: auto;
+    padding: var(--k-space-5) var(--page-pad) var(--k-space-6);
+  }
+
+  /* text column + margin column; everything sits in the text column unless told otherwise */
+  .tufte {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
+    align-items: start;
+  }
+  .tufte > * { grid-column: 1; }
+  .tufte > .fullwidth { grid-column: 1 / -1; }
+
+  /* below the breakpoint: one column, margin content inline */
+  @media (width < 70rem) {
+    .tufte { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); }
+    .tufte > .fullwidth { grid-column: 1; }
+  }
+}
+
+/* ---------- kolom: shared typographic pieces ---------- */
+@layer kolom {
+  /* small-caps letter-spaced label, the \kolomkicker */
+  .kicker {
+    /* spaced capitals: Jakarta has no true small caps, and faked ones look thin */
+    text-transform: uppercase;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    font-size: var(--k-size-kicker);
+    color: var(--k-muted);
+  }
+
+  .muted { color: var(--k-muted); }
+
+  /* the \newthought opener */
+  .newthought {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: 0.02em;
+  }
+
+  /* ink rule over the text column, hairline over the margin, as in the running head */
+  .head-rule {
+    height: 0;
+    border-top: var(--k-rule-ink) solid var(--k-ink);
+  }
+
+  [lang='jv'] { font-family: var(--font-body); }
+
+  /* batik motifs as masks, dyed from the tokens. kawung is carved from interlocking circles, turned 45°
+     (slim petals crossing in an X at each flower, the kolom {7/3} star in each space); tumpal makes the hems. generated by
+     packages/kolom-ornaments-web/build.py, which also writes the layered parang, truntum and mega
+     mendung masks to public/orn/ */
+  :root {
+    --orn-kawung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0A74.25 74.25 0 0 1 0 50A74.25 74.25 0 0 1 50 0Z'/%3E%3Cpath d='M50 0A74.25 74.25 0 0 1 100 50A74.25 74.25 0 0 1 50 0Z'/%3E%3Cpath d='M0 50A74.25 74.25 0 0 1 50 100A74.25 74.25 0 0 1 0 50Z'/%3E%3Cpath d='M100 50A74.25 74.25 0 0 1 50 100A74.25 74.25 0 0 1 100 50Z'/%3E%3C/svg%3E");
+    --orn-kawung-item: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 50C40 43 22 31 14 14C31 22 43 40 50 50Z'/%3E%3Cpath d='M50 50C57 40 69 22 86 14C78 31 60 43 50 50Z'/%3E%3Cpath d='M50 50C60 57 78 69 86 86C69 78 57 60 50 50Z'/%3E%3Cpath d='M50 50C43 60 31 78 14 86C22 69 40 57 50 50Z'/%3E%3C/svg%3E");
+    --orn-kawung-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 37L55.64 61.71L39.84 41.89L62.67 52.89L37.33 52.89L60.16 41.89L44.36 61.71ZM47.4 50a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M0 -13L5.64 11.71L-10.16 -8.11L12.67 2.89L-12.67 2.89L10.16 -8.11L-5.64 11.71ZM-2.6 0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M100 -13L105.64 11.71L89.84 -8.11L112.67 2.89L87.33 2.89L110.16 -8.11L94.36 11.71ZM97.4 0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M0 87L5.64 111.71L-10.16 91.89L12.67 102.89L-12.67 102.89L10.16 91.89L-5.64 111.71ZM-2.6 100a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M100 87L105.64 111.71L89.84 91.89L112.67 102.89L87.33 102.89L110.16 91.89L94.36 111.71ZM97.4 100a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Ccircle cx='50' cy='0' r='3.2'/%3E%3Ccircle cx='0' cy='50' r='3.2'/%3E%3Ccircle cx='100' cy='50' r='3.2'/%3E%3Ccircle cx='50' cy='100' r='3.2'/%3E%3C/svg%3E");
+    --orn-tumpal-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill-rule='evenodd' d='M0 22L12 2L24 22ZM10 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z'/%3E%3C/svg%3E");
+  }
+
+  /* a rule of cecek dots, the dotted fill of batik isen-isen, in place of a hairline */
+  :root { --cecek-rule: radial-gradient(circle, color-mix(in srgb, var(--k-accent) 45%, var(--k-rule)) 1.1px, transparent 1.6px); }
+
+  /* the tumpal edge of a kain: solid teeth over a seret bar in the second dye */
+  .tumpal-band {
+    display: grid;
+    gap: 2px;
+  }
+  .tumpal-band::before {
+    content: '';
+    height: 0.8rem;
+    background: var(--k-tumpal);
+    mask: var(--orn-tumpal-up) bottom left / 0.875rem 100% round no-repeat;
+  }
+  .tumpal-band::after {
+    content: '';
+    height: 3px;
+    background: var(--k-second);
+  }
+}
+
+@layer utilities {
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0);
+    white-space: nowrap; border: 0;
+  }
+}
+
+/* ---------- sidenotes and margin notes (shared by MDX and tex2web output) ---------- */
+@layer kolom {
+  .tufte { counter-reset: sidenote; }
+  .sn-ref { counter-increment: sidenote; }
+  .sn-ref::after,
+  .sidenote::before {
+    content: counter(sidenote);
+    font-variant-numeric: lining-nums;
+    color: var(--k-accent);
+  }
+  .sn-ref::after { font-size: 0.7em; vertical-align: super; line-height: 0; padding-left: 0.08em; }
+  .sidenote::before { padding-right: 0.4em; }
+
+  .sidenote,
+  .marginnote {
+    float: right;
+    clear: right;
+    position: relative;
+    width: var(--margin-col);
+    margin-right: calc(-1 * (var(--margin-col) + var(--gutter)));
+    margin-block: 0.15em var(--k-space-3);
+    font-size: var(--k-size-small);
+    line-height: 1.45;
+    color: var(--k-muted);
+    text-wrap: pretty;
+  }
+  .margin-toggle {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  @media (width < 70rem) {
+    .sidenote,
+    .marginnote {
+      display: none;
+      float: none;
+      width: auto;
+      margin: var(--k-space-2) 0 var(--k-space-3);
+      padding-left: var(--k-space-3);
+      border-left: var(--k-rule-hair) solid var(--k-rule);
+    }
+    .margin-toggle:checked + label + .sidenote,
+    .margin-toggle:checked + label + .marginnote { display: block; }
+    .margin-label { cursor: pointer; }
+    .mn-ref::after { content: '\2295'; color: var(--k-accent); padding-left: 0.15em; }
+    .margin-toggle:focus-visible + label { outline: 2px solid var(--k-accent); outline-offset: 2px; }
+  }
+}
