@@ -1,0 +1,28 @@
+---
+// served by Cloudflare Pages for any address that has no page
+import Base from '../layouts/Base.astro';
+import Cloth from '../components/Cloth.astro';
+import { useTranslations } from '../i18n';
+
+const t = useTranslations('en');
+---
+
+<Base locale="en" title={t('notfound.title')} description={t('notfound.body')} noindex>
+  <article class="tufte">
+    <div class="hang"><Cloth motif="megamendung" /></div>
+    <h1>{t('notfound.title')}</h1>
+    <p class="lede">{t('notfound.body')}</p>
+    <p><a href="/">{t('notfound.home')}</a></p>
+  </article>
+</Base>
+
+<style>
+  h1 { font-size: var(--k-size-title); }
+  .lede { font-size: var(--k-size-h3); line-height: 1.5; color: var(--k-muted); margin-block: var(--k-space-2) var(--k-space-4); }
+  .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
+  .hang :global(.cloth) { height: 12rem; }
+  @media (width < 70rem) {
+    .hang { grid-column: 1; grid-row: auto; order: -1; width: 100%; margin-bottom: var(--k-space-4); }
+    .hang :global(.cloth) { height: 4.75rem; --dense: 2.6; }
+  }
+</style>

@@ -1,0 +1,88 @@
+---
+// type and layout test bench (noindex): tufte grid, sidenotes, MathML, code,
+// Aksara Jawa shaping, and every palette x paper swatch. Lighthouse CI audits it too.
+import Base from '../../layouts/Base.astro';
+import Sidenote from '../../components/Sidenote.astro';
+import tokens from '@kolom/tokens/tokens.json';
+import { localeFromParam, localeParams } from '../../i18n';
+
+export const getStaticPaths = localeParams;
+const locale = localeFromParam(Astro.params.lang);
+const palettes = Object.keys(tokens.palettes);
+const papers = Object.keys(tokens.papers);
+---
+
+<Base locale={locale} title="Type test" noindex aksara>
+  <article class="tufte" data-reading>
+    <p class="kicker">Lecture 3 · quantum mechanics</p>
+    <h1>The Quantum Harmonic Oscillator</h1>
+
+    <h2><span class="num">1</span> The problem</h2>
+    <p>
+      <span class="newthought">A mass on a spring</span> is the first system every physicist solves, and the
+      last one they stop using. Classically the energy is
+    </p>
+    <math display="block">
+      <mi>E</mi><mo>=</mo><mfrac><msup><mi>p</mi><mn>2</mn></msup><mrow><mn>2</mn><mi>m</mi></mrow></mfrac>
+      <mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>ω</mi><mn>2</mn></msup><msup><mi>x</mi><mn>2</mn></msup>
+    </math>
+    <p>
+      and in quantum mechanics we promote <math><mi>x</mi></math> and <math><mi>p</mi></math> to operators with
+      <math><mo>[</mo><mover><mi>x</mi><mo>^</mo></mover><mo>,</mo><mover><mi>p</mi><mo>^</mo></mover><mo>]</mo><mo>=</mo><mi>i</mi><mi>ℏ</mi></math>.<Sidenote>Griffiths, <em>Introduction to Quantum Mechanics</em>, section 2.3.</Sidenote>
+      The quadratic potential is what makes this problem special. Near any smooth minimum a potential looks like a
+      parabola, so the oscillator is the universal first approximation to almost everything that vibrates.<Sidenote margin>Dirac did this in 1930; the trick is now standard.</Sidenote>
+    </p>
+    <p>
+      Old-style figures in prose: 1902, 2026, 0.27 eV. A second sidenote, to check numbering.<Sidenote>Numbered by a CSS counter, so the markup stays plain.</Sidenote>
+    </p>
+
+    <h3>Numerics</h3>
+    <pre><code>E = np.linalg.eigvalsh(T + V)
+print(E[:4])   # about [0.5, 1.5, 2.5, 3.5]</code></pre>
+
+    <h2><span class="num">2</span> Aksara Jawa</h2>
+    <p lang="jv">
+      <span class="aksara">ꦲꦤꦕꦫꦏ ꦢꦠꦱꦮꦭ ꦥꦝꦗꦪꦚ ꦩꦒꦧꦛꦔ</span><br />
+      <span class="muted">hanacaraka datasawala padhajayanya magabathanga</span>
+    </p>
+    <p lang="jv"><span class="aksara">ꦄꦏ꧀ꦱꦫꦗꦮ</span> <span class="muted">(aksara jawa: pangkon, pasangan, sandhangan)</span></p>
+
+    <h2 class="fullwidth"><span class="num">3</span> Palettes</h2>
+    <div class="fullwidth swatches">
+      {
+        palettes.map((p) =>
+          papers.map((q) => (
+            <div class="swatch" data-palette={p} data-paper={q}>
+              <span class="kicker">{p} / {q}</span>
+              <span class="a">accent</span> <span class="b">second</span>
+            </div>
+          )),
+        )
+      }
+    </div>
+  </article>
+</Base>
+
+<style>
+  .num { color: var(--k-accent); margin-right: 0.6em; }
+  pre {
+    margin-block: var(--k-space-3);
+    padding-left: var(--k-space-3);
+    border-left: var(--k-rule-hair) solid var(--k-rule);
+    overflow-x: auto;
+  }
+  math[display='block'] { margin-block: var(--k-space-3); }
+  .aksara { font-size: 1.4em; line-height: 2; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: var(--k-space-2); }
+  .swatch {
+    display: grid;
+    gap: var(--k-space-1);
+    padding: var(--k-space-2) var(--k-space-3);
+    background: var(--kp-paper-l);
+    color: #1a2030;
+    border: var(--k-rule-hair) solid var(--kp-rule-l);
+  }
+  .swatch .kicker { color: inherit; }
+  .swatch .a { color: var(--kp-accent-l); }
+  .swatch .b { color: var(--kp-second-l); }
+</style>
