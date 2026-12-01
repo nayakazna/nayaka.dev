@@ -1,0 +1,750 @@
+---
+import Rosette from './Rosette.astro';
+import AksaraName from './AksaraName.astro';
+import KawiName from './KawiName.astro';
+import LangSwitcher from './LangSwitcher.astro';
+import { localizePath, unlocalizePath, useTranslations, type Locale } from '../i18n';
+import type { Alternates } from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+const here = unlocalizePath(Astro.url.pathname);
+const isHere = (paths: readonly string[]) => (paths.some((p) => here.startsWith(p)) ? 'page' : undefined);
+
+const nav = [
+  { key: 'nav.portfolio', paths: ['/portfolio/'] },
+  { key: 'nav.blog', paths: ['/blog/'] },
+  { key: 'nav.library', paths: ['/library/', '/notes/', '/slides/', '/cheatsheets/'] },
+] as const;
+const shelves = [
+  { key: 'nav.notes', path: '/notes/' },
+  { key: 'nav.slides', path: '/slides/' },
+  { key: 'nav.cheatsheets', path: '/cheatsheets/' },
+] as const;
+// the dye stops on the cord, top to bottom; names are proper nouns in every locale
+const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
+---
+
+<header class="masthead">
+  <div class="bar">
+    <a class="name" href={localizePath(locale, '/')}>
+      <span>{t('site.name')}</span>
+      <AksaraName class="aksara" />
+    </a>
+    <LangSwitcher locale={locale} alternates={alternates} />
+  </div>
+</header>
+
+<!-- the running head's rule doubles as a reading gauge: on a long page the rosette travels along it,
+     the ink rule fills behind it, and the strip sticks to the top while you read -->
+<div class="progress">
+  <div class="rules">
+    <span class="ink" aria-hidden="true"></span>
+    <span class="hair" aria-hidden="true"></span>
+    <div
+      class="knot"
+      role="slider"
+      tabindex="-1"
+      aria-hidden="true"
+      aria-label={t('progress.label')}
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+    >
+      <Rosette class="rosette" />
+      <span class="pct" aria-hidden="true">0%</span>
+    </div>
+  </div>
+</div>
+
+<!-- a tamra prasasti: one copper plate per section, strung on a cord through a punched hole.
+     the seal on the cord links home and, dragged between the dye beads, re-dyes the site;
+     the tassel at the cord's end is a lamp pull for dark mode -->
+<nav class="plates" aria-label={t('nav.primary')}>
+  <span class="beads" aria-hidden="true">
+    {dyes.map((d) => <i data-palette={d} />)}
+  </span>
+  <a
+    class="seal"
+    href={localizePath(locale, '/')}
+    aria-label={t('nav.home')}
+    aria-describedby="seal-hint"
+    draggable="false"
+    data-dyes={dyes.join(' ')}
+    data-dye-label={t('seal.dye')}
+  >
+    <KawiName />
+  </a>
+  <span id="seal-hint" class="visually-hidden">{t('seal.hint')}</span>
+  <ul>
+    {
+      nav.map(({ key, paths }) => (
+        <li class:list={{ lib: key === 'nav.library' }}>
+          <a href={localizePath(locale, paths[0])} aria-current={isHere(paths)}>
+            {t(key)}
+          </a>
+          {key === 'nav.library' && (
+            <ul class="shelf">
+              {shelves.map((s) => (
+                <li>
+                  <a href={localizePath(locale, s.path)} aria-current={isHere([s.path])}>
+                    {t(s.key)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+  <button class="tassel" type="button" aria-label={t('theme.toggle')} aria-pressed="false">
+    <span class="knob"></span>
+  </button>
+  <p class="visually-hidden" aria-live="polite" data-announce></p>
+</nav>
+
+<script>
+  const root = document.documentElement;
+  const store = (k: string, v: string) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch {}
+  };
+  const say = (msg: string) => {
+    const el = document.querySelector('[data-announce]');
+    if (el) el.textContent = msg;
+  };
+  const wide = matchMedia('(width >= 80rem)');
+
+  /* ---- seal: drag along the cord between the dye beads ---- */
+  const plates = document.querySelector<HTMLElement>('.plates');
+  const seal = document.querySelector<HTMLAnchorElement>('.seal');
+  if (plates && seal) {
+    const dyes = (seal.dataset.dyes ?? '').split(' ');
+    let stop = Math.max(0, dyes.indexOf(root.dataset.palette ?? dyes[0]));
+    if (!root.dataset.palette) root.dataset.palette = dyes[0];
+    const set = (i: number, save = false) => {
+      stop = Math.min(dyes.length - 1, Math.max(0, i));
+      // writing the same value would still restyle the whole document, so only write a change
+      if (root.dataset.palette !== dyes[stop]) root.dataset.palette = dyes[stop];
+      plates.style.setProperty('--stop', String(stop));
+      if (save) {
+        store('k-palette', dyes[stop]);
+        say(`${seal.dataset.dyeLabel}: ${dyes[stop]}`);
+      }
+    };
+    set(stop);
+    const beads = plates.querySelectorAll<HTMLElement>('.beads i');
+    const step = () => (wide.matches && beads.length > 1 ? beads[1].offsetTop - beads[0].offsetTop : 28);
+    let start: { x: number; y: number; stop: number } | null = null;
+    let dragged = false;
+    seal.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      start = { x: e.clientX, y: e.clientY, stop };
+      dragged = false;
+      seal.setPointerCapture(e.pointerId);
+    });
+    seal.addEventListener('pointermove', (e) => {
+      if (!start) return;
+      const d = wide.matches ? e.clientY - start.y : e.clientX - start.x;
+      if (!dragged && Math.abs(d) < 6) return;
+      dragged = true;
+      seal.classList.add('dragging');
+      set(start.stop + Math.round(d / step()));
+    });
+    const end = () => {
+      if (!start) return;
+      start = null;
+      seal.classList.remove('dragging');
+      if (dragged) set(stop, true);
+    };
+    seal.addEventListener('pointerup', end);
+    seal.addEventListener('pointercancel', end);
+    // a drag is not a visit home
+    seal.addEventListener('click', (e) => {
+      if (dragged) {
+        e.preventDefault();
+        dragged = false;
+      }
+    });
+    seal.addEventListener('keydown', (e) => {
+      const k = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
+      if (k) {
+        e.preventDefault();
+        set(stop + k, true);
+      }
+    });
+  }
+
+  /* ---- tassel: a lamp pull. tug it down past the catch, or press it ---- */
+  const tassel = document.querySelector<HTMLButtonElement>('.tassel');
+  if (tassel) {
+    const dark = () =>
+      root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    const toggle = () => {
+      const next = dark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      store('k-theme', next);
+      tassel.setAttribute('aria-pressed', String(next === 'dark'));
+    };
+    tassel.setAttribute('aria-pressed', String(dark()));
+    let y0: number | null = null;
+    let pull = 0;
+    let tugged = false;
+    tassel.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      y0 = e.clientY;
+      pull = 0;
+      tugged = false;
+      tassel.setPointerCapture(e.pointerId);
+      tassel.classList.add('held');
+    });
+    tassel.addEventListener('pointermove', (e) => {
+      if (y0 === null) return;
+      pull = Math.max(0, Math.min(40, e.clientY - y0));
+      if (pull > 4) tugged = true;
+      tassel.style.setProperty('--pull', `${pull}px`);
+    });
+    const release = () => {
+      if (y0 === null) return;
+      y0 = null;
+      tassel.classList.remove('held');
+      tassel.style.setProperty('--pull', '0px');
+      if (tugged && pull > 18) toggle();
+    };
+    tassel.addEventListener('pointerup', release);
+    tassel.addEventListener('pointercancel', release);
+    tassel.addEventListener('click', () => {
+      if (tugged) {
+        tugged = false;
+        return;
+      }
+      toggle();
+    });
+  }
+
+  /* ---- rosette: reading gauge on long pages; drag it, or use the keys, to move through the page ---- */
+  const bar = document.querySelector<HTMLElement>('.progress');
+  const knot = bar?.querySelector<HTMLElement>('.knot');
+  const pct = bar?.querySelector<HTMLElement>('.pct');
+  const rules = bar?.querySelector<HTMLElement>('.rules');
+  // the gauge reads the page's height, which forces a layout: set it up once the page has painted
+  const idle = (fn: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(fn, { timeout: 800 }) : setTimeout(fn, 200));
+  if (bar && knot && pct && rules) idle(() => {
+    const range = () => root.scrollHeight - innerHeight;
+    let queued = false;
+    const update = () => {
+      queued = false;
+      // only pages that are read end to end (notes, posts) carry the gauge, and only when long
+      const reading = !!document.querySelector('[data-reading]') && range() > innerHeight * 0.5;
+      bar.classList.toggle('reading', reading);
+      knot.tabIndex = reading ? 0 : -1;
+      knot.setAttribute('aria-hidden', String(!reading));
+      if (!reading) return;
+      const p = Math.min(1, Math.max(0, scrollY / range()));
+      const n = Math.round(p * 100);
+      bar.style.setProperty('--p', p.toFixed(4));
+      pct.textContent = `${n}%`;
+      knot.setAttribute('aria-valuenow', String(n));
+      knot.setAttribute('aria-valuetext', `${n}%`);
+    };
+    const queue = () => {
+      if (!queued) {
+        queued = true;
+        requestAnimationFrame(update);
+      }
+    };
+    addEventListener('scroll', queue, { passive: true });
+    addEventListener('resize', queue);
+    update();
+    const goto = (p: number) => scrollTo({ top: Math.min(1, Math.max(0, p)) * range(), behavior: 'instant' });
+    let scrubbing = false;
+    knot.addEventListener('pointerdown', (e) => {
+      if (!bar.classList.contains('reading') || e.button !== 0) return;
+      scrubbing = true;
+      knot.setPointerCapture(e.pointerId);
+    });
+    knot.addEventListener('pointermove', (e) => {
+      if (!scrubbing) return;
+      const r = rules.getBoundingClientRect();
+      const track = parseFloat(getComputedStyle(rules).getPropertyValue('--track')) * parseFloat(getComputedStyle(root).fontSize);
+      const pad = parseFloat(getComputedStyle(rules).paddingLeft);
+      goto((e.clientX - r.left - pad - track) / (r.width - 2 * pad - track));
+    });
+    const stopScrub = () => (scrubbing = false);
+    knot.addEventListener('pointerup', stopScrub);
+    knot.addEventListener('pointercancel', stopScrub);
+    knot.addEventListener('keydown', (e) => {
+      const p = scrollY / range();
+      const to = ({ ArrowRight: p + 0.05, ArrowUp: p + 0.05, ArrowLeft: p - 0.05, ArrowDown: p - 0.05, PageDown: p + 0.25, PageUp: p - 0.25, Home: 0, End: 1 } as Record<string, number>)[e.key];
+      if (to !== undefined) {
+        e.preventDefault();
+        goto(to);
+      }
+    });
+  });
+</script>
+
+<style>
+  .masthead,
+  .rules {
+    width: 100%;
+    max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
+    margin-inline: auto;
+    padding-inline: var(--page-pad);
+  }
+  .masthead { padding-top: var(--k-space-4); }
+
+  /* name over its aksara gloss on the left, languages on the right */
+  .bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.2rem var(--k-space-3);
+  }
+  /* the name as a ribbon of soga cloth hanging from the top edge of the page, like the bookmark
+     ribbon of a bound book: the name in mori, the aksara dyed in tegeran, tumpal teeth at the hem */
+  .name {
+    position: relative;
+    z-index: 4;
+    align-self: start;
+    justify-self: start;
+    display: grid;
+    justify-items: center;
+    gap: 0.35rem;
+    margin-top: calc(-1 * var(--k-space-4));
+    padding: calc(var(--k-space-4) + 0.4rem) 0.95rem 0.7rem;
+    background: var(--k-kain);
+    color: var(--k-on-kain);
+    text-decoration: none;
+    box-shadow: 0 4px 10px -4px rgb(30 10 2 / 0.4);
+    transform-origin: 50% 0;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* the kawung dyed faintly into the ribbon's ground */
+  .name::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--k-kain-motif);
+    opacity: 0.16;
+    mask: var(--orn-kawung) center top / 1.1rem 1.1rem round;
+  }
+  .name::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 0.6rem;
+    background: var(--k-dye-tegeran);
+    mask: var(--orn-tumpal-up) left bottom / 0.55rem 100% round no-repeat;
+    transform: scaleY(-1);
+  }
+  .name span {
+    position: relative;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    line-height: 1;
+    letter-spacing: 0.01em;
+  }
+  .name :global(.aksara) {
+    position: relative;
+    width: 3.6rem;
+    height: auto;
+    color: var(--k-dye-tegeran);
+  }
+  /* a light touch sets it swinging on its top edge */
+  .name:hover { transform: rotate(-2.5deg); }
+  .name:active { transform: rotate(1deg); transition-duration: 0.2s; }
+  .name:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 3px; }
+  .bar :global(.langs) { justify-self: end; align-self: start; }
+
+  /* ---- the rule and its rosette ---- */
+  .progress {
+    z-index: 3;
+    background: var(--k-paper);
+  }
+  .progress.reading { position: sticky; top: 0; }
+  .rules {
+    --join: calc(100cqi - var(--margin-col) - var(--gutter) / 2);
+    --track: 7rem;
+    position: relative;
+    container-type: inline-size;
+    height: 2.75rem;
+  }
+  /* where the rosette sits: at the column join, or on a long page as far along as you've read.
+     moved with transforms and clipping only, so it never shifts the layout */
+  .rules { --at: var(--join); }
+  /* the gauge's track starts past the name ribbon, which hangs over the rule's left end */
+  .reading .rules { --at: calc(var(--track) + 0.55rem + (100cqi - var(--track) - 1.1rem) * var(--p, 0)); }
+  .ink,
+  .hair {
+    position: absolute;
+    inset: 0.9rem 0 auto;
+    margin-inline: var(--page-pad);
+  }
+  .ink {
+    border-top: var(--k-rule-ink) solid var(--k-ink);
+    clip-path: inset(-1px calc(100% - var(--at)) -1px 0);
+  }
+  .hair {
+    border-top: var(--k-rule-hair) solid var(--k-rule);
+    clip-path: inset(-1px 0 -1px var(--at));
+  }
+  .knot {
+    position: absolute;
+    top: calc(0.9rem - 0.55rem);
+    left: var(--page-pad);
+    width: 1.1rem;
+    transform: translateX(calc(var(--at) - 0.55rem));
+    touch-action: none;
+  }
+  .reading .knot { cursor: grab; }
+  .reading .knot:active { cursor: grabbing; }
+  .reading .knot,
+  .reading .ink,
+  .reading .hair { transition: none; }
+  /* the svg's outer ring sits on its edge: let it overflow rather than clip, and give it a paper halo
+     wide enough to part the rule on both sides */
+  .knot :global(.rosette) {
+    width: 1.1rem;
+    height: 1.1rem;
+    overflow: visible;
+    color: var(--k-ornament);
+    background: var(--k-paper);
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px var(--k-paper);
+  }
+  .knot:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 3px; border-radius: 50%; }
+  .pct {
+    position: absolute;
+    top: calc(100% + 0.15rem);
+    left: 50%;
+    translate: -50% 0;
+    font-size: 0.75rem;
+    font-variant-numeric: lining-nums tabular-nums;
+    line-height: 1;
+    color: var(--k-muted);
+    white-space: nowrap;
+    opacity: 0;
+  }
+  .reading .pct { opacity: 1; }
+
+  /* ---- the plates ---- */
+  .plates {
+    --hole: 0.34rem;
+    --rope-w: 4px;
+    /* a twisted cord of dyed cotton: two plies wound at an angle. one element draws all of it,
+       and the plates let it show through a slot, so its twist never breaks */
+    --rope: repeating-linear-gradient(-40deg, #5E331A 0 1.6px, #B07A44 1.6px 3.4px, #7E4A28 3.4px 4.4px);
+    /* the patina's grain: fractal noise as a tiny svg, so the copper isn't a flat gradient */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 140 140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .6 -.1'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+    position: relative;
+  }
+  .plates ul { position: relative; list-style: none; padding: 0; }
+  .plates li { position: relative; }
+  .plates::before {
+    content: '';
+    position: absolute;
+    background: var(--rope);
+  }
+  /* the shadow the cord casts on a plate's face where it lies across it */
+  .plates li::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    box-shadow: 1px 1px 1.5px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+  }
+  /* the punched hole's rim: a burr of metal pushed out around the hole, darker inside */
+  .plates li::after {
+    content: '';
+    position: absolute;
+    z-index: 2;
+    width: calc(2 * var(--hole) + 4px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    box-shadow:
+      0 0 0 1.5px rgb(0 0 0 / 0.45),
+      inset 0 0 0 1.5px rgb(255 214 170 / 0.22),
+      inset 0 2px 2px rgb(0 0 0 / 0.5);
+    pointer-events: none;
+  }
+  .plates li a {
+    position: relative;
+    display: block;
+    color: var(--k-metal-groove-light);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    /* engraved: the groove's upper wall falls into shadow */
+    text-shadow: 0 -1px 0 rgb(0 0 0 / 0.55);
+    /* layers, top to bottom: grain, verdigris blooms, darker oxide, the ruled lines of the charter, the copper */
+    background:
+      var(--grain) 0 0 / 140px 140px,
+      radial-gradient(ellipse 30% 70% at 88% 25%, color-mix(in srgb, var(--k-metal-verdigris) 55%, transparent), transparent 70%),
+      radial-gradient(ellipse 22% 60% at 14% 95%, color-mix(in srgb, var(--k-metal-verdigris) 40%, transparent), transparent 70%),
+      radial-gradient(ellipse 45% 90% at 60% 110%, rgb(20 8 2 / 0.45), transparent 70%),
+      repeating-linear-gradient(transparent 0 0.5rem, rgb(0 0 0 / 0.16) 0.5rem calc(0.5rem + 1px)),
+      linear-gradient(170deg, color-mix(in srgb, var(--k-metal-patina) 80%, var(--k-metal-burnished)), var(--k-metal-patina) 45%, color-mix(in srgb, var(--k-metal-patina) 80%, #000));
+    /* hand-cut plates: no two corners alike, the rim hammered up slightly */
+    border-radius: 5px 3px 6px 4px / 4px 6px 3px 5px;
+    box-shadow:
+      inset 1px 1px 0 rgb(255 214 170 / 0.16),
+      inset -1px -1px 0 rgb(0 0 0 / 0.4),
+      0 1px 2px rgb(0 0 0 / 0.35),
+      0 3px 6px -2px rgb(0 0 0 / 0.25);
+    /* the hole, and the slot from the edge to the hole where the cord crosses the face */
+    mask:
+      radial-gradient(circle at var(--hole-at), transparent var(--hole), #000 calc(var(--hole) + 0.5px)),
+      var(--slot),
+      linear-gradient(#000 0 0) var(--rest-at) / var(--rest-size) no-repeat;
+    mask-composite: intersect, add;
+    transition: filter 0.25s ease-out;
+  }
+  .plates li a:hover { filter: brightness(1.18); }
+  /* the open plate, rubbed back to bright metal: dark fill in the grooves, the lower wall catching light */
+  .plates li a[aria-current='page'] {
+    color: var(--k-metal-groove-dark);
+    text-shadow: 0 1px 0 rgb(255 236 214 / 0.5);
+    /* polished: fine streaks from the rubbing instead of the patina's grain */
+    background:
+      repeating-linear-gradient(97deg, rgb(255 240 220 / 0.07) 0 1px, transparent 1px 3px),
+      radial-gradient(ellipse 20% 50% at 90% 85%, rgb(60 25 8 / 0.3), transparent 70%),
+      linear-gradient(100deg, transparent 30%, rgb(255 240 220 / 0.35) 45%, transparent 60%),
+      linear-gradient(170deg, color-mix(in srgb, var(--k-metal-burnished) 82%, #fff), var(--k-metal-burnished) 50%, color-mix(in srgb, var(--k-metal-burnished) 85%, #000));
+    box-shadow:
+      inset 1px 1px 0 rgb(255 240 220 / 0.45),
+      inset -1px -1px 0 rgb(60 25 8 / 0.35),
+      0 1px 2px rgb(0 0 0 / 0.3),
+      0 3px 6px -2px rgb(0 0 0 / 0.25);
+  }
+  .plates li a[aria-current='page']:hover { filter: none; }
+  .plates li a:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 3px; }
+
+  /* the seal on the cord, a cast bronze disc with the name raised in Kawi */
+  .seal {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: var(--seal);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--k-metal-ring) 70%, #fff), var(--k-metal-ring) 55%, color-mix(in srgb, var(--k-metal-ring) 75%, #000));
+    box-shadow:
+      inset 0 0 0 2px color-mix(in srgb, var(--k-metal-ring) 70%, #000),
+      inset 0 0 0 4px color-mix(in srgb, var(--k-metal-ring) 80%, #fff),
+      0 1px 3px rgb(0 0 0 / 0.35);
+    color: var(--k-metal-groove-light);
+    cursor: grab;
+    user-select: none;
+    transition:
+      transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+      top 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      rotate 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .seal:hover { transform: rotate(-10deg); }
+  .seal.dragging { cursor: grabbing; transform: scale(1.06); }
+  .seal:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 3px; }
+  .seal :global(svg) {
+    width: 68%;
+    height: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 1px 0 rgb(0 0 0 / 0.45));
+  }
+
+  /* the dye beads: each takes its palette's two dyes from the tokens */
+  .beads { display: none; }
+  .beads i {
+    width: 0.8rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--kp-accent-l) 50%, var(--kp-second-l) 50%);
+    box-shadow: 0 0 0 1.5px var(--k-paper), 0 1px 2px rgb(0 0 0 / 0.35);
+  }
+
+  /* the tassel at the end of the cord: a soga bead with a fringe, pulled like a lamp cord */
+  .tassel {
+    --pull: 0px;
+    position: relative;
+    display: block;
+    width: 1.6rem;
+    height: 2.6rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: grab;
+    touch-action: none;
+    transform: translateY(var(--pull));
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .tassel.held { cursor: grabbing; transition: none; }
+  /* the length of cord above the knob, stretching as it's pulled */
+  .tassel::before {
+    content: '';
+    position: absolute;
+    left: calc(50% - var(--rope-w) / 2);
+    bottom: calc(100% - 0.6rem);
+    width: var(--rope-w);
+    height: calc(0.6rem + var(--pull));
+    background: var(--rope);
+  }
+  .knob {
+    position: absolute;
+    top: 0.5rem;
+    left: 50%;
+    translate: -50% 0;
+    width: 0.85rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--k-kain) 60%, #fff), var(--k-kain) 60%, color-mix(in srgb, var(--k-kain) 70%, #000));
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.4);
+  }
+  /* the fringe */
+  .knob::after {
+    content: '';
+    position: absolute;
+    top: 80%;
+    left: 50%;
+    translate: -50% 0;
+    width: 1rem;
+    height: 1.2rem;
+    background: repeating-linear-gradient(90deg, var(--k-dye-tegeran) 0 1.5px, transparent 1.5px 3px);
+    clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+  }
+  .tassel:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 2px; border-radius: 4px; }
+
+  /* the Library's shelves, on smaller plates further down the cord: shown while the Library plate
+     is hovered or focused, and always while you're in the Library */
+  .shelf { display: none; }
+
+  /* ---- wide: the stack hangs in the right margin of the window, the cord coming down from the top ---- */
+  @media (width >= 80rem) {
+    .plates {
+      --seal: 3.25rem;
+      --cord-x: 2rem;
+      --bead0: 2rem;
+      --bead-gap: 1.15rem;
+      position: fixed;
+      top: 0;
+      right: 1.25rem;
+      z-index: 4;
+      width: 10rem;
+      padding-top: calc(var(--bead0) + 4 * var(--bead-gap) + var(--seal) / 2 + var(--k-space-3));
+    }
+    .plates::before {
+      left: calc(var(--cord-x) - var(--rope-w) / 2);
+      top: 0;
+      bottom: 2rem;
+      width: var(--rope-w);
+    }
+    .beads {
+      position: absolute;
+      top: var(--bead0);
+      left: var(--cord-x);
+      display: grid;
+      gap: calc(var(--bead-gap) - 0.8rem);
+      translate: -50% -0.4rem;
+    }
+    .seal {
+      top: calc(var(--bead0) + var(--stop, 0) * var(--bead-gap) - var(--seal) / 2);
+      left: calc(var(--cord-x) - var(--seal) / 2);
+      touch-action: none;
+    }
+    .plates ul { display: grid; gap: var(--k-space-2); padding-left: 1rem; }
+    /* --mid: the plate's vertical centre, where its hole is. set from the padding, not 50%,
+       so the Library item keeps its hole on its own plate when the shelf opens beneath it */
+    .plates li { --mid: 1.425rem; }
+    .plates .shelf li { --mid: 1.1625rem; }
+    .plates li a {
+      --hole-at: 1rem var(--mid);
+      --slot: linear-gradient(to right, #000 calc(1rem - var(--rope-w) / 2), transparent 0 calc(1rem + var(--rope-w) / 2), #000 0) top / 100% calc(var(--mid) + 1px) no-repeat;
+      --rest-at: bottom;
+      --rest-size: 100% calc(100% - var(--mid));
+      padding: 0.95rem 1rem 0.9rem 2.1rem;
+    }
+    .plates li::before { left: calc(1rem - var(--rope-w) / 2); top: 0; width: var(--rope-w); height: var(--mid); }
+    .plates li::after { left: calc(1rem - var(--hole) - 2px); top: calc(var(--mid) - var(--hole) - 2px); }
+    .plates .shelf {
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+      padding-left: 0;
+      opacity: 0;
+      translate: 0 -0.4rem;
+      transition:
+        opacity 0.3s ease-out,
+        translate 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+        display 0.4s allow-discrete;
+    }
+    .lib:hover > .shelf,
+    .lib:focus-within > .shelf,
+    .lib:has(> a[aria-current='page']) > .shelf {
+      display: grid;
+      opacity: 1;
+      translate: 0 0;
+    }
+    @starting-style {
+      .lib:hover > .shelf,
+      .lib:focus-within > .shelf { opacity: 0; translate: 0 -0.4rem; }
+    }
+    .plates .shelf li a { width: 86%; padding-block: 0.75rem 0.7rem; font-size: 0.875rem; }
+    .tassel { margin: 0.25rem 0 0 calc(var(--cord-x) - 0.8rem); }
+  }
+
+  /* ---- narrow: the plates hang from the cord under the masthead, holes at the top ---- */
+  @media (width < 80rem) {
+    .plates {
+      --seal: 2.5rem;
+      --cord-y: 1.1rem;
+      width: 100%;
+      max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
+      margin-inline: auto;
+      padding: 0.25rem var(--page-pad) 0;
+      display: flex;
+      align-items: flex-start;
+      gap: var(--k-space-2);
+    }
+    .plates::before {
+      left: calc(var(--page-pad) + var(--seal) / 2);
+      right: calc(var(--page-pad) + 0.8rem);
+      top: calc(var(--cord-y) - var(--rope-w) / 2);
+      height: var(--rope-w);
+    }
+    .seal {
+      position: relative;
+      flex: none;
+      margin-top: calc(var(--cord-y) - 0.25rem - var(--seal) / 2);
+      rotate: calc(var(--stop, 0) * -72deg);
+      touch-action: pan-y;
+    }
+    .plates > ul { display: flex; gap: var(--k-space-2); margin-top: calc(var(--cord-y) - 0.25rem - 0.85rem); }
+    .plates li a {
+      --hole-at: 50% 0.85rem;
+      --slot: linear-gradient(#000 calc(0.85rem - var(--rope-w) / 2), transparent 0 calc(0.85rem + var(--rope-w) / 2), #000 0) left / 51% 100% no-repeat;
+      --rest-at: right;
+      --rest-size: 50% 100%;
+      padding: 1.6rem 0.9rem 0.8rem;
+    }
+    .plates li::before { left: 0; top: calc(0.85rem - var(--rope-w) / 2); width: 50%; height: var(--rope-w); }
+    .plates li::after { left: calc(50% - var(--hole) - 2px); top: calc(0.85rem - var(--hole) - 2px); }
+    /* the lamp pull hangs from the cord's far end */
+    .tassel {
+      position: absolute;
+      right: var(--page-pad);
+      top: var(--cord-y);
+    }
+  }
+  @media (width < 70rem) {
+    .rules { --join: calc(100cqi - 2.6rem); }
+  }
+  @media (width < 30rem) {
+    .plates li a { padding-inline: 0.7rem; font-size: 0.9375rem; }
+  }
+</style>

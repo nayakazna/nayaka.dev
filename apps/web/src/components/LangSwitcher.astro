@@ -1,0 +1,47 @@
+---
+import { locales, useTranslations, type Locale } from '../i18n';
+import { localeNames, localeTags } from '../i18n/config';
+import type { Alternates } from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<ul class="langs" aria-label={t('lang.switch')}>
+  {
+    locales.map((l) => {
+      const href = alternates[l];
+      return (
+        <li>
+          {l === locale ? (
+            <span class="current" aria-current="true" title={localeNames[l]}>{l}</span>
+          ) : href ? (
+            <a href={href} hreflang={localeTags[l]} lang={localeTags[l]} title={localeNames[l]}>
+              {l}
+            </a>
+          ) : (
+            <span class="off" title={t('lang.unavailable')}>{l}</span>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .langs { display: flex; gap: var(--k-space-1); list-style: none; padding: 0; font-size: var(--k-size-small); }
+  .langs a, .langs span {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+  }
+  a { text-decoration: none; color: var(--k-muted); }
+  a:hover { color: var(--k-accent); }
+  .current { color: var(--k-ink); text-decoration: underline var(--k-rule-ink) var(--k-accent); text-underline-offset: 0.3em; }
+  .off { opacity: 0.4; }
+</style>
