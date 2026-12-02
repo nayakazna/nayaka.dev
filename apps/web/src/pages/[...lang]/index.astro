@@ -1,0 +1,232 @@
+---
+// landing placeholder: the 3D scene and music shelf arrive in Phase 5
+import Base from '../../layouts/Base.astro';
+import Cloth from '../../components/Cloth.astro';
+import scripts from '../../generated/scripts.json';
+import { localeFromParam, localeParams, localizePath, useTranslations } from '../../i18n';
+
+export const getStaticPaths = localeParams;
+const locale = localeFromParam(Astro.params.lang);
+const t = useTranslations(locale);
+
+const sections = ['portfolio', 'blog', 'library'] as const;
+// the name, then the same name in seven more scripts (packages/kolom-ornaments-web/scripts.py)
+const names = Object.entries(scripts.names);
+const g = scripts.greeting;
+---
+
+<Base locale={locale}>
+  <!-- sugeng rawuh, welcome, in aksara Jawa, framed by the pada rerenggan that open and close a
+       title in a manuscript. its own row, centred on the page at every width -->
+  <p class="sugeng" lang="jv">
+    <svg viewBox={`0 ${-scripts.top - 120} ${g.width} ${scripts.top + scripts.bottom + 120}`} role="img" aria-label={t('hero.welcome')}>
+      <path class="pada" d={g.ornament} />
+      <path class="aksara" d={g.d} />
+    </svg>
+  </p>
+  <section class="hero">
+    <h1>
+      {t('hero.hi')}{' '}
+      <span class="name">
+        <span class="latin">{t('site.name')}</span>
+        {
+          names.map(([id, n], i) => (
+            <span
+              class="v"
+              lang={n.lang}
+              aria-hidden="true"
+              style={`--i: ${i + 1}; --w: ${n.width / 1000}em; --m: url('/orn/name-${id}.svg')`}
+            />
+          ))
+        }
+      </span>
+    </h1>
+    <p class="tagline">{t('site.tagline')}</p>
+    <!-- cloths hung over a gawangan, the rack batik is draped on while the wax goes on -->
+    <div class="gawangan" aria-hidden="true">
+      <Cloth motif="parang" />
+      <Cloth motif="kawung" />
+      <Cloth motif="truntum" />
+      <Cloth motif="megamendung" />
+    </div>
+  </section>
+  <nav aria-label={t('nav.primary')}>
+    <ul class="entries">
+      {
+        sections.map((s) => (
+          <li>
+            <a href={localizePath(locale, `/${s}/`)}>{t(`nav.${s}`)}</a>
+            <span>{t(`${s}.lede`)}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</Base>
+
+<style>
+  :global(main.page) {
+    --page-pad: clamp(0.75rem, 2vw, 2rem);
+    --margin-col: 18rem;
+  }
+
+  .hero,
+  .entries li {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
+  }
+
+  /* ---- hero: the name in the text column, a kain swatch in the margin ---- */
+  .hero {
+    grid-template-rows: auto 1fr;
+    padding-block: var(--k-space-5) var(--k-space-6);
+  }
+  /* the welcome: the width of the spread, capped so it never outgrows the page */
+  .sugeng {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--k-space-5) var(--k-space-4);
+  }
+  .sugeng svg { width: min(100%, 48rem); height: auto; overflow: visible; }
+  .sugeng .aksara { fill: var(--k-accent); }
+  .sugeng .pada { fill: var(--k-dye-tegeran); }
+  h1 {
+    grid-column: 1;
+    align-self: end;
+    font-size: clamp(2.6rem, 1.6rem + 4vw, 4.75rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  /* the name and its seven other scripts, stacked in one slot on the Latin baseline. each variant is
+     an outline used as a mask, its frame 1.42em tall with 0.42em below the baseline */
+  .name {
+    display: inline-grid;
+    align-items: baseline;
+    justify-items: start;
+  }
+  .name > * { grid-area: 1 / 1; }
+  .v {
+    width: var(--w);
+    height: 1.42em;
+    transform: translateY(0.42em);
+    opacity: 0;
+  }
+  /* once the outlines have arrived (see Cloth.astro), each takes its turn: eight names, 3s apiece */
+  :global(html.late) .v {
+    background: currentColor;
+    mask: var(--m) left top / 100% 100% no-repeat;
+    animation: turn 24s calc(var(--i) * 3s - 1.2s) infinite backwards;
+  }
+  :global(html.late) .latin { animation: turn 24s -1.2s infinite; }
+  @keyframes turn {
+    0% { opacity: 0; }
+    2% { opacity: 1; }
+    11% { opacity: 1; }
+    13.5%, 100% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(html.late) .v, :global(html.late) .latin { animation: none; }
+  }
+  .tagline {
+    grid-column: 1;
+    max-width: 38ch;
+    margin-top: var(--k-space-4);
+    font-size: var(--k-size-h3);
+    line-height: 1.5;
+    color: var(--k-muted);
+  }
+
+  .gawangan {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    position: relative;
+    display: grid;
+    grid-template-columns: 0.85fr 1.55fr 0.95fr 1.2fr;
+    align-items: start;
+    padding-top: 0.35rem;
+    margin-bottom: 0.7rem;
+  }
+  /* the rack's rod, a little wider than the cloths, with turned ends */
+  .gawangan::before {
+    content: '';
+    position: absolute;
+    inset: 0 -0.6rem auto;
+    height: 0.45rem;
+    border-radius: 0.25rem;
+    background: linear-gradient(color-mix(in srgb, var(--k-kain) 70%, #fff), var(--k-kain) 45%, color-mix(in srgb, var(--k-kain) 60%, #000));
+    box-shadow: 0 2px 3px rgb(30 10 2 / 0.3);
+    z-index: 1;
+  }
+  /* hung at different lengths, each overlapping the one before. picked by motif, not position:
+     the dye script renders in among them */
+  .gawangan > :global(.cloth) { margin-left: -0.5rem; }
+  .gawangan > :global(.parang) { margin-left: 0; height: 19rem; }
+  .gawangan > :global(.kawung) { height: 25rem; z-index: 0; }
+  .gawangan > :global(.truntum) { height: 17.5rem; }
+  .gawangan > :global(.megamendung) { height: 21rem; }
+  /* ---- entries: the title in the text column, its gloss in the margin ---- */
+  .entries {
+    list-style: none;
+    padding: 0;
+    background: var(--cecek-rule) left bottom / 7px 4px repeat-x;
+    padding-bottom: 4px;
+  }
+  .entries li {
+    align-items: baseline;
+    padding-block: var(--k-space-4);
+    background: var(--cecek-rule) left top / 7px 4px repeat-x;
+  }
+  .entries a {
+    grid-column: 1;
+    justify-self: start;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6em;
+    font-family: var(--font-display);
+    font-size: var(--k-size-h1);
+    line-height: 1.1;
+    color: var(--k-ink);
+    text-decoration: none;
+  }
+  /* solid kawung mark, as kolom/kawungfill: turns to its diagonal on hover */
+  .entries a::before {
+    content: '';
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--k-accent);
+    mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
+    transform: rotate(45deg);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .entries a:hover { color: var(--k-accent); }
+  .entries a:hover::before,
+  .entries a:focus-visible::before { transform: rotate(0deg); }
+  .entries span {
+    grid-column: 3;
+    font-size: var(--k-size-small);
+    line-height: 1.45;
+    color: var(--k-muted);
+  }
+
+  @media (width < 70rem) {
+    .hero,
+    .entries li {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: var(--measure);
+    }
+    .hero { padding-block: var(--k-space-5); }
+    .gawangan {
+      grid-column: 1;
+      grid-row: auto;
+      margin-top: var(--k-space-5);
+    }
+    .gawangan > :global(.parang) { height: 9rem; }
+    .gawangan > :global(.kawung) { height: 12rem; }
+    .gawangan > :global(.truntum) { height: 8rem; }
+    .gawangan > :global(.megamendung) { height: 10rem; }
+    .entries a { font-size: var(--k-size-h2); }
+    .entries span { grid-column: 1; margin-top: var(--k-space-1); padding-left: calc(0.5em * 1.5 + 0.6em); }
+  }
+</style>
