@@ -1,0 +1,9 @@
+---
+import SectionIndex from '../../../components/SectionIndex.astro';
+import { localeFromParam, localeParams } from '../../../i18n';
+
+export const getStaticPaths = localeParams;
+const locale = localeFromParam(Astro.params.lang);
+---
+
+<SectionIndex locale={locale} titleKey="nav.blog" motif="truntum" ledeKey="blog.lede" />

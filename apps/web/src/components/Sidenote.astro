@@ -1,0 +1,19 @@
+---
+// tufte sidenote: numbered note in the margin on wide screens, a tap-to-open
+// inline note below 70rem. no JS: a checkbox drives the toggle.
+interface Props {
+  /** unnumbered margin note (\marginnote / \aside) instead of a numbered sidenote */
+  margin?: boolean;
+}
+const { margin = false } = Astro.props;
+const id = `sn-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<input
+  type="checkbox"
+  id={id}
+  class="margin-toggle"
+  aria-label={margin ? 'Show margin note' : 'Show sidenote'}
+/><label for={id} class:list={['margin-label', margin ? 'mn-ref' : 'sn-ref']}></label><span class={margin ? 'marginnote' : 'sidenote'}
+  ><slot /></span
+>

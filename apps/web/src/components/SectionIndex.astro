@@ -1,0 +1,69 @@
+---
+// placeholder index for a section until its collection is wired up
+import Base from '../layouts/Base.astro';
+import Cloth, { type Motif } from './Cloth.astro';
+import { unlocalizePath, useTranslations, type Locale, type UIKey } from '../i18n';
+import { isUnindexed } from '../seo';
+
+interface Props {
+  locale: Locale;
+  titleKey: UIKey;
+  ledeKey: UIKey;
+  /** when set, the lede is rendered as trusted HTML (e.g. to embed a link) */
+  ledeHtmlKey?: UIKey;
+  /** each section hangs its own cloth in the margin */
+  motif: Motif;
+}
+const { locale, titleKey, ledeKey, ledeHtmlKey, motif } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<Base locale={locale} title={t(titleKey)} description={t(ledeKey)} noindex={isUnindexed(unlocalizePath(Astro.url.pathname))}>
+  <article class="tufte">
+    <div class="hang"><Cloth motif={motif} /></div>
+    <h1>{t(titleKey)}</h1>
+    {ledeHtmlKey ? (
+      <p class="lede muted" set:html={t(ledeHtmlKey)} />
+    ) : (
+      <p class="lede muted">{t(ledeKey)}</p>
+    )}
+    <slot />
+    <p class="empty">{t('section.empty')}</p>
+  </article>
+</Base>
+
+<style>
+  h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
+  .lede { font-size: var(--k-size-h3); line-height: 1.5; margin-block: var(--k-space-2) var(--k-space-6); }
+  /* empty state: the kawung mark from the landing entries, at rest */
+  .empty {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    padding-block: var(--k-space-4);
+    background:
+      var(--cecek-rule) left top / 7px 4px repeat-x,
+      var(--cecek-rule) left bottom / 7px 4px repeat-x;
+    color: var(--k-muted);
+  }
+  .empty::before {
+    content: '';
+    width: 0.75em;
+    height: 0.75em;
+    background: var(--k-accent);
+    mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
+  }
+  /* the section's cloth, hung in the margin beside the title */
+  .hang {
+    grid-column: 3;
+    grid-row: 1 / span 3;
+    width: 5.5rem;
+    margin-bottom: 0.7rem;
+  }
+  .hang :global(.cloth) { height: 12rem; }
+  @media (width < 70rem) {
+    .hang { grid-column: 1; grid-row: auto; order: -1; width: 100%; margin-bottom: var(--k-space-4); }
+    /* a band across the column; the cloth picks its own repeat count from its width */
+    .hang :global(.cloth) { height: 4.75rem; --dense: 2; }
+  }
+</style>

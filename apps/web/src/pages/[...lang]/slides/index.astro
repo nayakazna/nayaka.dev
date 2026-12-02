@@ -1,0 +1,12 @@
+---
+import SectionIndex from '../../../components/SectionIndex.astro';
+import LibraryTags from '../../../components/LibraryTags.astro';
+import { localeFromParam, localeParams } from '../../../i18n';
+
+export const getStaticPaths = localeParams;
+const locale = localeFromParam(Astro.params.lang);
+---
+
+<SectionIndex locale={locale} titleKey="nav.slides" motif="kawung" ledeKey="slides.lede">
+  <LibraryTags locale={locale} current="slides" />
+</SectionIndex>

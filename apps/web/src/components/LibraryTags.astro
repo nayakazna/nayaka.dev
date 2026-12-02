@@ -1,0 +1,50 @@
+---
+// the library is one shelf: notes, slides and cheatsheets are kinds within it, not sections of their own
+import { localizePath, useTranslations, type Locale } from '../i18n';
+
+export type Shelf = 'all' | 'notes' | 'slides' | 'cheatsheets';
+interface Props {
+  locale: Locale;
+  current: Shelf;
+}
+const { locale, current } = Astro.props;
+const t = useTranslations(locale);
+
+const shelves = [
+  { id: 'all', key: 'library.all', path: '/library/' },
+  { id: 'notes', key: 'nav.notes', path: '/notes/' },
+  { id: 'slides', key: 'nav.slides', path: '/slides/' },
+  { id: 'cheatsheets', key: 'nav.cheatsheets', path: '/cheatsheets/' },
+] as const;
+---
+
+<nav class="shelves" aria-label={t('nav.library')}>
+  <ul>
+    {
+      shelves.map(({ id, key, path }) => (
+        <li>
+          <a href={localizePath(locale, path)} aria-current={id === current ? 'page' : undefined}>
+            {t(key)}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .shelves { margin-bottom: var(--k-space-4); }
+  ul { display: flex; flex-wrap: wrap; gap: var(--k-space-1) var(--k-space-4); list-style: none; padding: 0; }
+  a {
+    display: inline-block;
+    padding-block: 0.25rem;
+    color: var(--k-muted);
+    text-decoration: none;
+  }
+  a:hover { color: var(--k-ink); }
+  a[aria-current='page'] {
+    color: var(--k-ink);
+    text-decoration: underline var(--k-rule-ink) var(--k-accent);
+    text-underline-offset: 0.4em;
+  }
+</style>
