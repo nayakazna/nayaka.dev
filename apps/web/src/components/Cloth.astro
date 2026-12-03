@@ -1,0 +1,163 @@
+---
+// a length of batik hanging over a rod: folded over at the top, the motif dyed in,
+// tumpal teeth along the hem. each motif is a stack of single-colour masks
+// (packages/kolom-ornaments-web/build.py), and every layer takes its dye from the tokens,
+// so the cloths follow the active palette
+export type Motif = 'parang' | 'kawung' | 'truntum' | 'megamendung';
+interface Props {
+  motif: Motif;
+  class?: string;
+}
+const { motif, class: className } = Astro.props;
+
+// [mask, dye] in paint order; dyes are the --cN set per motif below
+const layers: Record<Motif, [string, number][]> = {
+  parang: [['parang-light', 1], ['parang-dot', 2]],
+  kawung: [['kawung', 1], ['kawung-star', 2]],
+  truntum: [['truntum-rays', 1], ['truntum-petals', 2], ['truntum-gold', 3], ['truntum-bloom', 4], ['truntum-heart', 5]],
+  megamendung: [['mendung-cloud', 1]],
+};
+// the kawung masks are inline custom properties (used sitewide); the rest are files
+const inline = (name: string) => name.startsWith('kawung');
+const mask = (name: string) => (inline(name) ? `var(--orn-${name})` : `url('/orn/${name}.svg')`);
+---
+
+<div class:list={['cloth', motif, className]} aria-hidden="true">
+  {
+    layers[motif].map(([name, dye]) => (
+      <span class:list={['layer', { late: !inline(name) }]} style={`--m: ${mask(name)}; --c: var(--c${dye})`} />
+    ))
+  }
+  <slot />
+</div>
+
+<script>
+  // the file-backed layers are attached a beat after the page has loaded and gone idle, so their
+  // requests start only once the text has painted and never compete with the fonts; until then the
+  // cloth shows its ground dye, and the motif soaks in over it
+  // html.late also lets the hero's name variants load (pages/[...lang]/index.astro)
+  const dye = () => {
+    document.documentElement.classList.add('late');
+    document.querySelectorAll('.cloth').forEach((c) => c.classList.add('dyed'));
+  };
+  const later = () => setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(dye, { timeout: 600 }) : dye()), 400);
+  if (document.readyState === 'complete') later();
+  else addEventListener('load', later, { once: true });
+</script>
+
+<style>
+  .cloth {
+    --fold: 0.7rem;
+    position: relative;
+    container-type: inline-size;
+    background: var(--ground);
+    box-shadow:
+      -3px 0 6px -1px rgb(30 10 2 / 0.3),
+      0 4px 10px -4px rgb(30 10 2 / 0.35);
+  }
+  /* the fold where the cloth goes over the rod */
+  .cloth::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    height: var(--fold);
+    background: linear-gradient(color-mix(in srgb, var(--ground) 65%, #000), var(--ground) 70%, color-mix(in srgb, var(--ground) 85%, #000));
+  }
+  /* tiles are an exact fraction of the cloth's width: --n across, so every repeat is whole. --n steps
+     up with the cloth's width (the container queries below), so a motif keeps roughly its size on a
+     wide tablet cloth instead of being blown up to fill it */
+  .layer {
+    /* --dense multiplies the count for a short band, so it still shows rows rather than a sliver */
+    --tile: calc(100cqi / (var(--n, 2) * var(--dense, 1)));
+    --tile-h: calc(var(--tile) * var(--ratio, 1));
+    position: absolute;
+    inset: var(--fold) 0 0;
+    background: var(--c);
+    mask: var(--m) var(--at, left top) / var(--tile) var(--tile-h) repeat;
+  }
+  /* a late layer has no mask (so no request) until the cloth is dyed, then the motif soaks in */
+  .late { mask: none; opacity: 0; transition: opacity 0.7s ease-out; }
+  .dyed .late { mask: var(--m) var(--at, left top) / var(--tile) var(--tile-h) repeat; opacity: 1; }
+  /* tumpal teeth hanging from the hem */
+  .cloth::after {
+    content: '';
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 0.7rem;
+    background: var(--hem);
+    mask: var(--orn-tumpal-up) left bottom / 0.6rem 100% round no-repeat;
+    transform: scaleY(-1);
+  }
+
+  /* parang: cream S-bands and mlinjon on a soga-black ground, the ticks a shade darker still */
+  .parang {
+    --n: 1;
+    --ratio: 0.963;
+    --ground: color-mix(in srgb, var(--k-kain) 40%, #140904);
+    --c1: color-mix(in srgb, var(--k-dye-peach) 25%, #fbf1e4);
+    --c2: color-mix(in srgb, var(--k-kain) 15%, #0a0402);
+    --hem: var(--k-kain);
+  }
+  /* kawung: interlocking-circle petals on the deepened dye, the kolom star in each space */
+  /* small repeats, so it reads as a field of tiles: each turned tile holds two flowers across, so
+     one and a half tiles show three, and the cloth still ends on a whole half-repeat */
+  .kawung {
+    --n: 1.5;
+    --ground: color-mix(in srgb, var(--k-kain) 70%, #140904);
+    --c1: var(--k-kain-motif);
+    --c2: var(--k-dye-tegeran);
+    --hem: var(--k-dye-tegeran);
+  }
+  /* truntum: star flowers in the palette's first dye, blooms in its second, on a peach wash */
+  /* two tiles across, each staggering two star flowers: four columns of stars */
+  .truntum {
+    --ground: color-mix(in srgb, var(--k-dye-peach) 82%, var(--kp-accent-l));
+    --c1: var(--kp-accent-l);
+    --c2: #f6eee4;
+    --c3: var(--k-dye-tegeran);
+    --c4: color-mix(in srgb, var(--kp-second-l) 55%, var(--k-dye-lavender));
+    --c5: var(--k-dye-jingga);
+    --hem: var(--kp-accent-l);
+  }
+  /* mega mendung: clouds stepped from the palette's second dye — one hue, light rim to dark core,
+     with a pale spiral drawn on the core. a field wider than the cloth: less than one tile across */
+  .megamendung {
+    --mm: color-mix(in oklch, var(--kp-second-l) 88%, var(--kp-accent-l));
+    --ratio: 0.6957;
+    --at: 30% top;
+    --ground: var(--mm);
+    --c1: color-mix(in oklab, var(--mm) 14%, #fff);
+    --c2: color-mix(in oklab, var(--mm) 44%, #fff);
+    --c3: color-mix(in oklab, var(--mm) 52%, #000);
+    --c4: color-mix(in oklab, var(--mm) 6%, #fff);
+    --hem: var(--k-dye-tegeran);
+  }
+  /* mega mendung is a field, not a repeat to count: one fixed cloud size on every cloth */
+  .megamendung .layer { --tile: calc(10rem / var(--dense, 1)); }
+  .truntum .layer { --tile: calc(100cqi / (var(--n, 2) * var(--dense, 1)) * 1.25); }
+
+  /* repeats across, by cloth width. targets: kawung ~3.4rem a tile (half-tile steps keep its edges
+     whole), parang ~2.8rem (whole tiles, so the column stagger lines up), truntum ~1.6rem */
+  @container (width >= 6rem) { .kawung .layer { --n: 2; } }
+  @container (width >= 7.6rem) { .kawung .layer { --n: 2.5; } }
+  @container (width >= 9.4rem) { .kawung .layer { --n: 3; } }
+  @container (width >= 11rem) { .kawung .layer { --n: 3.5; } }
+  @container (width >= 13rem) { .kawung .layer { --n: 4; } }
+  @container (width >= 16rem) { .kawung .layer { --n: 5; } }
+  @container (width >= 20rem) { .kawung .layer { --n: 6; } }
+
+  @container (width >= 4.2rem) { .parang .layer { --n: 2; } }
+  @container (width >= 7rem) { .parang .layer { --n: 3; } }
+  @container (width >= 9.8rem) { .parang .layer { --n: 4; } }
+  @container (width >= 12.6rem) { .parang .layer { --n: 5; } }
+  @container (width >= 16rem) { .parang .layer { --n: 6; } }
+  @container (width >= 20rem) { .parang .layer { --n: 8; } }
+
+  @container (width >= 4rem) { .truntum .layer { --n: 3; } }
+  @container (width >= 5.6rem) { .truntum .layer { --n: 4; } }
+  @container (width >= 7.2rem) { .truntum .layer { --n: 5; } }
+  @container (width >= 9rem) { .truntum .layer { --n: 6; } }
+  @container (width >= 13rem) { .truntum .layer { --n: 8; } }
+  @container (width >= 18rem) { .truntum .layer { --n: 11; } }
+</style>
