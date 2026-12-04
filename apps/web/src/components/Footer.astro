@@ -1,0 +1,32 @@
+---
+import { useTranslations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const t = useTranslations(Astro.props.locale);
+const year = new Date().getFullYear();
+---
+
+<footer class="foot">
+  <div class="tumpal-band" aria-hidden="true"></div>
+  <p class="kicker">
+    © {year} {t('site.name')} · <a href="https://github.com/nayakazna/nayaka.dev">{t('footer.source')}</a>
+  </p>
+  <p class="licence">
+    {t('footer.code')} <a href="https://github.com/nayakazna/nayaka.dev/blob/main/LICENSE" rel="license">MIT</a> ·
+    {t('footer.writing')} <a href={t('footer.cc.url')} rel="license">CC BY-NC-SA 4.0</a>
+  </p>
+</footer>
+
+<style>
+  .foot {
+    width: 100%;
+    max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
+    margin-inline: auto;
+    padding: 0 var(--page-pad) var(--k-space-5);
+  }
+  .tumpal-band { margin-bottom: var(--k-space-3); }
+  .licence { margin-top: var(--k-space-1); font-size: var(--k-size-kicker); color: var(--k-muted); }
+  a { color: inherit; }
+</style>
