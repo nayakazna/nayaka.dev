@@ -1,0 +1,19 @@
+// sections that are still empty placeholders. they stay out of search results (noindex) and out of
+// the sitemap until their collection has content: delete a section from this list when it does
+export const placeholderSections = ['portfolio', 'blog', 'library', 'notes', 'slides', 'cheatsheets'] as const;
+
+// pages that are never indexed: dev fixtures
+export const unlisted = ['typetest'] as const;
+
+/** a site path (with or without a locale prefix) that should not be indexed */
+export const isUnindexed = (path: string) =>
+  [...placeholderSections, ...unlisted].some((s) => new RegExp(`^(/[a-z]{2})?/${s}/$`).test(path));
+
+export const author = {
+  name: 'Z. Nayaka Athadiansyah',
+  alternateName: 'Nayaka',
+  github: 'https://github.com/nayakazna',
+  linkedin: 'https://www.linkedin.com/in/nayakazna',
+  affiliation: { name: 'Institut Teknologi Bandung', url: 'https://www.itb.ac.id/' },
+  knowsAbout: ['Computer vision', 'Robotics', 'Robot Operating System', 'Unmanned aerial vehicles', 'Software engineering'],
+};
