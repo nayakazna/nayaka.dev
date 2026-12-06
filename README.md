@@ -1,43 +1,42 @@
-# Astro Starter Kit: Minimal
+# nayaka.dev
+
+Portfolio, blog and lecture notes. Astro 6 + Svelte 5, static, in the *kolom* design language.
+The full plan is in [docs/SPEC.md](docs/SPEC.md).
+
+## Layout
+
+| Path | What |
+|---|---|
+| `apps/web` | the Astro site |
+| `packages/kolom-tokens` | `tokens.json` → `dist/tokens.css` + `../kolom-tex/kolom-palette-colors.tex`, with a WCAG contrast gate |
+| `packages/kolom-tex` | the TeX side: `kolomnotes.cls`, `beamerthemekolom.sty`, `kolom-*.sty` (canonical copies) |
+| `content/` | blog, projects, notes, slides, cheatsheets, music, pages |
+| `.github/workflows/ci.yml` | check → build → Lighthouse CI budgets → Cloudflare Pages |
+
+## Commands
 
 ```sh
-pnpm create astro@latest -- --template minimal
+pnpm install
+pnpm dev        # tokens + astro dev
+pnpm check      # tokens + astro check
+pnpm build      # tokens + static build into apps/web/dist
+pnpm preview
+pnpm tokens     # regenerate CSS + TeX colours from tokens.json
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+Lighthouse locally: `pnpm build && npx @lhci/cli@0.15.x autorun` (needs Chrome).
 
-## 🚀 Project Structure
+## Using the TeX template elsewhere
 
-Inside of your Astro project, you'll see the following folders and files:
+Point TeX at `packages/kolom-tex`, e.g. `export TEXINPUTS=/path/to/nayaka.dev/packages/kolom-tex//:`,
+or symlink it into `~/texmf/tex/latex/kolom`. Colours come from `kolom-palette-colors.tex`,
+which is generated: edit `packages/kolom-tokens/tokens.json` and run `pnpm tokens`.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
+## Deploy setup (once)
 
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
+Create a Cloudflare Pages project named `nayaka-dev`, then add the repo secrets
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
+## Licence
 
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Code: MIT (`LICENSE`). Writing (blog, notes, slides, cheatsheets): CC BY-NC-SA 4.0 (`LICENSE-CONTENT.md`), which also lists what neither licence covers (fonts, motif references).
