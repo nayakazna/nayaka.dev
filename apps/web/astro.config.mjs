@@ -5,10 +5,30 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { defaultLocale, locales } from './src/i18n/config.ts';
 import { isUnindexed } from './src/seo.ts';
+import remarkMath from 'remark-math';
+import rehypeTemml from './src/plugins/rehype-temml.mjs';
 
 export default defineConfig({
   site: 'https://nayaka.dev',
   trailingSlash: 'always',
+  // $…$ and $$…$$ in MDX become native MathML at build time (spec D6)
+  markdown: {
+    remarkPlugins: [remarkMath],
+    rehypePlugins: [
+      [
+        rehypeTemml,
+        {
+          macros: {
+            '\\R': '\\mathbb{R}',
+            '\\Z': '\\mathbb{Z}',
+            '\\Q': '\\mathbb{Q}',
+            '\\C': '\\mathbb{C}',
+            '\\B': '\\mathbb{B}',
+          },
+        },
+      ],
+    ],
+  },
   integrations: [
     svelte(),
     mdx(),
