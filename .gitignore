@@ -29,3 +29,7 @@ pnpm-debug.log*
 packages/kolom-tokens/dist/
 # lighthouse ci
 .lighthouseci/
+
+# private book transcriptions (copyrighted source, never deployed)
+content/private/
+apps/web/src/pages/books/
