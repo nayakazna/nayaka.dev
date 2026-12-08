@@ -44,7 +44,7 @@ const jsonld =
             name: author.name,
             alternateName: author.alternateName,
             url: String(Astro.site),
-            sameAs: [author.github, author.linkedin],
+            sameAs: [author.github, author.linkedin, author.instagram],
             affiliation: { '@type': 'CollegeOrUniversity', ...author.affiliation },
             knowsAbout: author.knowsAbout,
             description: t('site.tagline'),

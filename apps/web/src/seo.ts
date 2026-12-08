@@ -14,6 +14,10 @@ export const author = {
   alternateName: 'Nayaka',
   github: 'https://github.com/nayakazna',
   linkedin: 'https://www.linkedin.com/in/nayakazna',
+  instagram: 'https://www.instagram.com/nayakazna',
+  email: 'mail@nayaka.dev',
+  // drop the file at apps/web/public/cv.pdf and this link starts working; until then it 404s
+  cv: '/cv.pdf',
   affiliation: { name: 'Institut Teknologi Bandung', url: 'https://www.itb.ac.id/' },
   knowsAbout: ['Computer vision', 'Robotics', 'Robot Operating System', 'Unmanned aerial vehicles', 'Software engineering'],
 };

@@ -2,6 +2,7 @@
 // landing placeholder: the 3D scene and music shelf arrive in Phase 5
 import Base from '../../layouts/Base.astro';
 import Cloth from '../../components/Cloth.astro';
+import SocialLinks from '../../components/SocialLinks.astro';
 import scripts from '../../generated/scripts.json';
 import { localeFromParam, localeParams, localizePath, useTranslations } from '../../i18n';
 
@@ -50,6 +51,7 @@ const g = scripts.greeting;
       <Cloth motif="megamendung" />
     </div>
   </section>
+  <SocialLinks locale={locale} />
   <nav aria-label={t('nav.primary')}>
     <ul class="entries">
       {
@@ -165,6 +167,7 @@ const g = scripts.greeting;
   .gawangan > :global(.kawung) { height: 25rem; z-index: 0; }
   .gawangan > :global(.truntum) { height: 17.5rem; }
   .gawangan > :global(.megamendung) { height: 21rem; }
+  .hero + :global(.social) { margin-block: var(--k-space-5) var(--k-space-4); }
   /* ---- entries: the title in the text column, its gloss in the margin ---- */
   .entries {
     list-style: none;
