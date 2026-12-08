@@ -42,4 +42,11 @@ export default {
   'notfound.title': 'Halaman tidak ditemukan',
   'notfound.body': 'Tidak ada halaman di alamat ini. Mungkin sudah dipindah, atau tautannya salah ketik.',
   'notfound.home': 'Ke halaman utama',
+  'footer.uses': 'Perkakas',
+  'uses.title': 'Perkakas',
+  'uses.lede': 'Perangkat keras, perangkat lunak, dan alat yang saya pakai sehari-hari. Diperbarui berkala, jadi daftarnya ikut berubah seiring waktu.',
+  'uses.system': 'Sistem',
+  'uses.terminal': 'Terminal',
+  'uses.web': 'Web',
+  'uses.ai': 'AI',
 } satisfies Dictionary;

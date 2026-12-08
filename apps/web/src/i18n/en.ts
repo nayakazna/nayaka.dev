@@ -42,5 +42,12 @@ export default {
   'notfound.title': 'Page not found',
   'notfound.body': 'There is no page at this address. It may have moved, or the link may be mistyped.',
   'notfound.home': 'Go to the home page',
+  'footer.uses': 'Uses',
+  'uses.title': 'Uses',
+  'uses.lede': "The hardware, software and tools I reach for every day. Kept current, so the list will drift as I do.",
+  'uses.system': 'System',
+  'uses.terminal': 'Terminal',
+  'uses.web': 'Web',
+  'uses.ai': 'AI',
   'footer.rss': 'RSS',
 } as const;
