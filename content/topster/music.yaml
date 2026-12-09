@@ -1,0 +1,80 @@
+# Topster: music, best first (5x5 chart, 25 picks).
+# cover: images live in content/topster/covers/; set `cover: ./covers/<file>` on an item.
+# without a cover the tile is drawn from the title. `take` is the one-liner (`id` is the Indonesian one); both optional.
+order: 1
+items:
+  - title: "Atom Heart Mother"
+    creator: "Pink Floyd"
+    cover: ./covers/pink-floyd-atom-heart-mother.png
+  - title: "Revolver"
+    creator: "The Beatles"
+    cover: ./covers/the-beatles-revolver.png
+  - title: "Odessey and Oracle"
+    creator: "The Zombies"
+    cover: ./covers/the-zombies-odessey-and-oracle.png
+  - title: "The Doors"
+    creator: "The Doors"
+    cover: ./covers/the-doors-the-doors.png
+  - title: "Velvet Underground"
+    creator: "The Velvet Underground"
+    cover: ./covers/the-velvet-underground-velvet-underground.png
+  - title: "Meddle"
+    creator: "Pink Floyd"
+    cover: ./covers/pink-floyd-meddle.png
+  - title: "White Album"
+    creator: "The Beatles"
+    cover: ./covers/the-beatles-white-album.png
+  - title: "Sunflower"
+    creator: "The Beach Boys"
+    cover: ./covers/the-beach-boys-sunflower.png
+  - title: "Strange Days"
+    creator: "The Doors"
+    cover: ./covers/the-doors-strange-days.png
+  - title: "In the Wake of Poseidon"
+    creator: "King Crimson"
+    cover: ./covers/king-crimson-in-the-wake-of-poseidon.jpg
+  - title: "Are You Experienced"
+    creator: "Jimi Hendrix"
+    cover: ./covers/jimi-hendrix-are-you-experienced.png
+  - title: "Queen"
+    creator: "Queen"
+    cover: ./covers/queen-queen.png
+  - title: "Queen II"
+    creator: "Queen"
+    cover: ./covers/queen-queen-ii.png
+  - title: "Led Zeppelin IV"
+    creator: "Led Zeppelin"
+    cover: ./covers/led-zeppelin-led-zeppelin-iv.png
+  - title: "3:47 EST"
+    creator: "Klaatu"
+    cover: ./covers/klaatu-3-47-est.png
+  - title: "Tangerine Dream"
+    creator: "Kaleidoscope"
+    cover: ./covers/kaleidoscope-tangerine-dream.png
+  - title: "Wake Up...It's Tomorrow"
+    creator: "Strawberry Alarm Clock"
+    cover: ./covers/strawberry-alarm-clock-wake-up-it-s-tomorrow.png
+  - title: "Part One"
+    creator: "The West Coast Pop Art Experimental Band"
+    cover: ./covers/the-west-coast-pop-art-experimental-band-part-one.png
+  - title: "Days of Future Passed"
+    creator: "The Moody Blues"
+    cover: ./covers/the-moody-blues-days-of-future-passed.png
+  - title: "Disraeli Gears"
+    creator: "Cream"
+    cover: ./covers/cream-disraeli-gears.png
+  - title: "Guruh Gipsy"
+    creator: "Guruh Gipsy"
+    cover: ./covers/guruh-gipsy-guruh-gipsy.png
+  - title: "L.T.O"
+    creator: "Harry Roesli"
+    cover: ./covers/harry-roesli-l-t-o.png
+  - title: "Semut Hitam"
+    creator: "God Bless"
+    cover: ./covers/god-bless-semut-hitam.png
+  - title: "Kamar Gelap"
+    creator: "Efek Rumah Kaca"
+    cover: ./covers/efek-rumah-kaca-kamar-gelap.png
+  - title: "Primavera"
+    creator: "Vira Talisa"
+    cover: ./covers/vira-talisa-primavera.png
