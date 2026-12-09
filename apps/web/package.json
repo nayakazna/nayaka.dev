@@ -19,6 +19,7 @@
     "astro": "^6.3.0",
     "hast-util-from-html": "^2.1.0",
     "remark-math": "^6.0.0",
+    "sharp": "^0.35.6",
     "svelte": "^5.55.5",
     "temml": "^0.14.1",
     "typescript": "^5.9.3",

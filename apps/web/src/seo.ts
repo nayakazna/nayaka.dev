@@ -1,6 +1,7 @@
 // sections that are still empty placeholders. they stay out of search results (noindex) and out of
 // the sitemap until their collection has content: delete a section from this list when it does
-export const placeholderSections = ['portfolio', 'blog', 'library', 'notes', 'slides', 'cheatsheets'] as const;
+// (topster: once content/topster/*.yaml holds real picks instead of the placeholders)
+export const placeholderSections = ['portfolio', 'blog', 'library', 'notes', 'slides', 'cheatsheets', 'topster'] as const;
 
 // pages that are never indexed: dev fixtures
 export const unlisted = ['typetest'] as const;

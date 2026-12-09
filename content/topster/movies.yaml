@@ -1,0 +1,59 @@
+# Topster: movies. Replace these placeholders with your own picks, best first.
+# cover: put the image in content/topster/covers/ and set `cover: ./covers/<file>.jpg`.
+# without a cover the tile is drawn from the title. `take` is the one-liner; `id` is the Indonesian one.
+order: 3
+items:
+  - title: Film 01
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 02
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 03
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 04
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 05
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 06
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 07
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 08
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.
+  - title: Film 09
+    creator: Director
+    year: 2020
+    take:
+      en: One line on why this is here.
+      id: Satu kalimat tentang alasannya ada di sini.

@@ -101,9 +101,27 @@ const music = defineCollection({
     }),
 });
 
+// the topster: a grid of favourites per medium, with a one-line take on each
+const topster = defineCollection({
+  loader: glob({ base: `${root}/topster`, pattern: '*.yaml' }),
+  schema: ({ image }) =>
+    z.object({
+      order: z.number().int(),
+      items: z.array(
+        z.object({
+          title: z.string(),
+          creator: z.string().optional(),
+          year: z.number().int().optional(),
+          cover: image().optional(),
+          take: z.object({ en: z.string(), id: z.string().optional() }).optional(),
+        }),
+      ),
+    }),
+});
+
 const pages = defineCollection({
   loader: glob({ base: `${root}/pages`, pattern: '*.mdx' }),
   schema: common,
 });
 
-export const collections = { blog, projects, subjects, notes, slides, cheatsheets, music, pages };
+export const collections = { blog, projects, subjects, notes, slides, cheatsheets, music, topster, pages };

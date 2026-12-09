@@ -1,0 +1,229 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Cloth from '../../components/Cloth.astro';
+import TopsterIcon from '../../components/TopsterIcon.astro';
+import { isUnindexed } from '../../seo';
+import { localeFromParam, localeParams, unlocalizePath, useTranslations, type UIKey } from '../../i18n';
+
+export const getStaticPaths = localeParams;
+const locale = localeFromParam(Astro.params.lang);
+const t = useTranslations(locale);
+
+const shelves = (await getCollection('topster')).sort((a, b) => a.data.order - b.data.order);
+const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale === 'id' ? i.take?.id : undefined) ?? i.take?.en;
+---
+
+<Base locale={locale} title={t('nav.topster')} description={t('topster.lede')} noindex={isUnindexed(unlocalizePath(Astro.url.pathname))}>
+  <article class="tufte">
+    <div class="hang"><Cloth motif="truntum" /></div>
+    <h1>{t('nav.topster')}</h1>
+    <p class="lede muted">{t('topster.lede')}</p>
+    <!-- the submenu: with scripting it shows one chart at a time; without, all three stay stacked -->
+    <div class="tabs fullwidth" role="tablist" aria-label={t('nav.topster')} hidden>
+      {
+        shelves.map((shelf) => (
+          <button type="button" role="tab" id={`tab-${shelf.id}`} aria-controls={shelf.id} data-tab={shelf.id}>
+            <TopsterIcon kind={shelf.id as 'music' | 'games' | 'movies'} />
+            {t(`topster.${shelf.id}` as UIKey)}
+          </button>
+        ))
+      }
+    </div>
+    {
+      shelves.map((shelf) => (
+        <section class="fullwidth shelf" data-shelf id={shelf.id} aria-labelledby={`h-${shelf.id}`}>
+          <h2 id={`h-${shelf.id}`}>{t(`topster.${shelf.id}` as UIKey)}</h2>
+          <ol class="grid" style={`--cols: ${Math.ceil(Math.sqrt(shelf.data.items.length))}`}>
+            {shelf.data.items.map((item, n) => (
+              <li>
+                <button
+                  type="button"
+                  class="tile"
+                  style={`--n: ${n % 5}`}
+                  data-title={item.title}
+                  data-creator={item.creator}
+                  data-year={item.year}
+                  data-take={take(item)}
+                  title={take(item) ? `${item.title}: ${take(item)}` : item.title}
+                >
+                  {item.cover ? (
+                    <Image src={item.cover} alt="" width={240} height={240} densities={[1, 2]} loading={n < 6 ? 'eager' : 'lazy'} />
+                  ) : (
+                    <span class="art" aria-hidden="true">{item.title}</span>
+                  )}
+                  <span class="visually-hidden">{item.title}, {item.creator}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <p class="caption muted" aria-live="polite">
+            <span class="hint">{t('topster.hint')}</span>
+          </p>
+        </section>
+      ))
+    }
+  </article>
+</Base>
+
+<script>
+  // the submenu: one chart at a time, kept in the URL hash so /topster/#games can be linked
+  const tablist = document.querySelector<HTMLElement>('.tabs');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+  if (tablist && tabs.length) {
+    const panel = (id: string) => document.getElementById(id);
+    const select = (id: string, focus = false) => {
+      tabs.forEach((tab) => {
+        const on = tab.dataset.tab === id;
+        tab.setAttribute('aria-selected', String(on));
+        tab.tabIndex = on ? 0 : -1;
+        const sec = panel(tab.dataset.tab!);
+        if (sec) sec.hidden = !on;
+        if (on && focus) tab.focus();
+      });
+    };
+    const fromHash = () => {
+      const id = location.hash.slice(1);
+      return tabs.some((t) => t.dataset.tab === id) ? id : tabs[0]!.dataset.tab!;
+    };
+    tablist.hidden = false;
+    document.querySelector('.tufte')?.classList.add('tabbed');
+    select(fromHash());
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => {
+        select(tab.dataset.tab!);
+        history.replaceState(null, '', `#${tab.dataset.tab}`);
+      });
+      tab.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (e.key === 'Home' || e.key === 'End' || step) {
+          e.preventDefault();
+          const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + step + tabs.length) % tabs.length;
+          select(tabs[next]!.dataset.tab!, true);
+          history.replaceState(null, '', `#${tabs[next]!.dataset.tab}`);
+        }
+      });
+    });
+    addEventListener('hashchange', () => select(fromHash()));
+  }
+
+  // hover, focus or a tap shows the take under the grid; the cover tilts toward the pointer
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll<HTMLElement>('[data-shelf]').forEach((shelf) => {
+    const caption = shelf.querySelector<HTMLElement>('.caption')!;
+    const hint = caption.innerHTML;
+    const show = (tile: HTMLElement) => {
+      const { title, creator, year, take } = tile.dataset;
+      caption.replaceChildren();
+      const head = document.createElement('strong');
+      head.textContent = title ?? '';
+      const by = document.createElement('span');
+      by.textContent = creator || year ? ` · ${[creator, year].filter(Boolean).join(', ')}` : '';
+      const body = document.createElement('span');
+      body.className = 'take';
+      body.textContent = take ?? '';
+      caption.append(head, by, document.createElement('br'), body);
+      shelf.querySelectorAll('.tile[aria-pressed]').forEach((el) => el.removeAttribute('aria-pressed'));
+      tile.setAttribute('aria-pressed', 'true');
+    };
+    shelf.querySelectorAll<HTMLElement>('.tile').forEach((tile) => {
+      tile.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && show(tile));
+      tile.addEventListener('focus', () => show(tile));
+      tile.addEventListener('click', () => show(tile));
+      tile.addEventListener('pointermove', (e) => {
+        if (calm.matches || e.pointerType !== 'mouse') return;
+        const r = tile.getBoundingClientRect();
+        tile.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 14}deg`);
+        tile.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 14}deg`);
+      });
+      tile.addEventListener('pointerleave', () => {
+        tile.style.removeProperty('--rx');
+        tile.style.removeProperty('--ry');
+      });
+    });
+    shelf.addEventListener('pointerleave', () => {
+      if (!shelf.contains(document.activeElement)) caption.innerHTML = hint;
+    });
+  });
+</script>
+
+<style>
+  h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
+  .lede { font-size: var(--k-size-h3); line-height: 1.5; margin-block: var(--k-space-2) var(--k-space-4); }
+  .grid {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    /* a square chart: 9 picks make 3x3, 16 make 4x4, 25 make 5x5 */
+    grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    width: min(100%, calc(var(--cols) * 8.5rem));
+    gap: var(--k-space-2);
+  }
+  .tile {
+    --rx: 0deg;
+    --ry: 0deg;
+    display: block;
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    padding: 0;
+    border: 0;
+    border-radius: 0.2rem;
+    overflow: hidden;
+    background: var(--k-rule);
+    cursor: pointer;
+    transform: perspective(500px) rotateX(var(--rx)) rotateY(var(--ry));
+    transition: transform 0.12s ease-out, box-shadow 0.2s;
+  }
+  .tile:hover, .tile:focus-visible, .tile[aria-pressed='true'] {
+    box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent);
+  }
+  /* game covers are portrait: keep the top, where the title art sits */
+  .tile :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* no cover yet: the accent dye shading into the second along the row, with the title set on it */
+  .art {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 0.5em;
+    background: color-mix(in srgb, var(--k-accent) calc(100% - var(--n) * 22%), var(--k-second));
+    color: var(--k-paper);
+    font-family: var(--font-display);
+    font-size: var(--k-size-small);
+    line-height: 1.15;
+    text-align: left;
+  }
+  /* the submenu */
+  .tabs { display: flex; flex-wrap: wrap; gap: var(--k-space-2); margin-bottom: var(--k-space-4); }
+  .tabs[hidden] { display: none; }
+  .tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 0.9em;
+    border: 1px solid var(--k-rule);
+    border-radius: 0.25rem;
+    background: none;
+    font-size: var(--k-size-small);
+    line-height: 1;
+    cursor: pointer;
+  }
+  .tabs button:hover { border-color: var(--k-accent); color: var(--k-accent); }
+  .tabs button[aria-selected='true'] { background: var(--k-accent); border-color: var(--k-accent); color: var(--k-paper); }
+  /* with tabs, the tab names the chart: its heading stays for screen readers only */
+  :global(.tabbed) .shelf > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .shelf[hidden] { display: none; }
+  .caption { min-height: 3.2em; margin-top: var(--k-space-3); font-size: var(--k-size-small); }
+  .caption :global(.take) { color: var(--k-ink); }
+  .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
+  .hang :global(.cloth) { height: 12rem; }
+  @media (width < 70rem) {
+    .hang { grid-column: 1; grid-row: auto; order: -1; width: 100%; margin-bottom: var(--k-space-4); }
+    .hang :global(.cloth) { height: 4.75rem; --dense: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tile { transition: box-shadow 0.2s; }
+  }
+</style>
