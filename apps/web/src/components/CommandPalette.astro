@@ -1,0 +1,187 @@
+---
+// Ctrl K / "/" opens a launcher; typing ">" (or choosing "Open terminal") turns it into a small
+// fake shell. the markup and data are built here, the behaviour loads on first use (scripts/palette.ts)
+import { author } from '../seo';
+import { uses } from '../data/uses';
+import { locales, localizePath, unlocalizePath, useTranslations, type Locale } from '../i18n';
+import { localeNames } from '../i18n/config';
+import type { Alternates } from '../layouts/Base.astro';
+
+interface Props {
+  locale: Locale;
+  alternates: Alternates;
+}
+const { locale, alternates } = Astro.props;
+const t = useTranslations(locale);
+
+const page = (p: string) => localizePath(locale, p);
+const go = [
+  { label: t('nav.home'), href: page('/') },
+  { label: t('nav.portfolio'), href: page('/portfolio/') },
+  { label: t('nav.blog'), href: page('/blog/') },
+  { label: t('nav.library'), href: page('/library/') },
+  { label: t('nav.notes'), href: page('/notes/') },
+  { label: t('nav.slides'), href: page('/slides/') },
+  { label: t('nav.cheatsheets'), href: page('/cheatsheets/') },
+  { label: t('nav.topster'), href: page('/topster/') },
+  { label: t('uses.title'), href: page('/uses/') },
+].map((i) => ({ group: 'go', ...i }));
+
+const langs = locales.filter((l) => l !== locale).map((l) => ({ id: l, href: alternates[l] ?? localizePath(l, '/') }));
+const actions = [
+  { label: t('palette.act.terminal'), action: 'terminal', hint: '>' },
+  { label: t('palette.act.theme'), action: 'theme' },
+  ...langs.map((l) => ({ label: `${t('palette.act.lang')}: ${localeNames[l.id]}`, href: l.href })),
+  { label: t('palette.act.copyEmail'), action: 'copyEmail' },
+  { label: t('palette.act.cv'), href: author.cv, download: true },
+].map((i) => ({ group: 'do', ...i }));
+
+const links = [
+  { label: t('social.github'), href: author.github },
+  { label: t('social.linkedin'), href: author.linkedin },
+  { label: t('social.instagram'), href: author.instagram },
+  { label: t('social.email'), href: `mailto:${author.email}` },
+].map((i) => ({ group: 'links', external: i.href.startsWith('http'), ...i }));
+
+const data = {
+  ui: {
+    empty: t('palette.empty'),
+    copied: t('palette.copied'),
+    terminal: t('palette.terminal'),
+    go: t('palette.group.go'),
+    do: t('palette.group.do'),
+    links: t('palette.group.links'),
+  },
+  items: [...go, ...actions, ...links],
+  shell: {
+    email: author.email,
+    cv: author.cv,
+    whoami: [author.name, t('site.tagline')],
+    pages: Object.fromEntries(go.map((g) => [unlocalizePath(g.href).replaceAll('/', ''), g.href])),
+    links: { github: author.github, linkedin: author.linkedin, instagram: author.instagram },
+    langs: Object.fromEntries(locales.map((l) => [l, alternates[l] ?? localizePath(l, '/')])),
+    uses: uses.map((g) => ({ label: t(g.key), names: g.items.map((i) => i.name).join(', ') })),
+  },
+};
+---
+
+<dialog class="pal" id="palette" aria-label={t('palette.name')} data-mode="palette">
+  <script type="application/json" id="palette-data" set:html={JSON.stringify(data)} />
+  <div class="pal-bar">
+    <span class="pal-prompt" aria-hidden="true">›</span>
+    <input
+      class="pal-input"
+      type="text"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="palette-list"
+      aria-label={t('palette.name')}
+      placeholder={t('palette.placeholder')}
+      autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
+      enterkeyhint="go"
+    />
+  </div>
+  <ul class="pal-list" id="palette-list" role="listbox" aria-label={t('palette.name')}></ul>
+  <div class="pal-log" role="log" aria-live="polite" aria-label={t('palette.terminal')}></div>
+  <p class="pal-status visually-hidden" aria-live="polite"></p>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#palette');
+  let loaded: Promise<typeof import('../scripts/palette')> | null = null;
+  const open = async (terminal = false) => {
+    if (!dialog) return;
+    loaded ??= import('../scripts/palette');
+    const { mountPalette } = await loaded;
+    mountPalette(dialog).show(terminal);
+  };
+  const typing = (el: EventTarget | null) =>
+    el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+  addEventListener('keydown', (e) => {
+    const ctrlK = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k';
+    const slash = e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target);
+    if (!ctrlK && !slash) return;
+    e.preventDefault();
+    if (dialog?.open) {
+      if (ctrlK) dialog.close();
+      return;
+    }
+    open();
+  });
+  document
+    .querySelectorAll<HTMLElement>('[data-pal-open]')
+    .forEach((b) => b.addEventListener('click', () => open(b.dataset.palOpen === 'terminal')));
+  // ⌘ on a Mac, Ctrl elsewhere
+  if (/Mac|iPhone|iPad/.test(navigator.userAgent)) document.querySelectorAll('[data-pal-key]').forEach((k) => (k.textContent = '⌘'));
+</script>
+
+<style>
+  .pal {
+    position: fixed;
+    inset: 12vh auto auto 50%;
+    translate: -50% 0;
+    width: min(38rem, calc(100vw - 1.5rem));
+    max-height: 70vh;
+    margin: 0;
+    padding: 0;
+    flex-direction: column;
+    background: var(--k-paper);
+    color: var(--k-ink);
+    border: 1px solid var(--k-ink);
+    border-radius: 0.25rem;
+    box-shadow: 0.35rem 0.35rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent);
+    overflow: hidden;
+  }
+  .pal[open] { display: flex; }
+  .pal::backdrop { background: color-mix(in srgb, var(--k-ink) 45%, transparent); }
+  .pal-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.6em;
+    padding: var(--k-space-3);
+    background: var(--cecek-rule) left bottom / 7px 4px repeat-x;
+    padding-bottom: calc(var(--k-space-3) + 4px);
+  }
+  .pal-prompt { color: var(--k-accent); font-family: var(--font-mono); white-space: nowrap; }
+  .pal-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    /* 16px keeps iOS from zooming the page on focus */
+    font-size: max(1rem, var(--k-size-base));
+    outline: none;
+  }
+  .pal-input::placeholder { color: var(--k-muted); }
+  .pal-list, .pal-log { overflow-y: auto; margin: 0; padding: var(--k-space-2); list-style: none; }
+  .pal[data-mode='terminal'] .pal-list, .pal[data-mode='palette'] .pal-log { display: none; }
+  .pal[data-mode='terminal'] .pal-input, .pal[data-mode='terminal'] .pal-prompt { font-family: var(--font-mono); }
+  .pal-log { font-family: var(--font-mono); font-size: var(--k-size-small); min-height: 8rem; }
+  .pal-log:empty { display: none; }
+  .pal :global(.pal-head) {
+    padding: var(--k-space-2) var(--k-space-2) var(--k-space-1);
+    font-size: var(--k-size-kicker);
+    color: var(--k-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  .pal :global(.pal-item) {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    padding: 0.55em var(--k-space-2);
+    border-radius: 0.2rem;
+    cursor: pointer;
+  }
+  .pal :global(.pal-item[aria-selected='true']) { background: var(--k-accent); color: var(--k-paper); }
+  .pal :global(.pal-item[data-ext]::after) { content: '↗'; }
+  .pal :global(.pal-item small) { font-family: var(--font-mono); opacity: 0.7; }
+  .pal :global(.pal-none) { padding: var(--k-space-3) var(--k-space-2); color: var(--k-muted); }
+  .pal :global(.pal-line) { white-space: pre-wrap; overflow-wrap: anywhere; padding-block: 0.1em; }
+  .pal :global(.pal-line.dim) { color: var(--k-muted); }
+  .pal :global(.pal-line.cmd) { color: var(--k-accent); }
+  .pal :global(.pal-line a) { color: var(--k-accent); }
+  :global(body:has(#palette[open])) { overflow: hidden; }
+</style>

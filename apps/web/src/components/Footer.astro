@@ -17,6 +17,10 @@ const year = new Date().getFullYear();
     © {year} {t('site.name')} · <a href="https://github.com/nayakazna/nayaka.dev">{t('footer.source')}</a> · <a href={localizePath(locale, '/topster/')}>{t('nav.topster')}</a> · <a href={localizePath(locale, '/uses/')}>{t('footer.uses')}</a>
   </p>
   <p class="licence">
+    <button class="pal-open" type="button" data-pal-open aria-label={t('palette.open')}>{t('palette.name')}</button>
+    <kbd><span data-pal-key>Ctrl</span> K</kbd>
+  </p>
+  <p class="licence">
     {t('footer.code')} <a href="https://github.com/nayakazna/nayaka.dev/blob/main/LICENSE" rel="license">MIT</a> ·
     {t('footer.writing')} <a href={t('footer.cc.url')} rel="license">CC BY-NC-SA 4.0</a>
   </p>
@@ -33,4 +37,16 @@ const year = new Date().getFullYear();
   .foot :global(.social) { margin-bottom: var(--k-space-3); }
   .licence { margin-top: var(--k-space-1); font-size: var(--k-size-kicker); color: var(--k-muted); }
   a { color: inherit; }
+  .pal-open {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--k-accent) 45%, transparent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .pal-open:hover { text-decoration-color: var(--k-accent); }
+  kbd { font-family: var(--font-mono); }
 </style>
