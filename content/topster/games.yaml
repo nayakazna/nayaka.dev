@@ -1,0 +1,56 @@
+# Topster: games, best first (5x5 chart, 25 picks).
+# cover: images live in content/topster/covers/; set `cover: ./covers/<file>` on an item.
+# without a cover the tile is drawn from the title. `creator` and `year` are optional. `take` is the
+# one-liner (`id` is the Indonesian one); also optional.
+order: 2
+items:
+  - title: "The Elder Scrolls III: Morrowind"
+    cover: ./covers/game-the-elder-scrolls-iii-morrowind.jpg
+  - title: "The Elder Scrolls V: Skyrim"
+    cover: ./covers/game-the-elder-scrolls-v-skyrim.jpg
+  - title: "Fallout: New Vegas"
+    cover: ./covers/game-fallout-new-vegas.jpg
+  - title: "Mount & Blade: Warband"
+    cover: ./covers/game-mount-blade-warband.jpg
+  - title: "Mount & Blade II: Bannerlord"
+    cover: ./covers/game-mount-blade-ii-bannerlord.jpg
+  - title: "Dark Souls: Remastered"
+    cover: ./covers/game-dark-souls-remastered.jpg
+  - title: "Kingdom Come: Deliverance II"
+    cover: ./covers/game-kingdom-come-deliverance-ii.jpg
+  - title: "Kingdoms of Amalur: Reckoning"
+    cover: ./covers/game-kingdoms-of-amalur-reckoning.jpg
+  - title: "Assassin's Creed IV Black Flag"
+    cover: ./covers/game-assassin-s-creed-iv-black-flag.jpg
+  - title: "Assassin's Creed Revelations"
+    cover: ./covers/game-assassin-s-creed-revelations.jpg
+  - title: "Stardew Valley"
+    cover: ./covers/game-stardew-valley.jpg
+  - title: "Pokémon Emerald Version"
+    cover: ./covers/game-pok-mon-emerald-version.jpg
+  - title: "Terraria"
+    cover: ./covers/game-terraria.jpg
+  - title: "Starbound"
+    cover: ./covers/game-starbound.jpg
+  - title: "Monster Rancher Advance"
+    cover: ./covers/game-monster-rancher-advance.jpg
+  - title: "The Legend of Zelda: A Link to the Past"
+    cover: ./covers/game-the-legend-of-zelda-a-link-to-the-past.jpg
+  - title: "Octopath Traveler"
+    cover: ./covers/game-octopath-traveler.jpg
+  - title: "Castlevania: Aria of Sorrow"
+    cover: ./covers/game-castlevania-aria-of-sorrow.jpg
+  - title: "Mega Man Zero"
+    cover: ./covers/game-mega-man-zero.jpg
+  - title: "Chrono Trigger"
+    cover: ./covers/game-chrono-trigger.jpg
+  - title: "Banished"
+    cover: ./covers/game-banished.jpg
+  - title: "Dwarf Fortress"
+    cover: ./covers/game-dwarf-fortress.jpg
+  - title: "Sid Meier's Civilization IV"
+    cover: ./covers/game-sid-meier-s-civilization-iv.jpg
+  - title: "Age of Empires III"
+    cover: ./covers/game-age-of-empires-iii.jpg
+  - title: "RimWorld"
+    cover: ./covers/game-rimworld.jpg
