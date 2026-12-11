@@ -12,14 +12,79 @@ const t = useTranslations('en');
     <div class="hang"><Cloth motif="megamendung" /></div>
     <h1>{t('notfound.title')}</h1>
     <p class="lede">{t('notfound.body')}</p>
-    <p><a href="/">{t('notfound.home')}</a></p>
+    <!-- the failed address, typed into a shell; filled in by the script below -->
+    <pre class="shell" aria-hidden="true"><span class="p">nayaka@dev:~$</span> cd <span data-path>/</span>
+bash: cd: <span data-path>/</span>: No such file or directory<span data-guess hidden>
+<span class="dim">did you mean </span><a data-guess-link href="/">/</a><span class="dim">?</span></span>
+<span class="p">nayaka@dev:~$</span> ls
+portfolio/  blog/  library/  uses/  cv.pdf</pre>
+    <p class="actions">
+      <a href="/">{t('notfound.home')}</a>
+      <button type="button" data-pal-open="terminal">{t('notfound.terminal')}</button>
+    </p>
   </article>
 </Base>
+
+<script>
+  const pages = ['portfolio', 'blog', 'library', 'notes', 'slides', 'cheatsheets', 'uses'];
+  const distance = (a: string, b: string) => {
+    const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0]!;
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const tmp = row[j]!;
+        row[j] = Math.min(row[j]! + 1, row[j - 1]! + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+        prev = tmp;
+      }
+    }
+    return row[b.length]!;
+  };
+  const path = location.pathname;
+  document.querySelectorAll('[data-path]').forEach((el) => (el.textContent = path));
+  // a near-miss on the first segment (/uess/, /id/blgo/) points at the page it was probably meant to be
+  const [first, second] = path.split('/').filter(Boolean);
+  const lang = first === 'id' ? 'id' : '';
+  const word = (lang ? second : first) ?? '';
+  const guess = word && pages.find((p) => distance(p, word.toLowerCase()) <= 2);
+  if (guess) {
+    const href = `${lang ? `/${lang}` : ''}/${guess}/`;
+    const link = document.querySelector<HTMLAnchorElement>('[data-guess-link]');
+    if (link) Object.assign(link, { href, textContent: href });
+    document.querySelector<HTMLElement>('[data-guess]')!.hidden = false;
+  }
+</script>
 
 <style>
   h1 { font-size: var(--k-size-title); }
   .lede { font-size: var(--k-size-h3); line-height: 1.5; color: var(--k-muted); margin-block: var(--k-space-2) var(--k-space-4); }
-  .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
+  .shell {
+    margin: 0 0 var(--k-space-4);
+    padding: var(--k-space-3);
+    overflow-x: auto;
+    background: color-mix(in srgb, var(--k-ink) 6%, var(--k-paper));
+    border-left: 3px solid var(--k-accent);
+    font-family: var(--font-mono);
+    font-size: var(--k-size-small);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .p, .shell a { color: var(--k-accent); }
+  .dim { color: var(--k-muted); }
+  .actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--k-space-3); }
+  .actions button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--k-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--k-accent) 45%, transparent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .actions button:hover { text-decoration-color: var(--k-accent); }
+  .hang { grid-column: 3; grid-row: 1 / span 4; width: 5.5rem; }
   .hang :global(.cloth) { height: 12rem; }
   @media (width < 70rem) {
     .hang { grid-column: 1; grid-row: auto; order: -1; width: 100%; margin-bottom: var(--k-space-4); }

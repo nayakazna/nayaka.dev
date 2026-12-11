@@ -42,6 +42,7 @@ export default {
   'notfound.title': 'Page not found',
   'notfound.body': 'There is no page at this address. It may have moved, or the link may be mistyped.',
   'notfound.home': 'Go to the home page',
+  'notfound.terminal': 'Open the terminal',
   'footer.uses': 'Uses',
   'nav.topster': 'Topster',
   'topster.lede': 'Favourites in music, games, and films & series, each with a one-line take.',

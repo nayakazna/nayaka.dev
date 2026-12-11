@@ -42,6 +42,7 @@ export default {
   'notfound.title': 'Halaman tidak ditemukan',
   'notfound.body': 'Tidak ada halaman di alamat ini. Mungkin sudah dipindah, atau tautannya salah ketik.',
   'notfound.home': 'Ke halaman utama',
+  'notfound.terminal': 'Buka terminal',
   'footer.uses': 'Perkakas',
   'nav.topster': 'Topster',
   'topster.lede': 'Favorit saya di musik, game, serta film & serial, masing-masing dengan satu kalimat pendapat.',
