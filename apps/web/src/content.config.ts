@@ -1,15 +1,30 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
-import { contentLangs, locales } from './i18n/config';
+import { locales } from './i18n/config';
 
 // content lives at the repo root so Sveltia and tex2web can reach it
 const root = '../../content';
 
+// translations are sibling files in one folder (`index.en.mdx`, `index.id.mdx`; `about.id.mdx` for flat pages).
+// the id is `<folder>/<lang>`, and the folder is what links the translations. `slug` overrides the folder as the URL slug
+const localized = (base: string, pattern: string, { flat = false } = {}) =>
+  glob({
+    base,
+    pattern,
+    generateId: ({ entry, data }) => {
+      const parts = entry.split('/');
+      const [stem, lang] = parts.pop()!.split('.');
+      if (!(locales as readonly string[]).includes(lang ?? '')) throw new Error(`${entry}: unknown language "${lang}" in the file name`);
+      if (data['lang'] !== lang) throw new Error(`${entry}: front matter lang "${String(data['lang'])}" does not match the file name`);
+      return [...parts, ...(flat ? [stem] : []), lang].join('/');
+    },
+  });
+
 const common = z.object({
   title: z.string(),
-  lang: z.enum(contentLangs),
-  translationKey: z.string().optional(),
+  lang: z.enum(locales),
+  slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).optional(),
   date: z.coerce.date(),
   updated: z.coerce.date().optional(),
   tags: z.array(z.string()).default([]),
@@ -18,7 +33,7 @@ const common = z.object({
 });
 
 const blog = defineCollection({
-  loader: glob({ base: `${root}/blog`, pattern: '*/index.mdx', generateId: ({ entry }) => entry.split('/')[0] }),
+  loader: localized(`${root}/blog`, '*/index.*.mdx'),
   schema: ({ image }) =>
     common.extend({
       cover: image().optional(),
@@ -27,7 +42,7 @@ const blog = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({ base: `${root}/projects`, pattern: '*/index.mdx', generateId: ({ entry }) => entry.split('/')[0] }),
+  loader: localized(`${root}/projects`, '*/index.*.mdx'),
   schema: ({ image }) =>
     common.extend({
       kind: z.enum(['project', 'research', 'publication']),
@@ -42,7 +57,7 @@ const projects = defineCollection({
 });
 
 const subjects = defineCollection({
-  loader: glob({ base: `${root}/notes`, pattern: '*/subject.yaml', generateId: ({ entry }) => entry.split('/')[0] }),
+  loader: localized(`${root}/notes`, '*/subject.*.yaml'),
   schema: z.object({
     title: z.string(),
     lang: z.enum(locales),
@@ -55,16 +70,11 @@ const subjects = defineCollection({
 
 // metadata only; the LaTeX bodies go through tex2web (Phase 1) into .generated/
 const notes = defineCollection({
-  loader: glob({
-    base: `${root}/notes`,
-    pattern: '*/*/note.yaml',
-    generateId: ({ entry }) => entry.split('/').slice(0, 2).join('/'),
-  }),
+  loader: localized(`${root}/notes`, '*/*/note.*.yaml'),
   schema: common.extend({
     date: z.coerce.date().optional(),
     title: z.string().optional(), // falls back to \title
     subject: reference('subjects'),
-    slug: z.string(),
     order: z.number().int(),
     prerequisites: z.array(z.string()).default([]),
     split: z.enum(['auto', 'none', 'chapter']).default('auto'),
@@ -73,12 +83,12 @@ const notes = defineCollection({
 });
 
 const slides = defineCollection({
-  loader: glob({ base: `${root}/slides`, pattern: '*/meta.yaml', generateId: ({ entry }) => entry.split('/')[0] }),
+  loader: localized(`${root}/slides`, '*/meta.*.yaml'),
   schema: common.extend({ event: z.string(), venue: z.string().optional() }),
 });
 
 const cheatsheets = defineCollection({
-  loader: glob({ base: `${root}/cheatsheets`, pattern: '*/meta.yaml', generateId: ({ entry }) => entry.split('/')[0] }),
+  loader: localized(`${root}/cheatsheets`, '*/meta.*.yaml'),
   schema: common.extend({ course: z.string() }),
 });
 
@@ -120,7 +130,7 @@ const topster = defineCollection({
 });
 
 const pages = defineCollection({
-  loader: glob({ base: `${root}/pages`, pattern: '*.mdx' }),
+  loader: localized(`${root}/pages`, '*.*.mdx', { flat: true }),
   schema: common,
 });
 
