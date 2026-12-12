@@ -1,0 +1,135 @@
+---
+// the landing page's own content: pinned work, a strip of the topster, the latest posts. each block
+// is left out until it has something to show, so an empty collection never leaves a bare heading
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import { localizePath, useTranslations, type Locale } from '../i18n';
+import { localeTags } from '../i18n/config';
+import { localizedEntries } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+
+// pinned work: a project with `featured: true` in its front matter
+const work = localizedEntries(await getCollection('projects', (p) => p.data.status === 'published' && p.data.featured), locale).slice(0, 4);
+
+// the topster strip: the top picks of music and games, alternating, only those with a cover
+const shelves = await getCollection('topster');
+const covered = (id: string) => (shelves.find((s) => s.id === id)?.data.items ?? []).filter((i) => i.cover);
+const strip = [0, 1, 2]
+  .flatMap((n) => (['music', 'games'] as const).map((kind) => ({ kind, item: covered(kind)[n] })))
+  .filter((x): x is { kind: 'music' | 'games'; item: NonNullable<(typeof x)['item']> } => Boolean(x.item));
+
+const posts = localizedEntries(await getCollection('blog', (p) => p.data.status === 'published'), locale).slice(0, 3);
+const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'short', day: 'numeric' });
+// no post pages exist yet: a post links to the blog index until /blog/<id>/ is built
+const postHref = () => localizePath(locale, '/blog/');
+const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.links.repo ?? p.data.links.paper;
+---
+
+{
+  work.length > 0 && (
+    <section class="block" aria-labelledby="h-work">
+      <h2 id="h-work">{t('home.work')}</h2>
+      <ol class="work">
+        {work.map((p) => (
+          <li>
+            <h3>{projectHref(p) ? <a href={projectHref(p)} rel="noreferrer">{p.data.title}</a> : p.data.title}</h3>
+            {p.data.description && <p>{p.data.description}</p>}
+            <p class="meta">
+              {p.data.role} · {p.data.period}
+              {p.data.stack.length > 0 && ` · ${p.data.stack.join(', ')}`}
+            </p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+{
+  strip.length > 0 && (
+    <section class="block" aria-labelledby="h-topster">
+      <div class="head">
+        <h2 id="h-topster">{t('nav.topster')}</h2>
+        <a href={localizePath(locale, '/topster/')}>{t('home.all')}</a>
+      </div>
+      <ul class="strip">
+        {strip.map(({ kind, item }) => (
+          <li>
+            <a href={`${localizePath(locale, '/topster/')}#${kind}`}>
+              <Image src={item.cover!} alt={item.title} width={200} height={200} densities={[1, 2]} loading="lazy" />
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+{
+  posts.length > 0 && (
+    <section class="block" aria-labelledby="h-writing">
+      <div class="head">
+        <h2 id="h-writing">{t('home.writing')}</h2>
+        <a href={localizePath(locale, '/blog/')}>{t('home.all')}</a>
+      </div>
+      <ul class="posts">
+        {posts.map((p) => (
+          <li>
+            <time datetime={p.data.date.toISOString()}>{day.format(p.data.date)}</time>
+            <a href={postHref()}>{p.data.title}</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+<style>
+  .block {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
+    margin-block: var(--k-space-6);
+  }
+  .block > * { grid-column: 1; }
+  h2 { margin-block: 0 var(--k-space-3); font-size: var(--k-size-h2); }
+  h3 { margin: 0; font-size: var(--k-size-h3); }
+  ol, ul { list-style: none; padding: 0; margin: 0; }
+  .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--k-space-3); }
+  .head a { font-size: var(--k-size-small); }
+
+  /* pinned work: title and line in the text column, role and stack in the margin */
+  .work { background: var(--cecek-rule) left bottom / 7px 4px repeat-x; padding-bottom: 4px; }
+  .work li {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
+    padding-block: var(--k-space-4);
+    background: var(--cecek-rule) left top / 7px 4px repeat-x;
+  }
+  .work li > * { grid-column: 1; }
+  .work h3 a { color: var(--k-ink); text-decoration: none; }
+  .work h3 a:hover { color: var(--k-accent); }
+  .work p { margin-top: var(--k-space-1); }
+  .work .meta { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: var(--k-size-small); line-height: 1.45; color: var(--k-muted); }
+
+  /* the topster strip: covers in a row, as wide as the text column */
+  .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--k-space-2); }
+  .strip a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 0.2rem; transition: box-shadow 0.2s; }
+  .strip a:hover, .strip a:focus-visible { box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent); }
+  .strip :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+
+  .posts li { display: flex; gap: var(--k-space-3); padding-block: var(--k-space-2); align-items: baseline; }
+  .posts time { flex: none; min-width: 7.5em; font-size: var(--k-size-small); color: var(--k-muted); font-variant-numeric: tabular-nums; }
+
+  @media (width < 70rem) {
+    .block, .work li { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); }
+    .work .meta { grid-column: 1; grid-row: auto; margin-top: var(--k-space-1); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strip a { transition: none; }
+  }
+</style>
