@@ -32,6 +32,9 @@ const year = new Date().getFullYear();
     max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
     margin-inline: auto;
     padding: 0 var(--page-pad) var(--k-space-5);
+    /* the foot of the page: laid out when it is near */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 11rem;
   }
   .tumpal-band { margin-bottom: var(--k-space-3); }
   .foot :global(.social) { margin-bottom: var(--k-space-3); }
@@ -48,5 +51,6 @@ const year = new Date().getFullYear();
     cursor: pointer;
   }
   .pal-open:hover { text-decoration-color: var(--k-accent); }
-  kbd { font-family: var(--font-mono); }
+  /* the page face: the mono face would cost every page a 24 KB font for these two keys */
+  kbd { font-family: inherit; }
 </style>

@@ -2,10 +2,10 @@
 // the landing page's own content: pinned work, a strip of the topster, the latest posts. each block
 // is left out until it has something to show, so an empty collection never leaves a bare heading
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
+import { getImage } from 'astro:assets';
 import { localizePath, useTranslations, type Locale } from '../i18n';
 import { localeTags } from '../i18n/config';
-import { localizedEntries } from '../i18n/content';
+import { entrySlug, localizedEntries } from '../i18n/content';
 
 interface Props {
   locale: Locale;
@@ -23,10 +23,18 @@ const strip = [0, 1, 2]
   .flatMap((n) => (['music', 'games'] as const).map((kind) => ({ kind, item: covered(kind)[n] })))
   .filter((x): x is { kind: 'music' | 'games'; item: NonNullable<(typeof x)['item']> } => Boolean(x.item));
 
+// the strip's covers show at ~70px: 96px, and 192px for retina. the browser fetches even a lazy image this
+// close to the fold along with the first paint, so they get their src from the script below instead
+const thumbs = await Promise.all(
+  strip.map(async ({ item }) => {
+    const [x1, x2] = await Promise.all([1, 2].map((d) => getImage({ src: item.cover!, width: 96 * d, height: 96 * d, position: 'top', format: 'webp' })));
+    return { src: x1.src, srcset: `${x1.src} 1x, ${x2.src} 2x` };
+  }),
+);
+
 const posts = localizedEntries(await getCollection('blog', (p) => p.data.status === 'published'), locale).slice(0, 3);
 const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'short', day: 'numeric' });
-// no post pages exist yet: a post links to the blog index until /blog/<id>/ is built
-const postHref = () => localizePath(locale, '/blog/');
+const postHref = (p: (typeof posts)[number]) => localizePath(locale, `/blog/${entrySlug(p)}/`);
 const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.links.repo ?? p.data.links.paper;
 ---
 
@@ -58,10 +66,11 @@ const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.li
         <a href={localizePath(locale, '/topster/')}>{t('home.all')}</a>
       </div>
       <ul class="strip">
-        {strip.map(({ kind, item }) => (
+        {strip.map(({ kind, item }, i) => (
           <li>
-            <a href={`${localizePath(locale, '/topster/')}#${kind}`}>
-              <Image src={item.cover!} alt={item.title} width={200} height={200} densities={[1, 2]} loading="lazy" />
+            <a href={`${localizePath(locale, '/topster/')}#${kind}`} aria-label={item.title}>
+              <img alt="" width="96" height="96" data-src={thumbs[i]!.src} data-srcset={thumbs[i]!.srcset} decoding="async" />
+              <noscript><img alt="" width="96" height="96" src={thumbs[i]!.src} srcset={thumbs[i]!.srcset} /></noscript>
             </a>
           </li>
         ))}
@@ -81,7 +90,7 @@ const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.li
         {posts.map((p) => (
           <li>
             <time datetime={p.data.date.toISOString()}>{day.format(p.data.date)}</time>
-            <a href={postHref()}>{p.data.title}</a>
+            <a href={postHref(p)}>{p.data.title}</a>
           </li>
         ))}
       </ul>
@@ -89,11 +98,35 @@ const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.li
   )
 }
 
+<script>
+  // give the strip's covers their src when they are about to scroll into view
+  const covers = document.querySelectorAll<HTMLImageElement>('.strip img[data-src]');
+  const load = (img: HTMLImageElement) => {
+    img.srcset = img.dataset.srcset ?? '';
+    img.src = img.dataset.src ?? '';
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          load(e.target as HTMLImageElement);
+          io.unobserve(e.target);
+        }),
+      { rootMargin: '300px' },
+    );
+    covers.forEach((img) => io.observe(img));
+  } else covers.forEach(load);
+</script>
+
 <style>
   .block {
     display: grid;
     grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
     margin-block: var(--k-space-6);
+    /* below the fold: not laid out until it is near, which keeps the first render cheap */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 9rem;
   }
   .block > * { grid-column: 1; }
   h2 { margin-block: 0 var(--k-space-3); font-size: var(--k-size-h2); }
@@ -120,7 +153,8 @@ const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.li
   .strip { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--k-space-2); }
   .strip a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 0.2rem; transition: box-shadow 0.2s; }
   .strip a:hover, .strip a:focus-visible { box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent); }
-  .strip :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .strip img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .strip img:not([src]) { visibility: hidden; }
 
   .posts li { display: flex; gap: var(--k-space-3); padding-block: var(--k-space-2); align-items: baseline; }
   .posts time { flex: none; min-width: 7.5em; font-size: var(--k-size-small); color: var(--k-muted); font-variant-numeric: tabular-nums; }
