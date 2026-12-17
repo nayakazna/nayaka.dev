@@ -5,7 +5,7 @@ import UsesIcon from './UsesIcon.astro';
 import type { UsesGlyph } from '../data/glyphs';
 
 interface Props {
-  /** slug of a file in public/icons/tech */
+  /** file in public/icons/tech: a slug (an svg) or a name with its extension */
   icon?: string | undefined;
   /** fallback glyph for a tool without a brand icon */
   glyph?: UsesGlyph | undefined;
@@ -13,15 +13,16 @@ interface Props {
   defer?: boolean;
 }
 const { icon, glyph = 'code', defer = false } = Astro.props;
+const file = icon && (icon.includes('.') ? icon : `${icon}.svg`);
 ---
 
 <span class:list={['ico', { brand: icon }]}>
   {
     icon ? (
       defer ? (
-        <img data-src={`/icons/tech/${icon}.svg`} alt="" width="20" height="20" decoding="async" />
+        <img data-src={`/icons/tech/${file}`} alt="" width="20" height="20" decoding="async" />
       ) : (
-        <img src={`/icons/tech/${icon}.svg`} alt="" width="20" height="20" loading="lazy" decoding="async" />
+        <img src={`/icons/tech/${file}`} alt="" width="20" height="20" loading="lazy" decoding="async" />
       )
     ) : (
       <UsesIcon kind={glyph} />

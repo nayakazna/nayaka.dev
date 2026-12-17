@@ -23,7 +23,7 @@ export const uses: UsesGroup[] = [
   {
     key: 'uses.hardware',
     icon: 'laptop',
-    items: [{ name: 'ThinkPad T14 Gen 2', glyph: 'laptop', note: 'The laptop everything here runs on.' }],
+    items: [{ name: 'ThinkPad T14 Gen 2', icon: 'thinkpad', note: 'The laptop everything here runs on.' }],
   },
   {
     key: 'uses.system',
@@ -36,15 +36,15 @@ export const uses: UsesGroup[] = [
     key: 'uses.terminal',
     icon: 'terminal',
     items: [
-      { name: 'zsh', url: 'https://www.zsh.org/', glyph: 'terminal', note: 'The shell I live in.' },
-      { name: 'zoxide', url: 'https://github.com/ajeetdsouza/zoxide', glyph: 'terminal', note: 'A smarter cd that learns where I go.' },
+      { name: 'zsh', url: 'https://www.zsh.org/', icon: 'zsh', note: 'The shell I live in.' },
+      { name: 'zoxide', url: 'https://github.com/ajeetdsouza/zoxide', icon: 'zoxide', note: 'A smarter cd that learns where I go.' },
     ],
   },
   {
     key: 'uses.editor',
     icon: 'code',
     items: [
-      { name: 'VSCodium', url: 'https://vscodium.com/', glyph: 'code', note: 'VS Code without the telemetry.' },
+      { name: 'VSCodium', url: 'https://vscodium.com/', icon: 'vscodium', note: 'VS Code without the telemetry.' },
       { name: 'Gruvbox Dark Hard', url: 'https://github.com/morhetz/gruvbox', glyph: 'palette', note: 'The theme, in the editor and the terminal.' },
       { name: 'Fira Code', url: 'https://github.com/tonsky/FiraCode', glyph: 'type', note: 'The font, with its ligatures.' },
     ],
@@ -53,9 +53,9 @@ export const uses: UsesGroup[] = [
     key: 'uses.apps',
     icon: 'grid',
     items: [
-      { name: 'Vivaldi', url: 'https://vivaldi.com/', glyph: 'browser', note: 'The browser.' },
-      { name: 'YouTube Music', url: 'https://music.youtube.com/', glyph: 'music', note: 'For streaming.' },
-      { name: 'Strawberry', url: 'https://www.strawberrymusicplayer.org/', glyph: 'music', note: 'For the music I keep locally.' },
+      { name: 'Vivaldi', url: 'https://vivaldi.com/', icon: 'vivaldi', note: 'The browser.' },
+      { name: 'YouTube Music', url: 'https://music.youtube.com/', icon: 'youtubemusic', note: 'For streaming.' },
+      { name: 'Strawberry', url: 'https://www.strawberrymusicplayer.org/', icon: 'strawberry.png', note: 'For the music I keep locally.' },
     ],
   },
   {
@@ -87,13 +87,13 @@ export const uses: UsesGroup[] = [
       { name: 'Svelte', url: 'https://svelte.dev/', icon: 'svelte', note: 'For the few interactive islands.' },
       { name: 'Next.js', url: 'https://nextjs.org/', icon: 'nextjs', note: 'The T3 Stack, as in Anmategra.' },
       { name: 'React', url: 'https://react.dev/', icon: 'react' },
-      { name: 'tRPC', url: 'https://trpc.io/', glyph: 'plug', note: 'Typed APIs between server and client.' },
+      { name: 'tRPC', url: 'https://trpc.io/', icon: 'trpc', note: 'Typed APIs between server and client.' },
       { name: 'Tailwind CSS', url: 'https://tailwindcss.com/', icon: 'tailwindcss' },
-      { name: 'Drizzle ORM', url: 'https://orm.drizzle.team/', glyph: 'database' },
+      { name: 'Drizzle ORM', url: 'https://orm.drizzle.team/', icon: 'drizzle' },
       { name: 'PostgreSQL', url: 'https://www.postgresql.org/', icon: 'postgresql' },
       { name: 'Docker', url: 'https://www.docker.com/', icon: 'docker' },
-      { name: 'Dokploy', url: 'https://dokploy.com/', glyph: 'server', note: 'Self-hosted deploys.' },
-      { name: 'pnpm', url: 'https://pnpm.io/', glyph: 'package', note: 'Workspace and package manager.' },
+      { name: 'Dokploy', url: 'https://dokploy.com/', icon: 'dokploy', note: 'Self-hosted deploys.' },
+      { name: 'pnpm', url: 'https://pnpm.io/', icon: 'pnpm', note: 'Workspace and package manager.' },
     ],
   },
   {
@@ -101,11 +101,11 @@ export const uses: UsesGroup[] = [
     icon: 'sparkle',
     items: [
       { name: 'PyTorch', url: 'https://pytorch.org/', icon: 'pytorch', note: 'Training models.' },
-      { name: 'Ultralytics YOLO', url: 'https://www.ultralytics.com/', glyph: 'scan', note: 'Object detection.' },
+      { name: 'Ultralytics YOLO', url: 'https://www.ultralytics.com/', icon: 'ultralytics', note: 'Object detection.' },
       { name: 'OpenCV', url: 'https://opencv.org/', icon: 'opencv', note: 'Image processing.' },
       { name: 'NumPy', url: 'https://numpy.org/', icon: 'numpy' },
       { name: 'Jupyter', url: 'https://jupyter.org/', icon: 'jupyter', note: 'Notebooks.' },
-      { name: 'Claude Code', url: 'https://claude.com/claude-code', glyph: 'sparkle', note: 'A pair programmer in the terminal.' },
+      { name: 'Claude Code', url: 'https://claude.com/claude-code', icon: 'claude', note: 'A pair programmer in the terminal.' },
     ],
   },
 ];
