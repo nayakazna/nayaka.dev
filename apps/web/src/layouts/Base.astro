@@ -28,6 +28,8 @@ const t = useTranslations(locale);
 const base = unlocalizePath(Astro.url.pathname);
 const alternates: Alternates =
   Astro.props.alternates ?? Object.fromEntries(locales.map((l) => [l, localizePath(l, base)]));
+// the analytics script is served by Vercel at /_vercel/insights; anywhere else it 404s into the console
+const onVercel = Boolean(process.env.VERCEL);
 const fullTitle = title ? `${title} · ${t('site.name')}` : t('site.name');
 const desc = description ?? t('site.tagline');
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -121,7 +123,7 @@ const jsonld =
     </main>
     <Footer locale={locale} />
     <CommandPalette locale={locale} alternates={alternates} />
-    <Analytics />
+    {onVercel && <Analytics />}
   </body>
 </html>
 
