@@ -2,6 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import Cloth from '../../components/Cloth.astro';
 import UsesIcon from '../../components/UsesIcon.astro';
+import UsesItemIcon from '../../components/UsesItemIcon.astro';
 import { uses } from '../../data/uses';
 import { localeFromParam, localeParams, useTranslations } from '../../i18n';
 
@@ -25,8 +26,11 @@ const t = useTranslations(locale);
           <ul>
             {group.items.map((item) => (
               <li>
-                {item.url ? <a href={item.url} rel="noreferrer">{item.name}</a> : item.name}
-                <span class="muted">{item.note[locale]}</span>
+                <UsesItemIcon icon={item.icon} glyph={item.glyph} />
+                <span class="text">
+                  {item.url ? <a href={item.url} rel="noreferrer">{item.name}</a> : item.name}
+                  {item.note && <span class="muted">{item.note}</span>}
+                </span>
               </li>
             ))}
           </ul>
@@ -41,8 +45,11 @@ const t = useTranslations(locale);
   h2 { display: flex; align-items: center; gap: 0.5em; }
   h2 :global(svg) { color: var(--k-accent); }
   .lede { font-size: var(--k-size-h3); line-height: 1.5; margin-block: var(--k-space-2) var(--k-space-5); }
-  ul { list-style: none; padding: 0; }
-  li { display: flex; flex-direction: column; padding-block: var(--k-space-2); }
+  /* two to a row where the column allows it */
+  ul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14.5rem, 1fr)); column-gap: var(--k-space-4); }
+  li { display: flex; align-items: flex-start; gap: 0.75rem; padding-block: var(--k-space-2); }
+  li > :global(.ico) { margin-top: 0.1em; }
+  .text { display: flex; flex-direction: column; min-width: 0; }
   .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
   .hang :global(.cloth) { height: 12rem; }
   @media (width < 70rem) {

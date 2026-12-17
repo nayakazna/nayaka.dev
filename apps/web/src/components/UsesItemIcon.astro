@@ -1,0 +1,47 @@
+---
+// a tool's icon on a small tile: its brand mark when techicons.dev has one (public/icons/tech/<slug>.svg),
+// else a drawn glyph. the tile keeps dark marks readable on the dark theme
+import UsesIcon from './UsesIcon.astro';
+import type { UsesGlyph } from '../data/glyphs';
+
+interface Props {
+  /** slug of a file in public/icons/tech */
+  icon?: string | undefined;
+  /** fallback glyph for a tool without a brand icon */
+  glyph?: UsesGlyph | undefined;
+  /** the landing page hands these over to a script, so they are not fetched until near the viewport */
+  defer?: boolean;
+}
+const { icon, glyph = 'code', defer = false } = Astro.props;
+---
+
+<span class:list={['ico', { brand: icon }]}>
+  {
+    icon ? (
+      defer ? (
+        <img data-src={`/icons/tech/${icon}.svg`} alt="" width="20" height="20" decoding="async" />
+      ) : (
+        <img src={`/icons/tech/${icon}.svg`} alt="" width="20" height="20" loading="lazy" decoding="async" />
+      )
+    ) : (
+      <UsesIcon kind={glyph} />
+    )
+  }
+</span>
+
+<style>
+  .ico {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 1.6em;
+    height: 1.6em;
+    border-radius: 0.35em;
+    background: color-mix(in srgb, var(--k-accent) 14%, var(--k-paper));
+    color: var(--k-accent);
+  }
+  .brand { background: #fff; }
+  .ico :global(svg) { width: 1.05em; height: 1.05em; }
+  .ico img { width: 1.1em; height: 1.1em; object-fit: contain; }
+  .ico img:not([src]) { visibility: hidden; }
+</style>
