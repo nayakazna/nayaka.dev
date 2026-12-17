@@ -1,9 +1,37 @@
 ---
+import { getCollection } from 'astro:content';
 import SectionIndex from '../../../components/SectionIndex.astro';
-import { localeFromParam, localeParams } from '../../../i18n';
+import { localeFromParam, localeParams, localizePath } from '../../../i18n';
+import { localeTags } from '../../../i18n/config';
+import { entrySlug, localizedEntries } from '../../../i18n/content';
 
 export const getStaticPaths = localeParams;
 const locale = localeFromParam(Astro.params.lang);
+
+const posts = localizedEntries(await getCollection('blog', (p) => p.data.status === 'published'), locale);
+const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'long', day: 'numeric' });
 ---
 
-<SectionIndex locale={locale} titleKey="nav.blog" motif="truntum" ledeKey="blog.lede" />
+<SectionIndex locale={locale} titleKey="nav.blog" motif="truntum" ledeKey="blog.lede" empty={posts.length === 0}>
+  {
+    posts.length > 0 && (
+      <ul class="posts">
+        {posts.map((p) => (
+          <li>
+            <time datetime={p.data.date.toISOString()}>{day.format(p.data.date)}</time>
+            <a href={localizePath(locale, `/blog/${entrySlug(p)}/`)}>{p.data.title}</a>
+            {p.data.description && <p class="muted">{p.data.description}</p>}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+</SectionIndex>
+
+<style>
+  .posts { list-style: none; padding: 0; }
+  li { display: flex; flex-direction: column; padding-block: var(--k-space-3); }
+  li a { font-size: var(--k-size-h3); }
+  li p { margin: 0; }
+  time { color: var(--k-muted); font-size: 0.875em; }
+</style>

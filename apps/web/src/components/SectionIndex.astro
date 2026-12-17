@@ -13,8 +13,10 @@ interface Props {
   ledeHtmlKey?: UIKey;
   /** each section hangs its own cloth in the margin */
   motif: Motif;
+  /** show the empty-state line; pass false once the slot has content */
+  empty?: boolean;
 }
-const { locale, titleKey, ledeKey, ledeHtmlKey, motif } = Astro.props;
+const { locale, titleKey, ledeKey, ledeHtmlKey, motif, empty = true } = Astro.props;
 const t = useTranslations(locale);
 ---
 
@@ -28,7 +30,7 @@ const t = useTranslations(locale);
       <p class="lede muted">{t(ledeKey)}</p>
     )}
     <slot />
-    <p class="empty">{t('section.empty')}</p>
+    {empty && <p class="empty">{t('section.empty')}</p>}
   </article>
 </Base>
 

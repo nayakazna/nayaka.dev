@@ -1,0 +1,48 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import { locales, localizePath, localeFromParam, useTranslations } from '../../../i18n';
+import { defaultLocale, localeTags } from '../../../i18n/config';
+import { entryKey, entrySlug, localizedEntries } from '../../../i18n/content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', (p) => p.data.status === 'published');
+  return locales.flatMap((l) =>
+    localizedEntries(posts, l).map((entry) => ({
+      params: { lang: l === defaultLocale ? undefined : l, slug: entrySlug(entry) },
+      props: { entry, translations: posts.filter((p) => entryKey(p.id) === entryKey(entry.id)) },
+    })),
+  );
+}
+
+const locale = localeFromParam(Astro.params.lang);
+const t = useTranslations(locale);
+const { entry, translations } = Astro.props;
+const { Content } = await render(entry);
+const { title, description, date, cover } = entry.data;
+const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'long', day: 'numeric' });
+
+// a locale without a translation of this post points at the post's own language
+const alternates = Object.fromEntries(
+  locales.map((l) => {
+    const tr = translations.find((p) => p.data.lang === l);
+    return [l, tr ? localizePath(l, `/blog/${entrySlug(tr)}/`) : null];
+  }),
+);
+---
+
+<Base locale={locale} title={title} description={description} alternates={alternates}>
+  <article class="tufte">
+    <p class="back"><a href={localizePath(locale, '/blog/')}>← {t('nav.blog')}</a></p>
+    <h1>{title}</h1>
+    <p class="muted"><time datetime={date.toISOString()}>{day.format(date)}</time></p>
+    {cover && <Image src={cover} alt="" widths={[480, 960]} sizes="(width < 40rem) 100vw, 40rem" />}
+    <Content />
+  </article>
+</Base>
+
+<style>
+  h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
+  .back { margin: 0; }
+</style>
