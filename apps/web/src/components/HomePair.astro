@@ -1,0 +1,169 @@
+---
+// under the menu: the uses on the left, the topster with its covers on the right
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import TopsterIcon from './TopsterIcon.astro';
+import UsesIcon from './UsesIcon.astro';
+import { uses } from '../data/uses';
+import { localizePath, useTranslations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const kinds = ['music', 'games', 'movies'] as const;
+
+// the top picks of music and games, alternating, only those with a cover
+const shelves = await getCollection('topster');
+const covered = (id: string) => (shelves.find((s) => s.id === id)?.data.items ?? []).filter((i) => i.cover);
+const strip = [0, 1, 2]
+  .flatMap((n) => (['music', 'games'] as const).map((kind) => ({ kind, item: covered(kind)[n] })))
+  .filter((x): x is { kind: 'music' | 'games'; item: NonNullable<(typeof x)['item']> } => Boolean(x.item));
+
+// covers show at ~8rem: 128px, and 256px for retina. the browser fetches even a lazy image this near the
+// fold along with the first paint, so they get their src from the script below instead
+const thumbs = await Promise.all(
+  strip.map(async ({ item }) => {
+    const [x1, x2] = await Promise.all([1, 2].map((d) => getImage({ src: item.cover!, width: 128 * d, height: 128 * d, position: 'top', format: 'webp' })));
+    return { src: x1.src, srcset: `${x1.src} 1x, ${x2.src} 2x` };
+  }),
+);
+---
+
+<section class="pair">
+  <div class="col">
+    <h2><a href={localizePath(locale, '/uses/')}>{t('uses.title')}</a></h2>
+    <p class="lede">{t('uses.lede')}</p>
+    <ul class="rows">
+      {
+        uses.map((g) => (
+          <li>
+            <UsesIcon kind={g.icon} />
+            <span class="k">{t(g.key)}</span>
+            <span class="v">{g.items.map((i) => i.name).join(', ')}</span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="col">
+    <h2><a href={localizePath(locale, '/topster/')}>{t('nav.topster')}</a></h2>
+    <p class="lede">{t('topster.lede')}</p>
+    {
+      strip.length > 0 && (
+        <ul class="strip">
+          {strip.map(({ kind, item }, i) => (
+            <li>
+              <a href={`${localizePath(locale, '/topster/')}#${kind}`} aria-label={item.title}>
+                <img alt="" width="128" height="128" data-src={thumbs[i]!.src} data-srcset={thumbs[i]!.srcset} decoding="async" />
+                <noscript><img alt="" width="128" height="128" src={thumbs[i]!.src} srcset={thumbs[i]!.srcset} /></noscript>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    <p class="kinds">
+      {
+        kinds.map((k) => (
+          <a href={`${localizePath(locale, '/topster/')}#${k}`}>
+            <TopsterIcon kind={k} />
+            {t(`topster.${k}`)}
+          </a>
+        ))
+      }
+    </p>
+  </div>
+</section>
+
+<script>
+  // give the covers their src when they are about to scroll into view
+  const covers = document.querySelectorAll<HTMLImageElement>('.strip img[data-src]');
+  const load = (img: HTMLImageElement) => {
+    img.srcset = img.dataset.srcset ?? '';
+    img.src = img.dataset.src ?? '';
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          load(e.target as HTMLImageElement);
+          io.unobserve(e.target);
+        }),
+      { rootMargin: '300px' },
+    );
+    covers.forEach((img) => io.observe(img));
+  } else covers.forEach(load);
+</script>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--k-space-6);
+    max-width: calc(var(--measure) + var(--gutter) + var(--margin-col));
+    padding-block: var(--k-space-5);
+    background: var(--cecek-rule) left bottom / 7px 4px repeat-x;
+    /* below the fold: not laid out until it is near, which keeps the first render cheap */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 24rem;
+  }
+  /* the title in the entries' hand: a link with the solid kawung mark that turns upright on hover */
+  h2 { margin: 0; font-size: var(--k-size-h2); }
+  h2 a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+    color: var(--k-ink);
+    text-decoration: none;
+  }
+  h2 a::before {
+    content: '';
+    flex: none;
+    width: 0.5em;
+    height: 0.5em;
+    background: var(--k-accent);
+    mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
+    transform: rotate(45deg);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  h2 a:hover { color: var(--k-accent); }
+  h2 a:hover::before, h2 a:focus-visible::before { transform: rotate(0deg); }
+  .lede { margin: var(--k-space-2) 0 var(--k-space-3); font-size: var(--k-size-small); line-height: 1.45; color: var(--k-muted); }
+  ul { list-style: none; padding: 0; margin: 0; }
+
+  /* uses: one line per group, its icon in the accent */
+  .rows li {
+    display: grid;
+    grid-template-columns: 1.2em auto minmax(0, 1fr);
+    align-items: baseline;
+    gap: 0.2em 0.7em;
+    padding-block: var(--k-space-2);
+    background: var(--cecek-rule) left top / 7px 4px repeat-x;
+    font-size: var(--k-size-small);
+    line-height: 1.45;
+  }
+  .rows :global(svg) { color: var(--k-accent); align-self: center; width: 1.2em; height: 1.2em; }
+  .rows .k { color: var(--k-ink); }
+  .rows .v { color: var(--k-muted); }
+
+  /* topster: six covers, then the three charts */
+  .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--k-space-2); }
+  .strip a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 0.2rem; transition: box-shadow 0.2s; }
+  .strip a:hover, .strip a:focus-visible { box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent); }
+  .strip img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .strip img:not([src]) { visibility: hidden; }
+  .kinds { display: flex; flex-wrap: wrap; gap: var(--k-space-1) var(--k-space-3); margin: var(--k-space-3) 0 0; font-size: var(--k-size-small); }
+  .kinds a { display: inline-flex; align-items: center; gap: 0.4em; color: var(--k-ink); text-decoration: none; }
+  .kinds a:hover { color: var(--k-accent); }
+
+  @media (width < 70rem) {
+    .pair { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); gap: var(--k-space-5); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .strip a, h2 a::before { transition: none; }
+  }
+</style>

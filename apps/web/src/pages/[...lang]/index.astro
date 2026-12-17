@@ -3,8 +3,8 @@
 import Base from '../../layouts/Base.astro';
 import Cloth from '../../components/Cloth.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
-import TopsterIcon from '../../components/TopsterIcon.astro';
 import HomeBlocks from '../../components/HomeBlocks.astro';
+import HomePair from '../../components/HomePair.astro';
 import scripts from '../../generated/scripts.json';
 import { localeFromParam, localeParams, localizePath, useTranslations } from '../../i18n';
 
@@ -16,10 +16,7 @@ const entries = [
   { path: '/portfolio/', title: t('nav.portfolio'), lede: t('portfolio.lede') },
   { path: '/blog/', title: t('nav.blog'), lede: t('blog.lede') },
   { path: '/library/', title: t('nav.library'), lede: t('library.lede') },
-  { path: '/topster/', title: t('nav.topster'), lede: t('topster.lede'), kinds: true },
-  { path: '/uses/', title: t('uses.title'), lede: t('uses.lede') },
 ];
-const kinds = ['music', 'games', 'movies'] as const;
 // the name, then the same name in seven more scripts (packages/kolom-ornaments-web/scripts.py)
 const names = Object.entries(scripts.names);
 const g = scripts.greeting;
@@ -70,22 +67,13 @@ const g = scripts.greeting;
             <a href={localizePath(locale, e.path)}>{e.title}</a>
             <span>
               {e.lede}
-              {e.kinds && (
-                <span class="kinds">
-                  {kinds.map((k) => (
-                    <a class="kind" href={`${localizePath(locale, e.path)}#${k}`}>
-                      <TopsterIcon kind={k} />
-                      {t(`topster.${k}`)}
-                    </a>
-                  ))}
-                </span>
-              )}
             </span>
           </li>
         ))
       }
     </ul>
   </nav>
+  <HomePair locale={locale} />
 </Base>
 
 <style>
@@ -234,25 +222,6 @@ const g = scripts.greeting;
     line-height: 1.45;
     color: var(--k-muted);
   }
-
-  /* the topster's submenu: one small link per medium, under its gloss */
-  .entries .kinds {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--k-space-1) var(--k-space-3);
-    margin-top: var(--k-space-2);
-    padding-left: 0;
-  }
-  .entries .kinds a.kind {
-    gap: 0.4em;
-    align-items: center;
-    font-family: var(--font-body);
-    font-size: var(--k-size-small);
-    line-height: 1.3;
-    color: var(--k-ink);
-  }
-  .entries .kinds a.kind::before { content: none; }
-  .entries .kinds a.kind:hover { color: var(--k-accent); }
 
   @media (width < 70rem) {
     .hero,
