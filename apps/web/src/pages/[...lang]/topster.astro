@@ -49,7 +49,7 @@ const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale =
                   title={take(item) ? `${item.title}: ${take(item)}` : item.title}
                 >
                   {item.cover ? (
-                    <Image src={item.cover} alt="" width={240} height={240} densities={[1, 2]} loading={n < 6 ? 'eager' : 'lazy'} />
+                    <Image src={item.cover} alt="" width={240} height={240} position="top" densities={[1, 2]} loading={n < 6 ? 'eager' : 'lazy'} />
                   ) : (
                     <span class="art" aria-hidden="true">{item.title}</span>
                   )}
