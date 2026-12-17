@@ -4,6 +4,7 @@ import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import TopsterIcon from './TopsterIcon.astro';
 import UsesIcon from './UsesIcon.astro';
+import UsesItemIcon from './UsesItemIcon.astro';
 import { uses } from '../data/uses';
 import { localizePath, useTranslations, type Locale } from '../i18n';
 
@@ -14,12 +15,17 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 const kinds = ['music', 'games', 'movies'] as const;
 
-// the top picks of music and games, alternating, only those with a cover
+// the top picks of music and games, alternating (nine covers, a 3x3), only those with a cover
 const shelves = await getCollection('topster');
 const covered = (id: string) => (shelves.find((s) => s.id === id)?.data.items ?? []).filter((i) => i.cover);
-const strip = [0, 1, 2]
-  .flatMap((n) => (['music', 'games'] as const).map((kind) => ({ kind, item: covered(kind)[n] })))
-  .filter((x): x is { kind: 'music' | 'games'; item: NonNullable<(typeof x)['item']> } => Boolean(x.item));
+const [music, games] = [covered('music'), covered('games')];
+const strip = Array.from({ length: 5 }, (_, n) => [
+  music[n] && { kind: 'music' as const, item: music[n] },
+  n < 4 && games[n] && { kind: 'games' as const, item: games[n] },
+])
+  .flat()
+  .filter((x): x is { kind: 'music' | 'games'; item: NonNullable<(typeof music)[number]> } => Boolean(x))
+  .slice(0, 9);
 
 // covers show at ~8rem: 128px, and 256px for retina. the browser fetches even a lazy image this near the
 // fold along with the first paint, so they get their src from the script below instead
@@ -41,7 +47,14 @@ const thumbs = await Promise.all(
           <li>
             <UsesIcon kind={g.icon} />
             <span class="k">{t(g.key)}</span>
-            <span class="v">{g.items.map((i) => i.name).join(', ')}</span>
+            <ul class="chips">
+              {g.items.map((i) => (
+                <li>
+                  <UsesItemIcon icon={i.icon} glyph={i.glyph} defer />
+                  {i.name}
+                </li>
+              ))}
+            </ul>
           </li>
         ))
       }
@@ -80,9 +93,9 @@ const thumbs = await Promise.all(
 
 <script>
   // give the covers their src when they are about to scroll into view
-  const covers = document.querySelectorAll<HTMLImageElement>('.strip img[data-src]');
+  const covers = document.querySelectorAll<HTMLImageElement>('.pair img[data-src]');
   const load = (img: HTMLImageElement) => {
-    img.srcset = img.dataset.srcset ?? '';
+    if (img.dataset.srcset) img.srcset = img.dataset.srcset;
     img.src = img.dataset.src ?? '';
   };
   if ('IntersectionObserver' in window) {
@@ -135,20 +148,21 @@ const thumbs = await Promise.all(
   .lede { margin: var(--k-space-2) 0 var(--k-space-3); font-size: var(--k-size-small); line-height: 1.45; color: var(--k-muted); }
   ul { list-style: none; padding: 0; margin: 0; }
 
-  /* uses: one line per group, its icon in the accent */
-  .rows li {
+  /* uses: one row per group, its icon in the accent, then the tools as chips */
+  .rows > li {
     display: grid;
-    grid-template-columns: 1.2em auto minmax(0, 1fr);
-    align-items: baseline;
-    gap: 0.2em 0.7em;
+    grid-template-columns: 1.2em minmax(0, 1fr);
+    gap: 0.35em 0.7em;
     padding-block: var(--k-space-2);
     background: var(--cecek-rule) left top / 7px 4px repeat-x;
     font-size: var(--k-size-small);
     line-height: 1.45;
   }
-  .rows :global(svg) { color: var(--k-accent); align-self: center; width: 1.2em; height: 1.2em; }
-  .rows .k { color: var(--k-ink); }
-  .rows .v { color: var(--k-muted); }
+  .rows > li > :global(svg) { color: var(--k-accent); align-self: center; width: 1.2em; height: 1.2em; grid-row: 1; }
+  .rows .k { color: var(--k-ink); align-self: center; }
+  .chips { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; color: var(--k-muted); }
+  .chips li { display: inline-flex; align-items: center; gap: 0.4em; }
+  .chips :global(.ico) { font-size: 0.8em; }
 
   /* topster: six covers, then the three charts */
   .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--k-space-2); }
