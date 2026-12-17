@@ -9,6 +9,7 @@ export interface UsesItem {
 
 export interface UsesGroup {
   key: UIKey;
+  icon: 'system' | 'terminal' | 'web' | 'ai';
   items: UsesItem[];
 }
 
@@ -16,6 +17,7 @@ export interface UsesGroup {
 export const uses: UsesGroup[] = [
   {
     key: 'uses.system',
+    icon: 'system',
     items: [
       {
         name: 'Debian 13 (trixie)',
@@ -26,6 +28,7 @@ export const uses: UsesGroup[] = [
   },
   {
     key: 'uses.terminal',
+    icon: 'terminal',
     items: [
       {
         name: 'zsh',
@@ -41,6 +44,7 @@ export const uses: UsesGroup[] = [
   },
   {
     key: 'uses.web',
+    icon: 'web',
     items: [
       {
         name: 'Astro',
@@ -61,6 +65,7 @@ export const uses: UsesGroup[] = [
   },
   {
     key: 'uses.ai',
+    icon: 'ai',
     items: [
       {
         name: 'Claude Code',

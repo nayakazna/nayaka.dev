@@ -1,6 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import Cloth from '../../components/Cloth.astro';
+import UsesIcon from '../../components/UsesIcon.astro';
 import { uses } from '../../data/uses';
 import { localeFromParam, localeParams, useTranslations } from '../../i18n';
 
@@ -17,7 +18,10 @@ const t = useTranslations(locale);
     {
       uses.map((group) => (
         <section>
-          <h2>{t(group.key)}</h2>
+          <h2>
+            <UsesIcon kind={group.icon} />
+            {t(group.key)}
+          </h2>
           <ul>
             {group.items.map((item) => (
               <li>
@@ -34,6 +38,8 @@ const t = useTranslations(locale);
 
 <style>
   h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
+  h2 { display: flex; align-items: center; gap: 0.5em; }
+  h2 :global(svg) { color: var(--k-accent); }
   .lede { font-size: var(--k-size-h3); line-height: 1.5; margin-block: var(--k-space-2) var(--k-space-5); }
   ul { list-style: none; padding: 0; }
   li { display: flex; flex-direction: column; padding-block: var(--k-space-2); }

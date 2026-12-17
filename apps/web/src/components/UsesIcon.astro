@@ -1,0 +1,39 @@
+---
+// one outline icon per group on the uses page, in the same hand as TopsterIcon
+interface Props {
+  kind: 'system' | 'terminal' | 'web' | 'ai';
+}
+const { kind } = Astro.props;
+---
+
+<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="1em" height="1em">
+  {
+    kind === 'system' && (
+      <>
+        <rect x="3" y="4" width="18" height="12" rx="2" />
+        <path d="M8 20h8M12 16v4" />
+      </>
+    )
+  }
+  {
+    kind === 'terminal' && (
+      <>
+        <rect x="3" y="4" width="18" height="16" rx="2" />
+        <path d="m7 9 3 3-3 3M13 15h4" />
+      </>
+    )
+  }
+  {
+    kind === 'web' && (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" />
+      </>
+    )
+  }
+  {kind === 'ai' && <path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z" />}
+</svg>
+
+<style>
+  svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+</style>
