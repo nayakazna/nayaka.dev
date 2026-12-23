@@ -1,59 +1,54 @@
-# Topster: movies. Replace these placeholders with your own picks, best first.
-# cover: put the image in content/topster/covers/ and set `cover: ./covers/<file>.jpg`.
-# without a cover the tile is drawn from the title. `take` is the one-liner; `id` is the Indonesian one.
+# Topster: movies, best first (5x5 chart, 25 picks).
+# cover: images live in content/topster/covers/; set `cover: ./covers/<file>` on an item.
 order: 3
 items:
-  - title: Film 01
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 02
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 03
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 04
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 05
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 06
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 07
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 08
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
-  - title: Film 09
-    creator: Director
-    year: 2020
-    take:
-      en: One line on why this is here.
-      id: Satu kalimat tentang alasannya ada di sini.
+  - title: "Forrest Gump"
+    cover: ./covers/movie-forrest-gump.jpg
+  - title: "The Silence of the Lambs"
+    cover: ./covers/movie-the-silence-of-the-lambs.jpg
+  - title: "Prometheus"
+    cover: ./covers/movie-prometheus.jpg
+  - title: "Coraline"
+    cover: ./covers/movie-coraline.jpg
+  - title: "9"
+    cover: ./covers/movie-9.jpg
+  - title: "Love Letter"
+    cover: ./covers/movie-love-letter.jpg
+  - title: "Linda Linda Linda"
+    cover: ./covers/movie-linda-linda-linda.jpg
+  - title: "All About Lily Chou-Chou"
+    cover: ./covers/movie-all-about-lily-chou-chou.jpg
+  - title: "Like Stars on Earth"
+    cover: ./covers/movie-like-stars-on-earth.jpg
+  - title: "Fiction."
+    cover: ./covers/movie-fiction.jpg
+  - title: "Sunshine"
+    cover: ./covers/movie-sunshine.jpg
+  - title: "WALL·E"
+    cover: ./covers/movie-walle.jpg
+  - title: "Project Hail Mary"
+    cover: ./covers/movie-project-hail-mary.jpg
+  - title: "The Shawshank Redemption"
+    cover: ./covers/movie-the-shawshank-redemption.jpg
+  - title: "Good Will Hunting"
+    cover: ./covers/movie-good-will-hunting.jpg
+  - title: "Made in Abyss"
+    cover: ./covers/movie-made-in-abyss.jpg
+  - title: "Steins;Gate"
+    cover: ./covers/movie-steins-gate.jpg
+  - title: "Fullmetal Alchemist: Brotherhood"
+    cover: ./covers/movie-fullmetal-alchemist-brotherhood.jpg
+  - title: "Cowboy Bebop"
+    cover: ./covers/movie-cowboy-bebop.jpg
+  - title: "Warriors of the Wind"
+    cover: ./covers/movie-warriors-of-the-wind.jpg
+  - title: "A Silent Voice: The Movie"
+    cover: ./covers/movie-a-silent-voice-the-movie.jpg
+  - title: "Hyouka"
+    cover: ./covers/movie-hyouka.jpg
+  - title: "Vampire Hunter D: Bloodlust"
+    cover: ./covers/movie-vampire-hunter-d-bloodlust.jpg
+  - title: "Monster"
+    cover: ./covers/movie-monster.jpg
+  - title: "PLUTO"
+    cover: ./covers/movie-pluto.jpg
