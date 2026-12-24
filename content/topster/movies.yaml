@@ -3,52 +3,102 @@
 order: 3
 items:
   - title: "Forrest Gump"
+    creator: "Robert Zemeckis"
+    year: 1994
     cover: ./covers/movie-forrest-gump.jpg
   - title: "The Silence of the Lambs"
+    creator: "Jonathan Demme"
+    year: 1991
     cover: ./covers/movie-the-silence-of-the-lambs.jpg
   - title: "Prometheus"
+    creator: "Ridley Scott"
+    year: 2012
     cover: ./covers/movie-prometheus.jpg
   - title: "Coraline"
+    creator: "Henry Selick"
+    year: 2009
     cover: ./covers/movie-coraline.jpg
   - title: "9"
+    creator: "Shane Acker"
+    year: 2009
     cover: ./covers/movie-9.jpg
   - title: "Love Letter"
+    creator: "Shunji Iwai"
+    year: 1995
     cover: ./covers/movie-love-letter.jpg
   - title: "Linda Linda Linda"
+    creator: "Nobuhiro Yamashita"
+    year: 2005
     cover: ./covers/movie-linda-linda-linda.jpg
   - title: "All About Lily Chou-Chou"
+    creator: "Shunji Iwai"
+    year: 2001
     cover: ./covers/movie-all-about-lily-chou-chou.jpg
   - title: "Like Stars on Earth"
+    creator: "Aamir Khan"
+    year: 2007
     cover: ./covers/movie-like-stars-on-earth.jpg
   - title: "Fiction."
+    creator: "Yosep Anggi Noen"
+    year: 2008
     cover: ./covers/movie-fiction.jpg
   - title: "Sunshine"
+    creator: "Danny Boyle"
+    year: 2007
     cover: ./covers/movie-sunshine.jpg
   - title: "WALL·E"
+    creator: "Andrew Stanton"
+    year: 2008
     cover: ./covers/movie-walle.jpg
   - title: "Project Hail Mary"
+    creator: "Phil Lord, Christopher Miller"
+    year: 2026
     cover: ./covers/movie-project-hail-mary.jpg
   - title: "The Shawshank Redemption"
+    creator: "Frank Darabont"
+    year: 1994
     cover: ./covers/movie-the-shawshank-redemption.jpg
   - title: "Good Will Hunting"
+    creator: "Gus Van Sant"
+    year: 1997
     cover: ./covers/movie-good-will-hunting.jpg
   - title: "Made in Abyss"
+    creator: "Masayuki Kojima"
+    year: 2017
     cover: ./covers/movie-made-in-abyss.jpg
   - title: "Steins;Gate"
+    creator: "Hiroshi Hamasaki"
+    year: 2011
     cover: ./covers/movie-steins-gate.jpg
   - title: "Fullmetal Alchemist: Brotherhood"
+    creator: "Yasuhiro Irie"
+    year: 2009
     cover: ./covers/movie-fullmetal-alchemist-brotherhood.jpg
   - title: "Cowboy Bebop"
+    creator: "Shinichirō Watanabe"
+    year: 1998
     cover: ./covers/movie-cowboy-bebop.jpg
   - title: "Warriors of the Wind"
+    creator: "Hayao Miyazaki"
+    year: 1984
     cover: ./covers/movie-warriors-of-the-wind.jpg
   - title: "A Silent Voice: The Movie"
+    creator: "Naoko Yamada"
+    year: 2016
     cover: ./covers/movie-a-silent-voice-the-movie.jpg
   - title: "Hyouka"
+    creator: "Yasuhiro Takemoto"
+    year: 2012
     cover: ./covers/movie-hyouka.jpg
   - title: "Vampire Hunter D: Bloodlust"
+    creator: "Yoshiaki Kawajiri"
+    year: 2000
     cover: ./covers/movie-vampire-hunter-d-bloodlust.jpg
   - title: "Monster"
+    creator: "Masayuki Kojima"
+    year: 2004
     cover: ./covers/movie-monster.jpg
   - title: "PLUTO"
+    creator: "Toshio Kawaguchi"
+    year: 2023
     cover: ./covers/movie-pluto.jpg

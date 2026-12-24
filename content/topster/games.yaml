@@ -5,52 +5,102 @@
 order: 2
 items:
   - title: "The Elder Scrolls III: Morrowind"
+    creator: "Bethesda Game Studios"
+    year: 2002
     cover: ./covers/game-the-elder-scrolls-iii-morrowind.jpg
   - title: "The Elder Scrolls V: Skyrim"
+    creator: "Bethesda Game Studios"
+    year: 2011
     cover: ./covers/game-the-elder-scrolls-v-skyrim.jpg
   - title: "Fallout: New Vegas"
+    creator: "Obsidian Entertainment"
+    year: 2010
     cover: ./covers/game-fallout-new-vegas.jpg
   - title: "Mount & Blade: Warband"
+    creator: "TaleWorlds Entertainment"
+    year: 2010
     cover: ./covers/game-mount-blade-warband.jpg
   - title: "Mount & Blade II: Bannerlord"
+    creator: "TaleWorlds Entertainment"
+    year: 2020
     cover: ./covers/game-mount-blade-ii-bannerlord.jpg
   - title: "Dark Souls: Remastered"
+    creator: "FromSoftware"
+    year: 2018
     cover: ./covers/game-dark-souls-remastered.jpg
   - title: "Kingdom Come: Deliverance II"
+    creator: "Warhorse Studios"
+    year: 2025
     cover: ./covers/game-kingdom-come-deliverance-ii.jpg
   - title: "Kingdoms of Amalur: Reckoning"
+    creator: "Big Huge Games"
+    year: 2012
     cover: ./covers/game-kingdoms-of-amalur-reckoning.jpg
   - title: "Assassin's Creed IV Black Flag"
+    creator: "Ubisoft Montreal"
+    year: 2013
     cover: ./covers/game-assassin-s-creed-iv-black-flag.jpg
   - title: "Assassin's Creed Revelations"
+    creator: "Ubisoft Montreal"
+    year: 2011
     cover: ./covers/game-assassin-s-creed-revelations.jpg
   - title: "Stardew Valley"
+    creator: "ConcernedApe"
+    year: 2016
     cover: ./covers/game-stardew-valley.jpg
   - title: "Pokémon Emerald Version"
+    creator: "Game Freak"
+    year: 2004
     cover: ./covers/game-pok-mon-emerald-version.jpg
   - title: "Terraria"
+    creator: "Re-Logic"
+    year: 2011
     cover: ./covers/game-terraria.jpg
   - title: "Starbound"
+    creator: "Chucklefish"
+    year: 2016
     cover: ./covers/game-starbound.jpg
   - title: "Monster Rancher Advance"
+    creator: "Tecmo"
+    year: 2001
     cover: ./covers/game-monster-rancher-advance.jpg
   - title: "The Legend of Zelda: A Link to the Past"
+    creator: "Nintendo"
+    year: 1991
     cover: ./covers/game-the-legend-of-zelda-a-link-to-the-past.jpg
   - title: "Octopath Traveler"
+    creator: "Square Enix"
+    year: 2018
     cover: ./covers/game-octopath-traveler.jpg
   - title: "Castlevania: Aria of Sorrow"
+    creator: "Konami"
+    year: 2003
     cover: ./covers/game-castlevania-aria-of-sorrow.jpg
   - title: "Mega Man Zero"
+    creator: "Inti Creates"
+    year: 2002
     cover: ./covers/game-mega-man-zero.jpg
   - title: "Chrono Trigger"
+    creator: "Square"
+    year: 1995
     cover: ./covers/game-chrono-trigger.jpg
   - title: "Banished"
+    creator: "Shining Rock Software"
+    year: 2014
     cover: ./covers/game-banished.jpg
   - title: "Dwarf Fortress"
+    creator: "Bay 12 Games"
+    year: 2006
     cover: ./covers/game-dwarf-fortress.jpg
   - title: "Sid Meier's Civilization IV"
+    creator: "Firaxis Games"
+    year: 2005
     cover: ./covers/game-sid-meier-s-civilization-iv.jpg
   - title: "Age of Empires III"
+    creator: "Ensemble Studios"
+    year: 2005
     cover: ./covers/game-age-of-empires-iii.jpg
   - title: "RimWorld"
+    creator: "Ludeon Studios"
+    year: 2018
     cover: ./covers/game-rimworld.jpg

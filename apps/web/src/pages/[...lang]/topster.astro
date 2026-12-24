@@ -13,6 +13,8 @@ const t = useTranslations(locale);
 
 const shelves = (await getCollection('topster')).sort((a, b) => a.data.order - b.data.order);
 const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale === 'id' ? i.take?.id : undefined) ?? i.take?.en;
+// who made it: the director for movies, the studio for games, the artist for music
+const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movies' ? `dir. ${creator}` : creator) : undefined);
 ---
 
 <Base locale={locale} title={t('nav.topster')} description={t('topster.lede')} noindex={isUnindexed(unlocalizePath(Astro.url.pathname))}>
@@ -36,31 +38,28 @@ const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale =
         <section class="fullwidth shelf" data-shelf id={shelf.id} aria-labelledby={`h-${shelf.id}`}>
           <h2 id={`h-${shelf.id}`}>{t(`topster.${shelf.id}` as UIKey)}</h2>
           <ol class="grid" style={`--cols: ${Math.ceil(Math.sqrt(shelf.data.items.length))}`}>
-            {shelf.data.items.map((item, n) => (
-              <li>
-                <button
-                  type="button"
-                  class="tile"
-                  style={`--n: ${n % 5}`}
-                  data-title={item.title}
-                  data-creator={item.creator}
-                  data-year={item.year}
-                  data-take={take(item)}
-                  title={take(item) ? `${item.title}: ${take(item)}` : item.title}
-                >
-                  {item.cover ? (
-                    <Image src={item.cover} alt="" width={240} height={240} position="top" densities={[1, 2]} loading={n < 6 ? 'eager' : 'lazy'} />
-                  ) : (
-                    <span class="art" aria-hidden="true">{item.title}</span>
-                  )}
-                  <span class="visually-hidden">{item.title}, {item.creator}</span>
-                </button>
-              </li>
-            ))}
+            {shelf.data.items.map((item, n) => {
+              const cols = Math.ceil(Math.sqrt(shelf.data.items.length));
+              const by = credit(shelf.id, item.creator);
+              return (
+                <li data-edge={n % cols === 0 ? 'start' : n % cols === cols - 1 ? 'end' : undefined}>
+                  <button type="button" class="tile" style={`--n: ${n % 5}`}>
+                    {item.cover ? (
+                      <Image src={item.cover} alt="" width={240} height={240} position="top" densities={[1, 2]} loading={n < 6 ? 'eager' : 'lazy'} />
+                    ) : (
+                      <span class="art" aria-hidden="true">{item.title}</span>
+                    )}
+                    <span class="visually-hidden">{[item.title, by, item.year].filter(Boolean).join(', ')}</span>
+                  </button>
+                  <span class="tip" aria-hidden="true">
+                    <strong>{item.title}</strong>
+                    {(by || item.year) && <span>{[by, item.year].filter(Boolean).join(' · ')}</span>}
+                    {take(item) && <span class="take">{take(item)}</span>}
+                  </span>
+                </li>
+              );
+            })}
           </ol>
-          <p class="caption muted" aria-live="polite">
-            <span class="hint">{t('topster.hint')}</span>
-          </p>
         </section>
       ))
     }
@@ -108,29 +107,10 @@ const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale =
     addEventListener('hashchange', () => select(fromHash()));
   }
 
-  // hover, focus or a tap shows the take under the grid; the cover tilts toward the pointer
+  // the cover tilts toward the pointer; the details show on hover or focus (see .tip)
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   document.querySelectorAll<HTMLElement>('[data-shelf]').forEach((shelf) => {
-    const caption = shelf.querySelector<HTMLElement>('.caption')!;
-    const hint = caption.innerHTML;
-    const show = (tile: HTMLElement) => {
-      const { title, creator, year, take } = tile.dataset;
-      caption.replaceChildren();
-      const head = document.createElement('strong');
-      head.textContent = title ?? '';
-      const by = document.createElement('span');
-      by.textContent = creator || year ? ` · ${[creator, year].filter(Boolean).join(', ')}` : '';
-      const body = document.createElement('span');
-      body.className = 'take';
-      body.textContent = take ?? '';
-      caption.append(head, by, document.createElement('br'), body);
-      shelf.querySelectorAll('.tile[aria-pressed]').forEach((el) => el.removeAttribute('aria-pressed'));
-      tile.setAttribute('aria-pressed', 'true');
-    };
     shelf.querySelectorAll<HTMLElement>('.tile').forEach((tile) => {
-      tile.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && show(tile));
-      tile.addEventListener('focus', () => show(tile));
-      tile.addEventListener('click', () => show(tile));
       tile.addEventListener('pointermove', (e) => {
         if (calm.matches || e.pointerType !== 'mouse') return;
         const r = tile.getBoundingClientRect();
@@ -141,9 +121,6 @@ const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale =
         tile.style.removeProperty('--rx');
         tile.style.removeProperty('--ry');
       });
-    });
-    shelf.addEventListener('pointerleave', () => {
-      if (!shelf.contains(document.activeElement)) caption.innerHTML = hint;
     });
   });
 </script>
@@ -215,8 +192,37 @@ const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale =
   /* with tabs, the tab names the chart: its heading stays for screen readers only */
   :global(.tabbed) .shelf > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .shelf[hidden] { display: none; }
-  .caption { min-height: 3.2em; margin-top: var(--k-space-3); font-size: var(--k-size-small); }
-  .caption :global(.take) { color: var(--k-ink); }
+  .grid li { position: relative; }
+  /* the details float above the cover on hover or focus; the edge columns anchor inward so they stay on screen */
+  .tip {
+    position: absolute;
+    z-index: 2;
+    bottom: calc(100% + 0.4rem);
+    left: 50%;
+    translate: -50% 0.25rem;
+    display: grid;
+    gap: 0.1em;
+    width: max-content;
+    max-width: min(15rem, 70vw);
+    padding: 0.45em 0.7em;
+    border: 1px solid var(--k-rule);
+    border-radius: 0.25rem;
+    background: var(--k-paper);
+    color: var(--k-ink);
+    font-size: var(--k-size-small);
+    line-height: 1.3;
+    box-shadow: 0.2rem 0.2rem 0 color-mix(in srgb, var(--k-accent) 35%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.15s, translate 0.15s, visibility 0.15s;
+  }
+  .tip span { color: var(--k-muted); }
+  .tip .take { color: var(--k-ink); }
+  li[data-edge='start'] .tip { left: 0; translate: 0 0.25rem; }
+  li[data-edge='end'] .tip { left: auto; right: 0; translate: 0 0.25rem; }
+  li:hover .tip, li:focus-within .tip { opacity: 1; visibility: visible; translate: -50% 0; }
+  li[data-edge]:is(:hover, :focus-within) .tip { translate: 0 0; }
   .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
   .hang :global(.cloth) { height: 12rem; }
   @media (width < 70rem) {
@@ -225,5 +231,6 @@ const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale =
   }
   @media (prefers-reduced-motion: reduce) {
     .tile { transition: box-shadow 0.2s; }
+    .tip { transition: none; }
   }
 </style>
