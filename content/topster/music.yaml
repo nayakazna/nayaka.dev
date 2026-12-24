@@ -89,7 +89,7 @@ items:
     cover: ./covers/guruh-gipsy-guruh-gipsy.png
   - title: "L.T.O"
     creator: "Harry Roesli"
-    year: 1973
+    year: 1978
     cover: ./covers/harry-roesli-l-t-o.png
   - title: "Semut Hitam"
     creator: "God Bless"
@@ -101,5 +101,5 @@ items:
     cover: ./covers/efek-rumah-kaca-kamar-gelap.png
   - title: "Primavera"
     creator: "Vira Talisa"
-    year: 2024
+    year: 2019
     cover: ./covers/vira-talisa-primavera.png

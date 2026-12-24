@@ -39,7 +39,7 @@ items:
     year: 2007
     cover: ./covers/movie-like-stars-on-earth.jpg
   - title: "Fiction."
-    creator: "Yosep Anggi Noen"
+    creator: "Mouly Surya"
     year: 2008
     cover: ./covers/movie-fiction.jpg
   - title: "Sunshine"
