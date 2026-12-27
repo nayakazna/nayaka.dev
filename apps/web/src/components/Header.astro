@@ -121,6 +121,36 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
   };
   const wide = matchMedia('(width >= 80rem)');
 
+  /* ---- the dye soaking in (global.css): mark the time it takes, whatever started it (the seal, the tassel,
+     the guide, the palette, or the system turning dark). it ends when the last of the colours has arrived,
+     not after a fixed beat, so a slow frame or a drag that keeps re-dyeing can't end it early; a change that
+     moved no colour at all lets go after two seconds ---- */
+  let soak = 0;
+  const dry = () => {
+    clearTimeout(soak);
+    root.classList.remove('soaking', 'lamp');
+  };
+  // a change of theme (the tassel, the guide's "follow my system", the system itself) takes the lamp's quicker timing
+  const soaking = (lamp: boolean) => {
+    root.classList.add('soaking');
+    if (lamp) root.classList.add('lamp');
+    clearTimeout(soak);
+    soak = window.setTimeout(dry, 2000);
+  };
+  const settled = (e: TransitionEvent) => {
+    if (e.target === root && !root.getAnimations().some((a) => a.playState === 'running')) dry();
+  };
+  root.addEventListener('transitionend', settled);
+  root.addEventListener('transitioncancel', settled);
+  // a change that seeps in (scripts/dye.ts) arrives as a picture of the new page: nothing on it needs holding back
+  new MutationObserver((changes) => {
+    if (!root.classList.contains('seeping')) soaking(changes.some((c) => c.attributeName === 'data-theme'));
+  }).observe(root, {
+    attributes: true,
+    attributeFilter: ['data-palette', 'data-theme'],
+  });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => soaking(true));
+
   /* ---- narrow screens: the plates stick to the top; mark when the masthead has scrolled past ---- */
   const masthead = document.querySelector('.masthead');
   const band = document.querySelector<HTMLElement>('.plates');

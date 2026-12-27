@@ -2,6 +2,43 @@
 
 @import '@kolom/tokens/tokens.css' layer(tokens);
 
+/* ---------- the dye soaks in ---------- */
+/* the colours the seal and the tassel change are registered as colours, so a new dye or the lamp's night
+   spreads over the page in half a second instead of snapping: the cloths, the ribbon, the links and the
+   ground all take it together. it runs only on a change, never on load (the stored dye and theme are set
+   before first paint). the rest of the tokens are mixed from these and follow them */
+@property --k-paper { syntax: '<color>'; inherits: true; initial-value: #F7E8D8; }
+@property --k-ink { syntax: '<color>'; inherits: true; initial-value: #2A140C; }
+@property --k-muted { syntax: '<color>'; inherits: true; initial-value: #6B402A; }
+@property --k-rule { syntax: '<color>'; inherits: true; initial-value: #DDBC9E; }
+@property --k-accent { syntax: '<color>'; inherits: true; initial-value: #9A3B17; }
+@property --k-second { syntax: '<color>'; inherits: true; initial-value: #1F3557; }
+@property --k-ornament { syntax: '<color>'; inherits: true; initial-value: #9A3B17; }
+@property --k-kain { syntax: '<color>'; inherits: true; initial-value: #9A3B17; }
+@property --k-kain-motif { syntax: '<color>'; inherits: true; initial-value: #F2B690; }
+@property --k-on-kain { syntax: '<color>'; inherits: true; initial-value: #F7E8D8; }
+:root {
+  transition-property: --k-paper, --k-ink, --k-muted, --k-rule, --k-accent, --k-second, --k-ornament, --k-kain, --k-kain-motif, --k-on-kain;
+  transition-duration: 0.6s;
+  /* a cubic ease-out, gentler at the start than the expo the rest of the site uses, so the dye is still seen
+     spreading half way through rather than landing in the first fifth */
+  transition-timing-function: cubic-bezier(0.33, 1, 0.68, 1);
+}
+/* the lamp is quicker than a dye: light and dark swap the ground and the ink, and a slow crossing would leave
+   the text the same shade as the page for a moment. so the switch (html.lamp, Header.astro) lands in a third
+   of a second, most of it in the first tenth */
+:root.lamp {
+  transition-duration: 0.35s;
+  transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* while it soaks in (html.soaking, set by Header.astro for the length of it), the links' own little colour
+   transitions (their underline, a slip's ground) stand aside: one that eased its own colour would restart on
+   every frame of the dye and trail behind the rest. links that move (the seal, the ribbon, the plates, the
+   covers) are left alone, so a swing caught mid-soak still swings; a kawung mark's turn is on its ::before,
+   which this leaves be */
+:root:is(.soaking, .seeping) a:not(.seal, .name, .plates a, .strip a) { transition-property: none !important; }
+
 /* ---------- reset ---------- */
 @layer reset {
   *, *::before, *::after { box-sizing: border-box; }
