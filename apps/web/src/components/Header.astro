@@ -608,6 +608,8 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .tassel.held { cursor: grabbing; transition: none; }
+  /* the tassel is slim; its reach for a finger is not: an invisible margin around it takes the press */
+  .tassel::after { content: ''; position: absolute; inset: -0.5rem -0.6rem; }
   /* the length of cord above the knob, stretching as it's pulled */
   .tassel::before {
     content: '';
@@ -781,5 +783,11 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
   }
   @media (width < 30rem) {
     .plates li a { padding-inline: 0.7rem; font-size: 0.9375rem; }
+  }
+  /* the smallest phones (320px): the three plates and the tassel only fit a little tighter */
+  @media (width < 22.5rem) {
+    .plates { gap: 0.375rem; }
+    .plates > ul { gap: 0.375rem; }
+    .plates li a { padding-inline: 0.55rem; font-size: 0.875rem; }
   }
 </style>

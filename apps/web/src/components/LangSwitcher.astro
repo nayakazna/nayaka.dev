@@ -37,8 +37,9 @@ const t = useTranslations(locale);
   .langs a, .langs span {
     display: inline-grid;
     place-items: center;
-    min-width: 1.75rem;
-    min-height: 1.75rem;
+    /* a finger's width, though the letters are small */
+    min-width: 2.75rem;
+    min-height: 2.75rem;
   }
   a { text-decoration: none; color: var(--k-muted); }
   a:hover { color: var(--k-accent); }
