@@ -59,6 +59,7 @@ export default {
   'topster.music': 'Musik',
   'topster.games': 'Game',
   'topster.movies': 'Film & serial',
+  'topster.dir': 'sutradara {name}',
   'topster.hint': 'Arahkan, fokus, atau ketuk sampul untuk membaca pendapatnya',
   'uses.title': 'Perkakas',
   'uses.lede': 'Perangkat keras, perangkat lunak, dan alat yang saya pakai sehari-hari. Diperbarui berkala, jadi daftarnya ikut berubah seiring waktu.',

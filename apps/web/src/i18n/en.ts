@@ -63,6 +63,7 @@ export default {
   'topster.music': 'Music',
   'topster.games': 'Games',
   'topster.movies': 'Films & series',
+  'topster.dir': 'dir. {name}',
   'topster.hint': 'Hover, focus or tap a cover to read the take',
   'uses.title': 'Uses',
   'uses.lede': "The hardware, software and tools I reach for every day. Kept current, so the list will drift as I do.",

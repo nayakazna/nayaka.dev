@@ -14,7 +14,8 @@ const t = useTranslations(locale);
 const shelves = (await getCollection('topster')).sort((a, b) => a.data.order - b.data.order);
 const take = (i: (typeof shelves)[number]['data']['items'][number]) => (locale === 'id' ? i.take?.id : undefined) ?? i.take?.en;
 // who made it: the director for movies, the studio for games, the artist for music
-const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movies' ? `dir. ${creator}` : creator) : undefined);
+const credit = (shelf: string, creator?: string) =>
+  creator ? (shelf === 'movies' ? t('topster.dir').replace('{name}', creator) : creator) : undefined;
 ---
 
 <Base locale={locale} title={t('nav.topster')} description={t('topster.lede')} noindex={isUnindexed(unlocalizePath(Astro.url.pathname))}>
