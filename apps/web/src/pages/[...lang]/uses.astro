@@ -3,12 +3,19 @@ import Base from '../../layouts/Base.astro';
 import Cloth from '../../components/Cloth.astro';
 import UsesIcon from '../../components/UsesIcon.astro';
 import UsesItemIcon from '../../components/UsesItemIcon.astro';
-import { uses } from '../../data/uses';
+import { getCollection } from 'astro:content';
+import { uses, findUse, useSlug, type UsesItem } from '../../data/uses';
 import { localeFromParam, localeParams, useTranslations } from '../../i18n';
+import { localizedEntries } from '../../i18n/content';
 
 export const getStaticPaths = localeParams;
 const locale = localeFromParam(Astro.params.lang);
 const t = useTranslations(locale);
+
+// "used in": the published projects whose `stack` names this tool (see the end of data/uses.ts)
+const projects = localizedEntries(await getCollection('projects', (p) => p.data.status === 'published'), locale);
+const usedIn = (item: UsesItem) => projects.filter((p) => p.data.stack.some((s) => findUse(s) === item));
+const projectHref = (p: (typeof projects)[number]) => p.data.links.demo ?? p.data.links.repo ?? p.data.links.paper;
 ---
 
 <Base locale={locale} title={t('uses.title')} description={t('uses.lede')}>
@@ -24,15 +31,29 @@ const t = useTranslations(locale);
             {t(group.key)}
           </h2>
           <ul>
-            {group.items.map((item) => (
-              <li>
-                <UsesItemIcon icon={item.icon} glyph={item.glyph} />
-                <span class="text">
-                  {item.url ? <a href={item.url} rel="noreferrer">{item.name}</a> : item.name}
-                  {item.note && <span class="muted">{item.note}</span>}
-                </span>
-              </li>
-            ))}
+            {group.items.map((item) => {
+              const work = usedIn(item);
+              return (
+                <li id={useSlug(item)}>
+                  <UsesItemIcon icon={item.icon} glyph={item.glyph} />
+                  <span class="text">
+                    {item.url ? <a href={item.url} rel="noreferrer">{item.name}</a> : item.name}
+                    {item.note && <span class="muted">{item.note}</span>}
+                    {work.length > 0 && (
+                      <span class="muted in">
+                        {t('uses.in')}{' '}
+                        {work.map((p, i) => (
+                          <>
+                            {i > 0 && ', '}
+                            {projectHref(p) ? <a href={projectHref(p)} rel="noreferrer">{p.data.title}</a> : p.data.title}
+                          </>
+                        ))}
+                      </span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))
@@ -50,6 +71,9 @@ const t = useTranslations(locale);
   li { display: flex; align-items: flex-start; gap: 0.75rem; padding-block: var(--k-space-2); }
   li > :global(.ico) { margin-top: 0.1em; }
   .text { display: flex; flex-direction: column; min-width: 0; }
+  .in { font-size: var(--k-size-small); }
+  /* arriving from a project's stack: the tool it named is marked */
+  li:target .text > :first-child { background: color-mix(in srgb, var(--k-accent) 14%, transparent); }
   .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
   .hang :global(.cloth) { height: 12rem; }
   @media (width < 56rem) {

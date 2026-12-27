@@ -75,6 +75,7 @@ export default {
   'uses.terminal': 'Terminal',
   'uses.web': 'Web',
   'uses.ai': 'AI',
+  'uses.in': 'Used in',
   'palette.name': 'Command palette',
   'palette.open': 'Open the command palette',
   'palette.placeholder': 'Type a command, or > for the terminal',

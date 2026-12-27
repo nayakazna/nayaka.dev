@@ -109,3 +109,16 @@ export const uses: UsesGroup[] = [
     ],
   },
 ];
+
+// uses <-> portfolio: a project lists the tools it was made with in its `stack`, by the names above
+// (any case, e.g. `stack: [Astro, Svelte, PostgreSQL]`). a name that matches links the project's line to
+// the tool on /uses/, and the tool on /uses/ lists the project under "Used in". names that match
+// nothing (a tool that isn't listed here) still show, unlinked
+const byName = new Map(uses.flatMap((g) => g.items).map((i) => [i.name.toLowerCase(), i]));
+
+/** the uses entry a project's stack name refers to, if it is listed */
+export const findUse = (name: string) => byName.get(name.trim().toLowerCase());
+
+/** the tool's anchor on /uses/: `#use-` and its name as a slug (C++ -> cpp, Next.js -> next-js) */
+export const useSlug = (item: UsesItem) =>
+  `use-${item.name.toLowerCase().replaceAll('+', 'p').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`;

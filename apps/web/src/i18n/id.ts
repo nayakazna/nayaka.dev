@@ -71,6 +71,7 @@ export default {
   'uses.terminal': 'Terminal',
   'uses.web': 'Web',
   'uses.ai': 'AI',
+  'uses.in': 'Dipakai di',
   'palette.name': 'Palet perintah',
   'palette.open': 'Buka palet perintah',
   'palette.placeholder': 'Ketik perintah, atau > untuk terminal',

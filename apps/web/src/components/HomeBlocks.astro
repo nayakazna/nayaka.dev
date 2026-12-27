@@ -5,6 +5,7 @@ import { getCollection } from 'astro:content';
 import { localizePath, useTranslations, type Locale, type UIKey } from '../i18n';
 import { localeTags } from '../i18n/config';
 import { entrySlug, localizedEntries } from '../i18n/content';
+import { findUse, useSlug } from '../data/uses';
 
 interface Props {
   locale: Locale;
@@ -51,7 +52,15 @@ const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month
             {p.data.description && <p>{p.data.description}</p>}
             <p class="gloss">
               {p.data.role} · {p.data.period}
-              {p.data.stack.length > 0 && ` · ${p.data.stack.join(', ')}`}
+              {p.data.stack.map((s, i) => {
+                const use = findUse(s);
+                return (
+                  <>
+                    {i === 0 ? ' · ' : ', '}
+                    {use ? <a href={`${localizePath(locale, '/uses/')}#${useSlug(use)}`}>{s}</a> : s}
+                  </>
+                );
+              })}
             </p>
           </li>
         ))}
