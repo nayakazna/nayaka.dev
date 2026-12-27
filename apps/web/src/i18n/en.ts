@@ -15,12 +15,15 @@ export default {
   'nav.cheatsheets': 'Cheatsheets',
   'nav.skip': 'Skip to content',
   'nav.primary': 'Primary',
-  'social.profiles': 'Social profiles',
   'social.github': 'GitHub',
   'social.linkedin': 'LinkedIn',
   'social.instagram': 'Instagram',
   'social.email': 'Email',
-  'social.cv': 'CV',
+  'social.cvPdf': 'CV (PDF)',
+  // {email} {handle} {github} {linkedin} {instagram} {cv} become links (SocialLinks.astro)
+  'social.sentence': 'Write to {email}, or find me as {handle} on {github}, {linkedin} and {instagram}.',
+  // added after the sentence once public/cv.pdf exists
+  'social.cvLine': 'There’s also my {cv}.',
   // a toggle: the name stays put and aria-pressed says whether it is on
   'theme.toggle': 'Dark mode (pull the cord)',
   'seal.hint': 'Drag the seal along the cord, or use the arrow keys, to change the dye.',
