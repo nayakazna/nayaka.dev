@@ -5,7 +5,7 @@ interface Item {
   href?: string;
   external?: boolean;
   download?: boolean;
-  action?: 'terminal' | 'theme' | 'copyEmail';
+  action?: 'terminal' | 'theme' | 'copyEmail' | 'guide';
   hint?: string;
 }
 interface Shell {
@@ -159,6 +159,12 @@ function build(dialog: HTMLDialogElement) {
     if (item.action === 'theme') {
       dialog.close();
       return setTheme();
+    }
+    // the first-visit guide to the seal and the tassel, played again (components/GuideSlip.astro)
+    if (item.action === 'guide') {
+      dialog.close();
+      document.dispatchEvent(new CustomEvent('k:guide'));
+      return;
     }
     if (item.action === 'copyEmail') {
       say((await copy(shell.email)) ? ui.copied : shell.email);

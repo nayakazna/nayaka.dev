@@ -1,0 +1,266 @@
+---
+// the first-visit guide to the cord: a slip of paper tucked in beside the seal, then the tassel, then a last
+// word. each slip sits in the page right after what it explains, so it comes next in the tab order; it opens
+// as a manual popover with no backdrop, so the page stays live around it. the script below runs all three
+import { useTranslations, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  step: 'seal' | 'tassel' | 'done';
+}
+const { locale, step } = Astro.props;
+const t = useTranslations(locale);
+const id = `guide-${step}`;
+const counter = (n: number) => t('guide.step').replace('{n}', String(n)).replace('{total}', '2');
+const key = '<kbd><span data-pal-key>Ctrl</span> K</kbd>';
+---
+
+<div class="slip paper-slip" id={id} popover="manual" role="dialog" aria-labelledby={`${id}-title`} data-guide={step}>
+  {
+    step === 'seal' && (
+      <>
+        <p class="title" id={`${id}-title`}>{t('guide.seal.title')}</p>
+        <p>{t('guide.seal.body')}</p>
+        <p class="now" data-now={t('guide.seal.now')} />
+        <p class="row">
+          <span class="count">{counter(1)}</span>
+          <button type="button" class="quiet" data-guide-skip>{t('guide.skip')}</button>
+          <button type="button" data-guide-next>{t('guide.next')}</button>
+        </p>
+      </>
+    )
+  }
+  {
+    step === 'tassel' && (
+      <>
+        <p class="title" id={`${id}-title`}>{t('guide.tassel.title')}</p>
+        <p>{t('guide.tassel.body')}</p>
+        <p class="follow" data-follow hidden>
+          <button type="button" class="quiet" data-following={t('guide.tassel.following')}>{t('guide.tassel.follow')}</button>
+        </p>
+        <p class="row">
+          <span class="count">{counter(2)}</span>
+          <button type="button" class="quiet" data-guide-skip>{t('guide.skip')}</button>
+          <button type="button" data-guide-next>{t('guide.next')}</button>
+        </p>
+      </>
+    )
+  }
+  {
+    step === 'done' && (
+      <>
+        <p class="title" id={`${id}-title`}>{t('guide.done.title')}</p>
+        <p class="keys" set:html={t('guide.done.body').replace('{key}', key)} />
+        <p class="touch">{t('guide.done.touch')}</p>
+        <p class="row">
+          <button type="button" data-guide-next>{t('guide.close')}</button>
+        </p>
+      </>
+    )
+  }
+</div>
+
+<script>
+  import { seep } from '../scripts/dye';
+
+  // shown once, on the first visit, a moment after the page settles; dismissing it, or reaching the end,
+  // is remembered. the command palette's "show the guide" plays it again (scripts/palette.ts)
+  const root = document.documentElement;
+  const slips = ['seal', 'tassel', 'done'].map((s) => document.getElementById(`guide-${s}`));
+  const seal = document.querySelector<HTMLElement>('.seal');
+  const tassel = document.querySelector<HTMLButtonElement>('.tassel');
+  const canPop = typeof HTMLElement !== 'undefined' && 'popover' in HTMLElement.prototype;
+
+  if (canPop && seal && tassel && slips.every(Boolean)) {
+    const [one, two, last] = slips as HTMLElement[];
+    const anchorOf = (slip: HTMLElement) => (slip === one ? seal : tassel);
+    const wide = matchMedia('(width >= 80rem)');
+    const seen = () => {
+      try {
+        return localStorage.getItem('k-guide') === 'seen';
+      } catch {
+        return true;
+      }
+    };
+    const remember = () => {
+      try {
+        localStorage.setItem('k-guide', 'seen');
+      } catch {}
+    };
+    let open: HTMLElement | null = null;
+
+    /* ---- where a slip goes: left of the cord on wide screens, under the band on narrow ones. --at is where
+       its tumpal tooth points, measured along the slip's edge ---- */
+    const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), Math.max(lo, hi));
+    const place = () => {
+      if (!open) return;
+      const a = anchorOf(open).getBoundingClientRect();
+      const s = open.getBoundingClientRect();
+      const m = 12;
+      if (wide.matches) {
+        const top = clamp(a.top + a.height / 2 - 26, m, innerHeight - s.height - m);
+        open.dataset.side = 'left';
+        open.style.left = `${a.left - 16 - s.width}px`;
+        open.style.top = `${top}px`;
+        open.style.setProperty('--at', `${a.top + a.height / 2 - top}px`);
+      } else {
+        const left = clamp(a.left + a.width / 2 - 30, m, innerWidth - s.width - m);
+        open.dataset.side = 'below';
+        open.style.left = `${left}px`;
+        open.style.top = `${a.bottom + 14}px`;
+        open.style.setProperty('--at', `${a.left + a.width / 2 - left}px`);
+      }
+    };
+    let queued = false;
+    const follow = () => {
+      if (queued || !open) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        place();
+      });
+    };
+
+    /* ---- what each slip says back while it is open: the dye the seal is on, and a way back to the
+       system's theme once the tassel has pinned one ---- */
+    const now = one.querySelector<HTMLElement>('[data-now]')!;
+    const pinned = two.querySelector<HTMLElement>('[data-follow]')!;
+    const followBtn = pinned.querySelector<HTMLButtonElement>('button')!;
+    const followLabel = followBtn.textContent ?? '';
+    const sync = () => {
+      now.textContent = (now.dataset.now ?? '').replace('{dye}', root.dataset.palette ?? 'soga');
+      pinned.hidden = !root.dataset.theme && !followBtn.disabled;
+    };
+    new MutationObserver(sync).observe(root, { attributes: true, attributeFilter: ['data-palette', 'data-theme'] });
+    followBtn.addEventListener('click', () => {
+      try {
+        localStorage.removeItem('k-theme');
+      } catch {}
+      // the system's light, spreading from the tassel like the lamp's own (scripts/dye.ts)
+      seep('lamp', tassel, () => {
+        delete root.dataset.theme;
+      });
+      tassel.setAttribute('aria-pressed', String(matchMedia('(prefers-color-scheme: dark)').matches));
+      followBtn.textContent = followBtn.dataset.following ?? '';
+      followBtn.disabled = true;
+    });
+
+    // a slip opens where it belongs in the same task, so its first frame is already in place. a screen reader
+    // hears its title; focus moves into it only when asked for (the palette, or next pressed from the keyboard)
+    const announce = document.querySelector('[data-announce]');
+    const show = (slip: HTMLElement | null, focus: boolean) => {
+      open?.hidePopover();
+      open = slip;
+      if (!slip) {
+        removeEventListener('scroll', follow);
+        removeEventListener('resize', follow);
+        return;
+      }
+      sync();
+      slip.showPopover();
+      place();
+      if (announce) announce.textContent = slip.querySelector('.title')?.textContent ?? '';
+      if (focus) slip.querySelector<HTMLElement>('[data-guide-next]')?.focus();
+      addEventListener('scroll', follow, { passive: true });
+      addEventListener('resize', follow);
+    };
+    const start = (focus: boolean) => {
+      remember();
+      followBtn.disabled = false;
+      followBtn.textContent = followLabel;
+      show(one, focus);
+    };
+
+    // next and skip. a click from the keyboard has no click count (detail 0): that user stays in the guide,
+    // on the next slip's button
+    slips.forEach((slip, i) => {
+      slip!.querySelector('[data-guide-next]')?.addEventListener('click', (e) => {
+        show(slips[i + 1] ?? null, (e as MouseEvent).detail === 0);
+      });
+      slip!.querySelector('[data-guide-skip]')?.addEventListener('click', () => show(null, false));
+    });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && open && !document.querySelector('dialog[open]')) show(null, false);
+    });
+    document.addEventListener('k:guide', () => start(true));
+
+    if (!seen()) {
+      const later = () =>
+        setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(() => start(false), { timeout: 1200 }) : start(false)), 1500);
+      if (document.readyState === 'complete') later();
+      else addEventListener('load', later, { once: true });
+    }
+  }
+</script>
+
+<style>
+  /* the slip's paper, rules, shadow and tooth are .paper-slip (global.css); here, where it sits and how it arrives */
+  .slip {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(18rem, calc(100vw - 1.5rem));
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 0;
+    overflow: visible;
+    font-size: var(--k-size-small);
+    line-height: 1.5;
+    opacity: 0;
+    translate: 0 0.25rem;
+    transition:
+      opacity 0.25s ease-out,
+      translate 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+      overlay 0.35s allow-discrete,
+      display 0.35s allow-discrete;
+  }
+  .slip:popover-open { opacity: 1; translate: 0 0; }
+  @starting-style {
+    .slip:popover-open { opacity: 0; translate: 0 0.25rem; }
+  }
+
+  .title {
+    margin-bottom: var(--k-space-1);
+    font-family: var(--font-display);
+    font-size: var(--k-size-h3);
+    line-height: 1.2;
+  }
+  .slip p + p { margin-top: var(--k-space-2); }
+  .now { color: var(--k-muted); }
+  .now:empty { display: none; }
+  .touch { display: none; }
+  /* no keyboard to press Ctrl K on: say where the palette's button is instead */
+  @media (hover: none) {
+    .keys { display: none; }
+    .touch { display: block; }
+  }
+  .slip kbd { font-family: inherit; }
+
+  .slip .row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--k-space-3);
+    margin-top: var(--k-space-3);
+  }
+  .count { margin-right: auto; color: var(--k-muted); font-variant-numeric: tabular-nums; }
+  button {
+    padding: 0.35em 0.1em;
+    border: 0;
+    background: none;
+    color: var(--k-accent);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--k-accent) 45%, transparent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  button:hover { text-decoration-color: var(--k-accent); }
+  button:disabled { color: var(--k-muted); text-decoration: none; cursor: default; }
+  .quiet { color: var(--k-muted); }
+  .slip .follow { margin-top: var(--k-space-1); }
+
+  /* reduced motion: it fades in where it belongs, without the rise */
+  @media (prefers-reduced-motion: reduce) {
+    .slip { transition-property: opacity, overlay, display; }
+    .slip, .slip:popover-open { translate: none; }
+  }
+</style>

@@ -3,6 +3,7 @@ import Rosette from './Rosette.astro';
 import AksaraName from './AksaraName.astro';
 import KawiName from './KawiName.astro';
 import LangSwitcher from './LangSwitcher.astro';
+import GuideSlip from './GuideSlip.astro';
 import { localizePath, unlocalizePath, useTranslations, type Locale } from '../i18n';
 import type { Alternates } from '../layouts/Base.astro';
 
@@ -80,6 +81,7 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     <KawiName />
   </a>
   <span id="seal-hint" class="visually-hidden">{t('seal.hint')}</span>
+  <GuideSlip locale={locale} step="seal" />
   <ul>
     {
       nav.map(({ key, paths }) => (
@@ -105,6 +107,8 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
   <button class="tassel" type="button" aria-label={t('theme.toggle')} aria-pressed="false">
     <span class="knob"></span>
   </button>
+  <GuideSlip locale={locale} step="tassel" />
+  <GuideSlip locale={locale} step="done" />
   <p class="visually-hidden" aria-live="polite" data-announce></p>
 </nav>
 
@@ -269,6 +273,8 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
         root.dataset.theme = next;
       });
     };
+    // the guide's "follow my system" clears the stored theme; keep the lamp's state in step with it
+    new MutationObserver(() => (lit = dark())).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
     tassel.setAttribute('aria-pressed', String(dark()));
     let y0: number | null = null;
     let held = -1;

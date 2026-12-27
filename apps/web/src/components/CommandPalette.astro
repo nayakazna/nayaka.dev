@@ -32,6 +32,7 @@ const langs = locales.filter((l) => l !== locale).map((l) => ({ id: l, href: alt
 const actions = [
   { label: t('palette.act.terminal'), action: 'terminal', hint: '>' },
   { label: t('palette.act.theme'), action: 'theme' },
+  { label: t('palette.act.guide'), action: 'guide' },
   ...langs.map((l) => ({ label: `${t('palette.act.lang')}: ${localeNames[l.id]}`, href: l.href })),
   { label: t('palette.act.copyEmail'), action: 'copyEmail' },
   ...(hasCv ? [{ label: t('palette.act.cv'), href: author.cv, download: true }] : []),
