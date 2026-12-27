@@ -6,7 +6,7 @@ import SocialLinks from '../../components/SocialLinks.astro';
 import HomeBlocks from '../../components/HomeBlocks.astro';
 import HomePair from '../../components/HomePair.astro';
 import scripts from '../../generated/scripts.json';
-import { localeFromParam, localeParams, useTranslations } from '../../i18n';
+import { localeFromParam, localeParams, useTranslations, type UIKey } from '../../i18n';
 
 export const getStaticPaths = localeParams;
 const locale = localeFromParam(Astro.params.lang);
@@ -27,22 +27,35 @@ const g = scripts.greeting;
     </svg>
   </p>
   <section class="hero">
+    <!-- the name melts from script to script, each named right beneath it. what is read out is the name alone -->
     <h1>
       {t('hero.hi')}{' '}
       <span class="name">
-        <span class="latin">{t('site.name')}</span>
-        {
-          names.map(([id, n], i) => (
-            <span
-              class="v"
-              lang={n.lang}
-              aria-hidden="true"
-              style={`--i: ${i + 1}; --w: ${n.width / 1000}em; --m: url('/orn/name-${id}.svg')`}
-            />
-          ))
-        }
+        <span class="visually-hidden">{t('site.name')}</span>
+        <span class="glyphs" aria-hidden="true">
+          <span class="g latin on">{t('site.name')}</span>
+          {names.map(([id, n]) => <span class="g v" lang={n.lang} style={`--w: ${n.width / 1000}em; --m: url('/orn/name-${id}.svg')`} />)}
+        </span>
+        <span class="scripts" aria-hidden="true">
+          {/* the Latin name's width in Newsreader, measured (2.996em): the outlines carry theirs from scripts.py */}
+          <span class="script on" style="--w: 3em"><span>{t('script.latin')}</span></span>
+          {
+            names.map(([id, n]) => (
+              <span class="script" style={`--w: ${n.width / 1000}em`}>
+                <span>{t(`script.${id}` as UIKey)}</span>
+              </span>
+            ))
+          }
+        </span>
       </span>
     </h1>
+    <!-- the threshold the names are drawn through while two of them cross: blurred edges that meet join, as wet
+         ink does, instead of fading through each other -->
+    <svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <filter id="ink-morph" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -8" />
+      </filter>
+    </svg>
     <p class="tagline">{t('site.tagline')}</p>
     <SocialLinks locale={locale} />
     <!-- cloths hung over a gawangan, the rack batik is draped on while the wax goes on. each says what it is -->
@@ -56,6 +69,62 @@ const g = scripts.greeting;
   <HomeBlocks locale={locale} />
   <HomePair locale={locale} />
 </Base>
+
+<script>
+  // the name's turns: every 3s the next script takes its place, melting out of the last. it starts once the
+  // outlines have arrived (html.late, see Cloth.astro), never runs with reduced motion, and rests while the name
+  // is off screen or the tab is hidden, so an unseen loop costs nothing
+  const root = document.documentElement;
+  const slot = document.querySelector<HTMLElement>('.hero .name');
+  const stack = slot?.querySelector<HTMLElement>('.glyphs');
+  if (slot && stack) {
+    const glyphs = [...stack.children] as HTMLElement[];
+    const labels = [...slot.querySelectorAll<HTMLElement>('.scripts > .script')];
+    const calm = matchMedia('(prefers-reduced-motion: reduce)');
+    let at = 0;
+    let timer = 0;
+    let seen = true;
+    const show = (i: number) => {
+      glyphs[at]!.classList.remove('on');
+      labels[at]!.classList.remove('on');
+      at = i;
+      glyphs[at]!.classList.add('on');
+      labels[at]!.classList.add('on');
+    };
+    // the threshold is on only for the crossing; the transition is 0.7s
+    let morphing = 0;
+    const turn = () => {
+      stack.classList.add('morph');
+      show((at + 1) % glyphs.length);
+      clearTimeout(morphing);
+      morphing = window.setTimeout(() => stack.classList.remove('morph'), 750);
+    };
+    const run = () => {
+      clearInterval(timer);
+      if (calm.matches) {
+        stack.classList.remove('morph');
+        if (at !== 0) show(0);
+        return;
+      }
+      if (seen && !document.hidden && root.classList.contains('late')) timer = window.setInterval(turn, 3000);
+    };
+    new IntersectionObserver(([e]) => {
+      seen = e!.isIntersecting;
+      run();
+    }).observe(slot);
+    document.addEventListener('visibilitychange', run);
+    calm.addEventListener('change', run);
+    if (root.classList.contains('late')) run();
+    else {
+      const wait = new MutationObserver(() => {
+        if (!root.classList.contains('late')) return;
+        wait.disconnect();
+        run();
+      });
+      wait.observe(root, { attributes: true, attributeFilter: ['class'] });
+    }
+  }
+</script>
 
 <style>
   :global(main.page) {
@@ -86,35 +155,74 @@ const g = scripts.greeting;
     letter-spacing: -0.02em;
   }
 
-  /* the name and its seven other scripts, stacked in one slot on the Latin baseline. each variant is
-     an outline used as a mask, its frame 1.42em tall with 0.42em below the baseline */
+  /* the name and its seven other scripts share one slot, with the script's name beneath on a rule as long as
+     that name is wide. every name sits in a frame 1.42em tall with its baseline 1em down (the outlines' 0.42em
+     descent below it), so the rule falls at the same depth for all eight; the slot's baseline is the Latin
+     name's, level with "Hi! I'm" */
   .name {
     display: inline-grid;
-    align-items: baseline;
+    align-items: start;
     justify-items: start;
   }
-  .name > * { grid-area: 1 / 1; }
+  .glyphs, .scripts { display: grid; justify-items: start; }
+  .glyphs { grid-area: 1 / 1; }
+  .scripts { grid-area: 2 / 1; }
+  .glyphs > *, .scripts > * { grid-area: 1 / 1; }
   .v {
     width: var(--w);
     height: 1.42em;
-    transform: translateY(0.42em);
-    opacity: 0;
   }
-  /* once the outlines have arrived (see Cloth.astro), each takes its turn: eight names, 3s apiece */
+  /* Newsreader's baseline falls 0.733em into a 1em line: padded down to 1em, as in the outlines' frames */
+  .latin {
+    display: block;
+    height: 1.42em;
+    padding-top: 0.267em;
+    line-height: 1;
+  }
+  /* the rule is as long as its name is wide: --w is in the heading's em (as the outlines are sized), so the box
+     keeps the heading's size and only the words inside are set small. the label is kept out of the measure
+     (contain) and centred on its rule, spilling evenly both ways should it ever be the wider */
+  .script {
+    contain: inline-size;
+    display: flex;
+    justify-content: center;
+    width: var(--w);
+    border-top: var(--k-rule-ink) solid color-mix(in srgb, var(--k-accent) 70%, transparent);
+    padding-top: 0.35rem;
+    line-height: 1;
+  }
+  .script > span {
+    font-family: var(--font-body);
+    font-size: var(--k-size-small);
+    line-height: 1.2;
+    letter-spacing: 0;
+    color: var(--k-muted);
+    white-space: nowrap;
+  }
   :global(html.late) .v {
     background: currentColor;
     mask: var(--m) left top / 100% 100% no-repeat;
-    animation: turn 24s calc(var(--i) * 3s - 1.2s) infinite backwards;
   }
-  :global(html.late) .latin { animation: turn 24s -1.2s infinite; }
-  @keyframes turn {
-    0% { opacity: 0; }
-    2% { opacity: 1; }
-    11% { opacity: 1; }
-    13.5%, 100% { opacity: 0; }
+  /* a turn (the script below sets .on): the old name blurs and thins away as the new one gathers out of the blur,
+     and while they cross the pair is drawn through #ink-morph, so the thinning edges pull apart and the gathering
+     ones run together like ink. off screen and at rest there is no filter at all; one that isn't showing is
+     hidden once it has gone, so it costs nothing to draw */
+  .g, .script {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+      filter 0.7s cubic-bezier(0.45, 0, 0.2, 1),
+      visibility 0s 0.7s;
   }
+  .g { filter: blur(0.14em); }
+  .g.on, .script.on { opacity: 1; visibility: visible; transition-delay: 0s; }
+  .g.on { filter: blur(0); }
+  .glyphs.morph { filter: url(#ink-morph); }
+  .defs { position: absolute; }
+  /* without motion the name stays in Latin (the script doesn't run), and needs no label */
   @media (prefers-reduced-motion: reduce) {
-    :global(html.late) .v, :global(html.late) .latin { animation: none; }
+    .scripts { display: none; }
   }
   .tagline {
     max-width: 38ch;

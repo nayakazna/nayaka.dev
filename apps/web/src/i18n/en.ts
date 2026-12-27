@@ -24,6 +24,15 @@ export default {
   'social.sentence': 'Write to {email}, or find me as {handle} on {github}, {linkedin} and {instagram}.',
   // added after the sentence once public/cv.pdf exists
   'social.cvLine': 'There’s also my {cv}.',
+  // the script the hero's name is shown in, beneath it, one at a time
+  'script.latin': 'Latin',
+  'script.jawa': 'Javanese',
+  'script.kawi': 'Kawi',
+  'script.deva': 'Devanagari',
+  'script.greek': 'Greek',
+  'script.cyrillic': 'Cyrillic',
+  'script.arab': 'Arabic',
+  'script.jpan': 'Katakana',
   // a toggle: the name stays put and aria-pressed says whether it is on
   'theme.toggle': 'Dark mode (pull the cord)',
   'seal.hint': 'Drag the seal along the cord, or use the arrow keys, to change the dye.',
