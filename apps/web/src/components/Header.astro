@@ -122,6 +122,12 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     if (el) el.textContent = msg;
   };
   const wide = matchMedia('(width >= 80rem)');
+  // a pointer the browser has already let go of (a cancelled touch) can't be captured: carry on without it
+  const capture = (el: Element, id: number) => {
+    try {
+      el.setPointerCapture(id);
+    } catch {}
+  };
 
   /* ---- the dye soaking in (global.css): mark the time it takes, whatever started it (the seal, the tassel,
      the guide, the palette, or the system turning dark). it ends when the last of the colours has arrived,
@@ -194,16 +200,17 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     for (const e of ['pointerenter', 'focus', 'pointerdown']) seal.addEventListener(e, warmInk, { once: true });
     const beads = plates.querySelectorAll<HTMLElement>('.beads i');
     const step = () => (wide.matches && beads.length > 1 ? beads[1].offsetTop - beads[0].offsetTop : 28);
-    let start: { x: number; y: number; stop: number } | null = null;
+    // one pointer drives a drag: a second finger landing mid-drag is ignored rather than jumping the seal
+    let start: { x: number; y: number; stop: number; id: number } | null = null;
     let dragged = false;
     seal.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
-      start = { x: e.clientX, y: e.clientY, stop };
+      if (e.button !== 0 || start) return;
+      start = { x: e.clientX, y: e.clientY, stop, id: e.pointerId };
       dragged = false;
-      seal.setPointerCapture(e.pointerId);
+      capture(seal, e.pointerId);
     });
     seal.addEventListener('pointermove', (e) => {
-      if (!start) return;
+      if (!start || e.pointerId !== start.id) return;
       const d = wide.matches ? e.clientY - start.y : e.clientX - start.x;
       if (!dragged && Math.abs(d) < 6) return;
       dragged = true;
@@ -211,14 +218,24 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
       place(start.stop + Math.round(d / step()));
       rest(220);
     });
-    const end = () => {
-      if (!start) return;
+    // let go: the dye it was dragged to stays. interrupted (the browser took the gesture to scroll, capture
+    // was lost, the window lost focus): it goes back to where it started, and the next tap is a plain tap
+    const end = (keep: boolean) => (e?: PointerEvent) => {
+      if (!start || (e && e.pointerId !== start.id)) return;
+      const from = start.stop;
       start = null;
       seal.classList.remove('dragging');
-      if (dragged) dye();
+      if (!dragged) return;
+      if (!keep) {
+        place(from);
+        dragged = false;
+      }
+      dye();
     };
-    seal.addEventListener('pointerup', end);
-    seal.addEventListener('pointercancel', end);
+    seal.addEventListener('pointerup', end(true));
+    seal.addEventListener('pointercancel', end(false));
+    seal.addEventListener('lostpointercapture', end(false));
+    addEventListener('blur', () => end(false)());
     // a drag is not a visit home
     seal.addEventListener('click', (e) => {
       if (dragged) {
@@ -254,31 +271,38 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     };
     tassel.setAttribute('aria-pressed', String(dark()));
     let y0: number | null = null;
+    let held = -1;
     let pull = 0;
     let tugged = false;
     tassel.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || y0 !== null) return;
       y0 = e.clientY;
+      held = e.pointerId;
       pull = 0;
       tugged = false;
-      tassel.setPointerCapture(e.pointerId);
+      capture(tassel, e.pointerId);
       tassel.classList.add('held');
     });
     tassel.addEventListener('pointermove', (e) => {
-      if (y0 === null) return;
+      if (y0 === null || e.pointerId !== held) return;
       pull = Math.max(0, Math.min(40, e.clientY - y0));
       if (pull > 4) tugged = true;
       tassel.style.setProperty('--pull', `${pull}px`);
     });
-    const release = () => {
-      if (y0 === null) return;
+    // let go past the catch: the lamp switches. interrupted mid-pull: the cord springs back and nothing
+    // switches, and the next press is a plain press
+    const release = (pulled: boolean) => (e?: PointerEvent) => {
+      if (y0 === null || (e && e.pointerId !== held)) return;
       y0 = null;
       tassel.classList.remove('held');
       tassel.style.setProperty('--pull', '0px');
-      if (tugged && pull > 18) toggle();
+      if (pulled && tugged && pull > 18) toggle();
+      else if (!pulled) tugged = false;
     };
-    tassel.addEventListener('pointerup', release);
-    tassel.addEventListener('pointercancel', release);
+    tassel.addEventListener('pointerup', release(true));
+    tassel.addEventListener('pointercancel', release(false));
+    tassel.addEventListener('lostpointercapture', release(false));
+    addEventListener('blur', () => release(false)());
     tassel.addEventListener('click', () => {
       if (tugged) {
         tugged = false;
@@ -323,14 +347,17 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     addEventListener('resize', queue);
     update();
     const goto = (p: number) => scrollTo({ top: Math.min(1, Math.max(0, p)) * range(), behavior: 'instant' });
+    // one pointer scrubs at a time; losing it (cancel, lost capture, the window losing focus) stops the scrub
     let scrubbing = false;
+    let scrubber = -1;
     knot.addEventListener('pointerdown', (e) => {
-      if (!bar.classList.contains('reading') || e.button !== 0) return;
+      if (!bar.classList.contains('reading') || e.button !== 0 || scrubbing) return;
       scrubbing = true;
-      knot.setPointerCapture(e.pointerId);
+      scrubber = e.pointerId;
+      capture(knot, e.pointerId);
     });
     knot.addEventListener('pointermove', (e) => {
-      if (!scrubbing) return;
+      if (!scrubbing || e.pointerId !== scrubber) return;
       const r = rules.getBoundingClientRect();
       const track = parseFloat(getComputedStyle(rules).getPropertyValue('--track')) * parseFloat(getComputedStyle(root).fontSize);
       const pad = parseFloat(getComputedStyle(rules).paddingLeft);
@@ -339,6 +366,8 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     const stopScrub = () => (scrubbing = false);
     knot.addEventListener('pointerup', stopScrub);
     knot.addEventListener('pointercancel', stopScrub);
+    knot.addEventListener('lostpointercapture', stopScrub);
+    addEventListener('blur', stopScrub);
     knot.addEventListener('keydown', (e) => {
       const p = scrollY / range();
       const to = ({ ArrowRight: p + 0.05, ArrowUp: p + 0.05, ArrowLeft: p - 0.05, ArrowDown: p - 0.05, PageDown: p + 0.25, PageUp: p - 0.25, Home: 0, End: 1 } as Record<string, number>)[e.key];
