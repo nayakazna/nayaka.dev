@@ -109,6 +109,8 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
 </nav>
 
 <script>
+  import { seep, warmInk } from '../scripts/dye';
+
   const root = document.documentElement;
   const store = (k: string, v: string) => {
     try {
@@ -165,17 +167,31 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     const dyes = (seal.dataset.dyes ?? '').split(' ');
     let stop = Math.max(0, dyes.indexOf(root.dataset.palette ?? dyes[0]));
     if (!root.dataset.palette) root.dataset.palette = dyes[0];
-    const set = (i: number, save = false) => {
+    // the seal moves to a bead at once; the page takes that bead's dye once it rests there (a moment's pause in
+    // a drag, letting go, a key), seeping out from the seal. so a drag across three beads dyes the page once
+    const place = (i: number) => {
       stop = Math.min(dyes.length - 1, Math.max(0, i));
-      // writing the same value would still restyle the whole document, so only write a change
-      if (root.dataset.palette !== dyes[stop]) root.dataset.palette = dyes[stop];
       plates.style.setProperty('--stop', String(stop));
-      if (save) {
-        store('k-palette', dyes[stop]);
-        say(`${seal.dataset.dyeLabel}: ${dyes[stop]}`);
-      }
     };
-    set(stop);
+    let resting = 0;
+    const dye = () => {
+      clearTimeout(resting);
+      const next = dyes[stop]!;
+      // writing the same value would still restyle the whole document, so only write a change
+      if (root.dataset.palette === next) return;
+      store('k-palette', next);
+      say(`${seal.dataset.dyeLabel}: ${next}`);
+      seep('dye', seal, () => {
+        root.dataset.palette = next;
+      });
+    };
+    const rest = (ms: number) => {
+      clearTimeout(resting);
+      resting = window.setTimeout(dye, ms);
+    };
+    place(stop);
+    // the ink mask is fetched once someone reaches for the seal, so it is there when the dye goes in
+    for (const e of ['pointerenter', 'focus', 'pointerdown']) seal.addEventListener(e, warmInk, { once: true });
     const beads = plates.querySelectorAll<HTMLElement>('.beads i');
     const step = () => (wide.matches && beads.length > 1 ? beads[1].offsetTop - beads[0].offsetTop : 28);
     let start: { x: number; y: number; stop: number } | null = null;
@@ -192,13 +208,14 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
       if (!dragged && Math.abs(d) < 6) return;
       dragged = true;
       seal.classList.add('dragging');
-      set(start.stop + Math.round(d / step()));
+      place(start.stop + Math.round(d / step()));
+      rest(220);
     });
     const end = () => {
       if (!start) return;
       start = null;
       seal.classList.remove('dragging');
-      if (dragged) set(stop, true);
+      if (dragged) dye();
     };
     seal.addEventListener('pointerup', end);
     seal.addEventListener('pointercancel', end);
@@ -213,7 +230,8 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
       const k = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
       if (k) {
         e.preventDefault();
-        set(stop + k, true);
+        place(stop + k);
+        rest(140);
       }
     });
   }
@@ -223,11 +241,16 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
   if (tassel) {
     const dark = () =>
       root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    // the lamp's state is kept here, not read back from the page, since the page takes it a frame later (seep)
+    let lit = dark();
     const toggle = () => {
-      const next = dark() ? 'light' : 'dark';
-      root.dataset.theme = next;
+      lit = !lit;
+      const next = lit ? 'dark' : 'light';
       store('k-theme', next);
-      tassel.setAttribute('aria-pressed', String(next === 'dark'));
+      tassel.setAttribute('aria-pressed', String(lit));
+      seep('lamp', tassel, () => {
+        root.dataset.theme = next;
+      });
     };
     tassel.setAttribute('aria-pressed', String(dark()));
     let y0: number | null = null;

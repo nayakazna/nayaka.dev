@@ -31,6 +31,17 @@
   transition-duration: 0.35s;
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
 }
+/* the seep (scripts/dye.ts): the page as it was stays put underneath, and the page as it now is shows through a
+   mask growing from the seal (an ink blot, ink-seep.webp) or the tassel (a soft round of light). no cross-fade;
+   and the even fade below stands aside, since the new page is already in its colours */
+:root.seeping::view-transition-group(root),
+:root.seeping::view-transition-old(root),
+:root.seeping::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* the page under the pictures stays live: a click or a tap mid-way reaches it */
+:root.seeping::view-transition { pointer-events: none; }
+:root.seep-dye::view-transition-new(root) { mask: url('/orn/ink-seep.webp') 0 0 / 0 0 no-repeat; }
+:root.seep-lamp::view-transition-new(root) { mask: radial-gradient(closest-side, #000 72%, transparent) 0 0 / 0 0 no-repeat; }
+:root.seeping { transition: none !important; }
 
 /* while it soaks in (html.soaking, set by Header.astro for the length of it), the links' own little colour
    transitions (their underline, a slip's ground) stand aside: one that eased its own colour would restart on
