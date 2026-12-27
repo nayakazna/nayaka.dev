@@ -1,6 +1,7 @@
 import type { Dictionary } from './index.ts';
 
 export default {
+  'site.title': 'Nayaka | Ilmu Komputer dan AI',
   'og.alt': 'Segel perunggu bertuliskan nama Nayaka dalam aksara Kawi, di atas kain batik kawung',
   'hero.hi': 'Halo! Saya',
   'hero.welcome': 'Sugeng rawuh: selamat datang, dalam aksara Jawa',

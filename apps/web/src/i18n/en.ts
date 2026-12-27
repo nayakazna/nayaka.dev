@@ -1,6 +1,7 @@
 // the reference dictionary: id is checked against these keys
 export default {
   'site.name': 'Nayaka',
+  'site.title': 'Nayaka | Computer Science and AI',
   'og.alt': 'A bronze seal bearing the name Nayaka in Kawi script, on a kawung batik field',
   'hero.hi': "Hi! I'm",
   'hero.welcome': 'Sugeng rawuh: welcome, in Javanese script',

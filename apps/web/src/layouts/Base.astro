@@ -30,7 +30,8 @@ const alternates: Alternates =
   Astro.props.alternates ?? Object.fromEntries(locales.map((l) => [l, localizePath(l, base)]));
 // the analytics script is served by Vercel at /_vercel/insights; anywhere else it 404s into the console
 const onVercel = Boolean(process.env.VERCEL);
-const fullTitle = title ? `${title} · ${t('site.name')}` : t('site.name');
+// inner pages put their own name first; the home page says what the site is about
+const fullTitle = title ? `${title} · ${t('site.name')}` : t('site.title');
 const desc = description ?? t('site.tagline');
 const canonical = new URL(Astro.url.pathname, Astro.site);
 // inner pages have a generated card; the home page, the 404 and fixtures share the seal
