@@ -93,7 +93,7 @@ const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.li
   .posts li { display: flex; gap: var(--k-space-3); padding-block: var(--k-space-2); align-items: baseline; }
   .posts time { flex: none; min-width: 7.5em; font-size: var(--k-size-small); color: var(--k-muted); font-variant-numeric: tabular-nums; }
 
-  @media (width < 70rem) {
+  @media (width < 56rem) {
     .block, .work li { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); }
     .work .meta { grid-column: 1; grid-row: auto; margin-top: var(--k-space-1); }
   }

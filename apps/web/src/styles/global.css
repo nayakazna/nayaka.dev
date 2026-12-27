@@ -115,7 +115,7 @@
   .tufte > .fullwidth { grid-column: 1 / -1; }
 
   /* below the breakpoint: one column, margin content inline */
-  @media (width < 70rem) {
+  @media (width < 56rem) {
     .tufte { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); }
     .tufte > .fullwidth { grid-column: 1; }
   }
@@ -226,7 +226,7 @@
     pointer-events: none;
   }
 
-  @media (width < 70rem) {
+  @media (width < 56rem) {
     .sidenote,
     .marginnote {
       display: none;

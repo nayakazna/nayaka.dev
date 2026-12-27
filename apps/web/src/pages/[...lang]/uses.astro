@@ -52,7 +52,7 @@ const t = useTranslations(locale);
   .text { display: flex; flex-direction: column; min-width: 0; }
   .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
   .hang :global(.cloth) { height: 12rem; }
-  @media (width < 70rem) {
+  @media (width < 56rem) {
     .hang { grid-column: 1; grid-row: auto; order: -1; width: 100%; margin-bottom: var(--k-space-4); }
     .hang :global(.cloth) { height: 4.75rem; --dense: 2; }
   }
