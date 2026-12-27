@@ -90,4 +90,15 @@ export default {
   'palette.act.cv': 'Download CV',
   'palette.copied': 'Copied',
   'palette.terminal': 'Terminal',
+  // the hanging cloths' notes (ClothNote.astro): the motif, where it comes from and what it is read as
+  'motif.about': '{name}: about this motif',
+  'motif.parang': 'Parang',
+  'motif.parang.body': 'Diagonal rows of S-shaped bands, one of the oldest Javanese motifs. Some of its forms were once reserved for the courts of Yogyakarta and Surakarta.',
+  'motif.kawung': 'Kawung',
+  'motif.kawung.body': 'Four ovals around a centre, said to be the aren palm fruit cut across. It is carved on old temple reliefs, and is often read as the four directions and their centre.',
+  'motif.truntum': 'Truntum',
+  'motif.truntum.body': 'Small star-like flowers on a dark ground. The story goes that a queen of Surakarta made it for a love that blossoms again, so the parents of a bride and groom wear it at the wedding.',
+  'motif.megamendung': 'Mega mendung',
+  'motif.megamendung.body': 'Layered rain clouds from Cirebon, on Java’s north coast, drawn after Chinese cloud motifs. Clouds that bring rain are often read as patience: keeping cool under a heavy sky.',
+  'motif.drawn': 'Drawn for this site after reference cloths; the triangles along the hem are tumpal. The dye follows the seal: drag it to re-dye the cloth.',
 } as const;

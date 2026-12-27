@@ -1,6 +1,6 @@
 ---
 import Base from '../../layouts/Base.astro';
-import Cloth from '../../components/Cloth.astro';
+import ClothNote from '../../components/ClothNote.astro';
 import UsesIcon from '../../components/UsesIcon.astro';
 import UsesItemIcon from '../../components/UsesItemIcon.astro';
 import { getCollection } from 'astro:content';
@@ -20,7 +20,7 @@ const projectHref = (p: (typeof projects)[number]) => p.data.links.demo ?? p.dat
 
 <Base locale={locale} title={t('uses.title')} description={t('uses.lede')}>
   <article class="tufte">
-    <div class="hang"><Cloth motif="kawung" /></div>
+    <div class="hang"><ClothNote locale={locale} motif="kawung" /></div>
     <h1>{t('uses.title')}</h1>
     <p class="lede muted">{t('uses.lede')}</p>
     {

@@ -22,10 +22,11 @@ const inline = (name: string) => name.startsWith('kawung');
 const mask = (name: string) => (inline(name) ? `var(--orn-${name})` : `url('/orn/${name}.svg')`);
 ---
 
-<div class:list={['cloth', motif, className]} aria-hidden="true">
+<!-- the dyed layers are only paint; whatever is slotted in (ClothNote's button) stays reachable -->
+<div class:list={['cloth', motif, className]}>
   {
     layers[motif].map(([name, dye]) => (
-      <span class:list={['layer', { late: !inline(name) }]} style={`--m: ${mask(name)}; --c: var(--c${dye})`} />
+      <span class:list={['layer', { late: !inline(name) }]} style={`--m: ${mask(name)}; --c: var(--c${dye})`} aria-hidden="true" />
     ))
   }
   <slot />

@@ -1,0 +1,48 @@
+---
+// a hanging cloth that says what it is: a button laid over the whole length opens a note on a slip with the
+// motif's name, a line on where it comes from and what it is read as, and how this one was made. it opens
+// beside the cloth in the margin, under it where the cloth is a band across the column (scripts/notes.ts)
+import Cloth, { type Motif } from './Cloth.astro';
+import { useTranslations, type Locale, type UIKey } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  motif: Motif;
+  class?: string;
+  /** the 404: also carry this locale's words in data-id, which its script swaps in for /id/ addresses */
+  alt?: Locale;
+}
+const { locale, motif, class: className, alt } = Astro.props;
+const t = useTranslations(locale);
+const ta = alt ? useTranslations(alt) : undefined;
+const id = `motif-${motif}`;
+const name = t(`motif.${motif}` as UIKey);
+---
+
+<Cloth motif={motif} class={className}>
+  <button type="button" class="hit" popovertarget={id} data-note data-note-side="beside" aria-label={t('motif.about').replace('{name}', name)}></button>
+</Cloth>
+<div class="paper-note paper-slip" id={id} popover="auto" role="dialog" aria-labelledby={`${id}-title`} data-side="left">
+  <p class="paper-note-title" id={`${id}-title`} data-id={ta?.(`motif.${motif}` as UIKey)}>{name}</p>
+  <p data-id={ta?.(`motif.${motif}.body` as UIKey)}>{t(`motif.${motif}.body` as UIKey)}</p>
+  <p class="aside" data-id={ta?.('motif.drawn')}>{t('motif.drawn')}</p>
+</div>
+
+<script>
+  import '../scripts/notes';
+</script>
+
+<style>
+  /* the whole cloth is the button; it draws nothing of its own but the focus ring, inside the cloth's edge */
+  .hit {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: help;
+  }
+  /* tegeran mustard reads on every cloth's ground, soga or nila, light or dark */
+  .hit:focus-visible { outline: 2px solid var(--k-dye-tegeran); outline-offset: -4px; }
+</style>

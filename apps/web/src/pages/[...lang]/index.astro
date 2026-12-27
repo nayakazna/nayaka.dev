@@ -1,7 +1,7 @@
 ---
 // landing placeholder: the 3D scene and music shelf arrive in Phase 5
 import Base from '../../layouts/Base.astro';
-import Cloth from '../../components/Cloth.astro';
+import ClothNote from '../../components/ClothNote.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
 import HomeBlocks from '../../components/HomeBlocks.astro';
 import HomePair from '../../components/HomePair.astro';
@@ -45,12 +45,12 @@ const g = scripts.greeting;
     </h1>
     <p class="tagline">{t('site.tagline')}</p>
     <SocialLinks locale={locale} />
-    <!-- cloths hung over a gawangan, the rack batik is draped on while the wax goes on -->
-    <div class="gawangan" aria-hidden="true">
-      <Cloth motif="parang" />
-      <Cloth motif="kawung" />
-      <Cloth motif="truntum" />
-      <Cloth motif="megamendung" />
+    <!-- cloths hung over a gawangan, the rack batik is draped on while the wax goes on. each says what it is -->
+    <div class="gawangan">
+      <ClothNote locale={locale} motif="parang" />
+      <ClothNote locale={locale} motif="kawung" />
+      <ClothNote locale={locale} motif="truntum" />
+      <ClothNote locale={locale} motif="megamendung" />
     </div>
   </section>
   <HomeBlocks locale={locale} />

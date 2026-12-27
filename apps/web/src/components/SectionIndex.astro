@@ -1,7 +1,8 @@
 ---
 // placeholder index for a section until its collection is wired up
 import Base from '../layouts/Base.astro';
-import Cloth, { type Motif } from './Cloth.astro';
+import ClothNote from './ClothNote.astro';
+import type { Motif } from './Cloth.astro';
 import { unlocalizePath, useTranslations, type Locale, type UIKey } from '../i18n';
 import { isUnindexed } from '../seo';
 
@@ -22,7 +23,7 @@ const t = useTranslations(locale);
 
 <Base locale={locale} title={t(titleKey)} description={t(ledeKey)} noindex={isUnindexed(unlocalizePath(Astro.url.pathname))}>
   <article class="tufte">
-    <div class="hang"><Cloth motif={motif} /></div>
+    <div class="hang"><ClothNote locale={locale} motif={motif} /></div>
     <h1>{t(titleKey)}</h1>
     {ledeHtmlKey ? (
       <p class="lede muted" set:html={t(ledeHtmlKey)} />
