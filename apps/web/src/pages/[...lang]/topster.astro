@@ -49,7 +49,10 @@ const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movie
                     ) : (
                       <span class="art" aria-hidden="true">{item.title}</span>
                     )}
-                    <span class="visually-hidden">{[item.title, by, item.year].filter(Boolean).join(', ')}</span>
+                    {/* everything the tip shows, said once: the tip itself is only for the eye */}
+                    <span class="visually-hidden">
+                      {[[item.title, by, item.year].filter(Boolean).join(', '), take(item)].filter(Boolean).join('. ')}
+                    </span>
                   </button>
                   <span class="tip" aria-hidden="true">
                     <strong>{item.title}</strong>
@@ -81,6 +84,7 @@ const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movie
         if (sec) sec.hidden = !on;
         if (on && focus) tab.focus();
       });
+      shut();
     };
     const fromHash = () => {
       const id = location.hash.slice(1);
@@ -88,6 +92,12 @@ const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movie
     };
     tablist.hidden = false;
     document.querySelector('.tufte')?.classList.add('tabbed');
+    // with the tabs on, each chart is the panel its tab names (without them, plain sections under headings)
+    tabs.forEach((tab) => {
+      const sec = panel(tab.dataset.tab!);
+      sec?.setAttribute('role', 'tabpanel');
+      sec?.setAttribute('aria-labelledby', tab.id);
+    });
     select(fromHash());
     tabs.forEach((tab, i) => {
       tab.addEventListener('click', () => {
@@ -106,6 +116,28 @@ const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movie
     });
     addEventListener('hashchange', () => select(fromHash()));
   }
+
+  // a tap opens a cover's details where there is no hover (a touch screen doesn't focus a button it taps).
+  // one at a time; a tap elsewhere, Escape, or another chart closes it
+  function shut() {
+    document.querySelectorAll('.grid li[data-open]').forEach((li) => li.removeAttribute('data-open'));
+  }
+  const hover = matchMedia('(hover: hover)');
+  document.querySelectorAll<HTMLElement>('.grid .tile').forEach((tile) => {
+    tile.addEventListener('click', () => {
+      if (hover.matches) return;
+      const li = tile.closest('li')!;
+      const was = li.hasAttribute('data-open');
+      shut();
+      if (!was) li.setAttribute('data-open', '');
+    });
+  });
+  document.addEventListener('click', (e) => {
+    if (!(e.target as Element).closest?.('.grid .tile')) shut();
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') shut();
+  });
 
   // the cover tilts toward the pointer; the details show on hover or focus (see .tip)
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -153,7 +185,7 @@ const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movie
     transform: perspective(500px) rotateX(var(--rx)) rotateY(var(--ry));
     transition: transform 0.12s ease-out, box-shadow 0.2s;
   }
-  .tile:hover, .tile:focus-visible, .tile[aria-pressed='true'] {
+  .tile:hover, .tile:focus-visible, li[data-open] > .tile {
     box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent);
   }
   /* game covers are portrait: keep the top, where the title art sits */
@@ -221,8 +253,8 @@ const credit = (shelf: string, creator?: string) => (creator ? (shelf === 'movie
   .tip .take { color: var(--k-ink); }
   li[data-edge='start'] .tip { left: 0; translate: 0 0.25rem; }
   li[data-edge='end'] .tip { left: auto; right: 0; translate: 0 0.25rem; }
-  li:hover .tip, li:focus-within .tip { opacity: 1; visibility: visible; translate: -50% 0; }
-  li[data-edge]:is(:hover, :focus-within) .tip { translate: 0 0; }
+  li:hover .tip, li:focus-within .tip, li[data-open] .tip { opacity: 1; visibility: visible; translate: -50% 0; }
+  li[data-edge]:is(:hover, :focus-within, [data-open]) .tip { translate: 0 0; }
   .hang { grid-column: 3; grid-row: 1 / span 3; width: 5.5rem; }
   .hang :global(.cloth) { height: 12rem; }
   @media (width < 56rem) {
