@@ -156,9 +156,35 @@
      mendung masks to public/orn/ */
   :root {
     --orn-kawung: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0A74.25 74.25 0 0 1 0 50A74.25 74.25 0 0 1 50 0Z'/%3E%3Cpath d='M50 0A74.25 74.25 0 0 1 100 50A74.25 74.25 0 0 1 50 0Z'/%3E%3Cpath d='M0 50A74.25 74.25 0 0 1 50 100A74.25 74.25 0 0 1 0 50Z'/%3E%3Cpath d='M100 50A74.25 74.25 0 0 1 50 100A74.25 74.25 0 0 1 100 50Z'/%3E%3C/svg%3E");
-    --orn-kawung-item: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 50C40 43 22 31 14 14C31 22 43 40 50 50Z'/%3E%3Cpath d='M50 50C57 40 69 22 86 14C78 31 60 43 50 50Z'/%3E%3Cpath d='M50 50C60 57 78 69 86 86C69 78 57 60 50 50Z'/%3E%3Cpath d='M50 50C43 60 31 78 14 86C22 69 40 57 50 50Z'/%3E%3C/svg%3E");
+    /* the item mark: the same X of four petals, each a full teardrop (narrow where they meet, round at the tip)
+       so it reads as a kawung flower and not as a cross */
+    --orn-kawung-item: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 50C20 44 6.2 21.8 14 14C21.8 6.2 44 20 50 50Z'/%3E%3Cpath d='M50 50C56 20 78.2 6.2 86 14C93.8 21.8 80 44 50 50Z'/%3E%3Cpath d='M50 50C80 56 93.8 78.2 86 86C78.2 93.8 56 80 50 50Z'/%3E%3Cpath d='M50 50C44 80 21.8 93.8 14 86C6.2 78.2 20 56 50 50Z'/%3E%3C/svg%3E");
     --orn-kawung-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill-rule='evenodd' d='M50 37L55.64 61.71L39.84 41.89L62.67 52.89L37.33 52.89L60.16 41.89L44.36 61.71ZM47.4 50a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M0 -13L5.64 11.71L-10.16 -8.11L12.67 2.89L-12.67 2.89L10.16 -8.11L-5.64 11.71ZM-2.6 0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M100 -13L105.64 11.71L89.84 -8.11L112.67 2.89L87.33 2.89L110.16 -8.11L94.36 11.71ZM97.4 0a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M0 87L5.64 111.71L-10.16 91.89L12.67 102.89L-12.67 102.89L10.16 91.89L-5.64 111.71ZM-2.6 100a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Cpath fill-rule='evenodd' d='M100 87L105.64 111.71L89.84 91.89L112.67 102.89L87.33 102.89L110.16 91.89L94.36 111.71ZM97.4 100a2.6 2.6 0 1 0 5.2 0a2.6 2.6 0 1 0-5.2 0Z'/%3E%3Ccircle cx='50' cy='0' r='3.2'/%3E%3Ccircle cx='0' cy='50' r='3.2'/%3E%3Ccircle cx='100' cy='50' r='3.2'/%3E%3Ccircle cx='50' cy='100' r='3.2'/%3E%3C/svg%3E");
     --orn-tumpal-up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 22'%3E%3Cpath fill-rule='evenodd' d='M0 22L12 2L24 22ZM10 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0Z'/%3E%3C/svg%3E");
+  }
+
+  /* the solid kawung that opens a section heading, as kolom/kawungfill. on a link it turns on hover */
+  .kawung-mark {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5em;
+  }
+  .kawung-mark::before {
+    content: '';
+    flex: none;
+    width: 0.62em;
+    height: 0.62em;
+    background: var(--k-accent);
+    mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
+    transform: rotate(45deg);
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  a.kawung-mark { color: var(--k-ink); text-decoration: none; }
+  a.kawung-mark:hover { color: var(--k-accent); }
+  a.kawung-mark:hover::before,
+  a.kawung-mark:focus-visible::before { transform: rotate(0deg); }
+  @media (prefers-reduced-motion: reduce) {
+    .kawung-mark::before { transition: none; }
   }
 
   /* a rule of cecek dots, the dotted fill of batik isen-isen, in place of a hairline */

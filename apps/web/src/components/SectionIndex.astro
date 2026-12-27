@@ -37,7 +37,7 @@ const t = useTranslations(locale);
 <style>
   h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
   .lede { font-size: var(--k-size-h3); line-height: 1.5; margin-block: var(--k-space-2) var(--k-space-6); }
-  /* empty state: the kawung mark from the landing entries, at rest */
+  /* empty state: the kawung mark from the landing headings, at rest */
   .empty {
     display: flex;
     align-items: center;
@@ -48,12 +48,15 @@ const t = useTranslations(locale);
       var(--cecek-rule) left bottom / 7px 4px repeat-x;
     color: var(--k-muted);
   }
+  /* the flower stands as on the headings (turned 45°, petals up and across), so it isn't read as a close mark */
   .empty::before {
     content: '';
-    width: 0.75em;
-    height: 0.75em;
+    flex: none;
+    width: 0.9em;
+    height: 0.9em;
     background: var(--k-accent);
     mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
+    transform: rotate(45deg);
   }
   /* the section's cloth, hung in the margin beside the title */
   .hang {
