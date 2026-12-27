@@ -2,6 +2,7 @@
 // Ctrl K / "/" opens a launcher; typing ">" (or choosing "Open terminal") turns it into a small
 // fake shell. the markup and data are built here, the behaviour loads on first use (scripts/palette.ts)
 import { author } from '../seo';
+import { hasCv } from '../build-info';
 import { uses } from '../data/uses';
 import { locales, localizePath, unlocalizePath, useTranslations, type Locale } from '../i18n';
 import { localeNames } from '../i18n/config';
@@ -33,7 +34,7 @@ const actions = [
   { label: t('palette.act.theme'), action: 'theme' },
   ...langs.map((l) => ({ label: `${t('palette.act.lang')}: ${localeNames[l.id]}`, href: l.href })),
   { label: t('palette.act.copyEmail'), action: 'copyEmail' },
-  { label: t('palette.act.cv'), href: author.cv, download: true },
+  ...(hasCv ? [{ label: t('palette.act.cv'), href: author.cv, download: true }] : []),
 ].map((i) => ({ group: 'do', ...i }));
 
 const links = [
@@ -55,7 +56,8 @@ const data = {
   items: [...go, ...actions, ...links],
   shell: {
     email: author.email,
-    cv: author.cv,
+    // null until public/cv.pdf exists: the terminal then lists no cv.pdf and cannot cat one
+    cv: hasCv ? author.cv : null,
     whoami: [author.name, t('site.tagline')],
     pages: Object.fromEntries(go.map((g) => [unlocalizePath(g.href).replaceAll('/', ''), g.href])),
     links: { github: author.github, linkedin: author.linkedin, instagram: author.instagram },

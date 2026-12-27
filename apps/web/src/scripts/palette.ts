@@ -10,7 +10,7 @@ interface Item {
 }
 interface Shell {
   email: string;
-  cv: string;
+  cv: string | null;
   whoami: string[];
   pages: Record<string, string>;
   links: Record<string, string>;
@@ -228,7 +228,7 @@ function build(dialog: HTMLDialogElement) {
           { t: 'whoami     who is this' },
           { t: 'ls [dir]   list pages' },
           { t: 'cd <dir>   go to a page' },
-          { t: 'cat cv.pdf download the CV' },
+          ...(shell.cv ? [{ t: 'cat cv.pdf download the CV' }] : []),
           { t: 'open <github|linkedin|instagram>' },
           { t: 'email      copy the email address' },
           { t: 'neofetch   the setup, in one glance' },
@@ -244,7 +244,8 @@ function build(dialog: HTMLDialogElement) {
       case 'ls': {
         const dir = arg ? target(arg) : cwd;
         if (dir === undefined) return [{ t: `ls: cannot access '${arg}': No such file or directory` }];
-        return [{ t: (dirs[dir] ?? []).join('  ') || '(empty)', dim: !dirs[dir] }];
+        const files = (dirs[dir] ?? []).filter((f) => f !== 'cv.pdf' || shell.cv);
+        return [{ t: files.join('  ') || '(empty)', dim: !dirs[dir] }];
       }
       case 'cd': {
         const dir = target(arg);
@@ -254,7 +255,7 @@ function build(dialog: HTMLDialogElement) {
         return [{ t: `-> ${href}`, dim: true }];
       }
       case 'cat':
-        if (arg === 'cv.pdf' || arg === 'cv') {
+        if (shell.cv && (arg === 'cv.pdf' || arg === 'cv')) {
           download(shell.cv);
           return [{ t: 'cv.pdf', href: shell.cv }];
         }

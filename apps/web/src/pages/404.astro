@@ -2,6 +2,7 @@
 // served by Cloudflare Pages for any address that has no page
 import Base from '../layouts/Base.astro';
 import Cloth from '../components/Cloth.astro';
+import { hasCv } from '../build-info';
 import { useTranslations } from '../i18n';
 
 const t = useTranslations('en');
@@ -17,7 +18,7 @@ const t = useTranslations('en');
 bash: cd: <span data-path>/</span>: No such file or directory<span data-guess hidden>
 <span class="dim">did you mean </span><a data-guess-link href="/">/</a><span class="dim">?</span></span>
 <span class="p">nayaka@dev:~$</span> ls
-portfolio/  blog/  library/  uses/  cv.pdf</pre>
+portfolio/  blog/  library/  uses/{hasCv && '  cv.pdf'}</pre>
     <p class="actions">
       <a href="/">{t('notfound.home')}</a>
       <button type="button" data-pal-open="terminal">{t('notfound.terminal')}</button>
