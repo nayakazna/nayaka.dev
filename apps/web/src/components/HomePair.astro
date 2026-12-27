@@ -1,5 +1,6 @@
 ---
-// under the menu: the uses on the left, the topster with its covers on the right
+// under the latest: the uses, then the topster with its covers. both on the tufte grid, the heading and the
+// list in the text column and the lede beside them in the margin, the way the entries above are glossed
 import { getCollection } from 'astro:content';
 import { getImage } from 'astro:assets';
 import TopsterIcon from './TopsterIcon.astro';
@@ -27,57 +28,45 @@ const strip = Array.from({ length: 5 }, (_, n) => [
   .filter((x): x is { kind: 'music' | 'games'; item: NonNullable<(typeof music)[number]> } => Boolean(x))
   .slice(0, 9);
 
-// covers show at ~8rem: 128px, and 256px for retina. the browser fetches even a lazy image this near the
-// fold along with the first paint, so they get their src from the script below instead
+// three across the text column, ~11rem each: 176px, and 352px for retina. the browser fetches even a lazy image
+// this near the fold along with the first paint, so they get their src from the script below instead
 const thumbs = await Promise.all(
   strip.map(async ({ item }) => {
-    const [x1, x2] = await Promise.all([1, 2].map((d) => getImage({ src: item.cover!, width: 128 * d, height: 128 * d, position: 'top', format: 'webp' })));
+    const [x1, x2] = await Promise.all([1, 2].map((d) => getImage({ src: item.cover!, width: 176 * d, height: 176 * d, position: 'top', format: 'webp' })));
     return { src: x1.src, srcset: `${x1.src} 1x, ${x2.src} 2x` };
   }),
 );
 ---
 
-<section class="pair">
-  <div class="col">
-    <h2><a href={localizePath(locale, '/uses/')}>{t('uses.title')}</a></h2>
-    <p class="lede">{t('uses.lede')}</p>
-    <ul class="rows">
-      {
-        uses.map((g) => (
-          <li>
-            <UsesIcon kind={g.icon} />
-            <span class="k">{t(g.key)}</span>
-            <ul class="chips">
-              {g.items.map((i) => (
-                <li>
-                  <UsesItemIcon icon={i.icon} glyph={i.glyph} defer />
-                  {i.name}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ul>
-  </div>
-
-  <div class="col">
-    <h2><a href={localizePath(locale, '/topster/')}>{t('nav.topster')}</a></h2>
-    <p class="lede">{t('topster.lede')}</p>
+<section class="shelf uses" aria-labelledby="h-uses">
+  <h2 id="h-uses"><a class="kawung-mark" href={localizePath(locale, '/uses/')}>{t('uses.title')}</a></h2>
+  <p class="gloss">{t('uses.lede')}</p>
+  <ul class="groups">
     {
-      strip.length > 0 && (
-        <ul class="strip">
-          {strip.map(({ kind, item }, i) => (
-            <li>
-              <a href={`${localizePath(locale, '/topster/')}#${kind}`} aria-label={item.title}>
-                <img alt="" width="128" height="128" data-src={thumbs[i]!.src} data-srcset={thumbs[i]!.srcset} decoding="async" />
-                <noscript><img alt="" width="128" height="128" src={thumbs[i]!.src} srcset={thumbs[i]!.srcset} /></noscript>
-              </a>
-            </li>
-          ))}
-        </ul>
-      )
+      uses.map((g) => (
+        <li>
+          <span class="k">
+            <UsesIcon kind={g.icon} />
+            {t(g.key)}
+          </span>
+          <ul class="chips">
+            {g.items.map((i) => (
+              <li>
+                <UsesItemIcon icon={i.icon} glyph={i.glyph} defer />
+                {i.name}
+              </li>
+            ))}
+          </ul>
+        </li>
+      ))
     }
+  </ul>
+</section>
+
+<section class="shelf topster" aria-labelledby="h-topster">
+  <h2 id="h-topster"><a class="kawung-mark" href={localizePath(locale, '/topster/')}>{t('nav.topster')}</a></h2>
+  <div class="gloss">
+    <p>{t('topster.lede')}</p>
     <p class="kinds">
       {
         kinds.map((k) => (
@@ -89,11 +78,25 @@ const thumbs = await Promise.all(
       }
     </p>
   </div>
+  {
+    strip.length > 0 && (
+      <ul class="strip">
+        {strip.map(({ kind, item }, i) => (
+          <li>
+            <a href={`${localizePath(locale, '/topster/')}#${kind}`} aria-label={item.title}>
+              <img alt="" width="176" height="176" data-src={thumbs[i]!.src} data-srcset={thumbs[i]!.srcset} decoding="async" />
+              <noscript><img alt="" width="176" height="176" src={thumbs[i]!.src} srcset={thumbs[i]!.srcset} /></noscript>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )
+  }
 </section>
 
 <script>
-  // give the covers their src when they are about to scroll into view
-  const covers = document.querySelectorAll<HTMLImageElement>('.pair img[data-src]');
+  // give the covers and the tool icons their src when they are about to scroll into view
+  const late = document.querySelectorAll<HTMLImageElement>('.shelf img[data-src]');
   const load = (img: HTMLImageElement) => {
     if (img.dataset.srcset) img.srcset = img.dataset.srcset;
     img.src = img.dataset.src ?? '';
@@ -108,76 +111,92 @@ const thumbs = await Promise.all(
         }),
       { rootMargin: '300px' },
     );
-    covers.forEach((img) => io.observe(img));
-  } else covers.forEach(load);
+    late.forEach((img) => io.observe(img));
+  } else late.forEach(load);
 </script>
 
 <style>
-  .pair {
+  .shelf {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--k-space-6);
-    max-width: calc(var(--measure) + var(--gutter) + var(--margin-col));
-    padding-block: var(--k-space-5);
-    background: var(--cecek-rule) left bottom / 7px 4px repeat-x;
+    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
+    align-items: start;
+    margin-top: var(--k-space-6);
     /* below the fold: not laid out until it is near, which keeps the first render cheap */
     content-visibility: auto;
-    contain-intrinsic-size: auto 24rem;
+    contain-intrinsic-size: auto 26rem;
   }
-  /* the title in the entries' hand: a link with the solid kawung mark that turns upright on hover */
-  h2 { margin: 0; font-size: var(--k-size-h2); }
-  h2 a {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.5em;
-    color: var(--k-ink);
-    text-decoration: none;
+  .shelf > :not(.gloss) { grid-column: 1; }
+  .shelf:last-child { padding-bottom: var(--k-space-5); }
+  h2 { margin: 0 0 var(--k-space-3); font-size: var(--k-size-h2); }
+  .gloss {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    /* level with the heading's text, not the top of its line box */
+    padding-top: 0.55rem;
+    font-size: var(--k-size-small);
+    line-height: 1.45;
+    color: var(--k-muted);
   }
-  h2 a::before {
-    content: '';
-    flex: none;
-    width: 0.5em;
-    height: 0.5em;
-    background: var(--k-accent);
-    mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
-    transform: rotate(45deg);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  h2 a:hover { color: var(--k-accent); }
-  h2 a:hover::before, h2 a:focus-visible::before { transform: rotate(0deg); }
-  .lede { margin: var(--k-space-2) 0 var(--k-space-3); font-size: var(--k-size-small); line-height: 1.45; color: var(--k-muted); }
   ul { list-style: none; padding: 0; margin: 0; }
 
-  /* uses: one row per group, its icon in the accent, then the tools as chips */
-  .rows > li {
-    display: grid;
-    grid-template-columns: 1.2em minmax(0, 1fr);
-    gap: 0.35em 0.7em;
-    padding-block: var(--k-space-2);
-    background: var(--cecek-rule) left top / 7px 4px repeat-x;
+  /* uses: the groups flow down two columns, each group kept whole, the tools beneath its name */
+  .groups {
+    columns: 2 13rem;
+    column-gap: var(--k-space-5);
     font-size: var(--k-size-small);
     line-height: 1.45;
   }
-  .rows > li > :global(svg) { color: var(--k-accent); align-self: center; width: 1.2em; height: 1.2em; grid-row: 1; }
-  .rows .k { color: var(--k-ink); align-self: center; }
-  .chips { grid-column: 2; display: flex; flex-wrap: wrap; gap: 0.3em 0.9em; color: var(--k-muted); }
+  .groups > li {
+    break-inside: avoid;
+    padding-block: var(--k-space-2) var(--k-space-3);
+    background: var(--cecek-rule) left top / 7px 4px repeat-x;
+  }
+  .k { display: flex; align-items: center; gap: 0.6em; color: var(--k-ink); }
+  .k :global(svg) { flex: none; width: 1.2em; height: 1.2em; color: var(--k-accent); }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3em 0.9em;
+    margin-top: var(--k-space-1);
+    padding-left: 1.8em;
+    color: var(--k-muted);
+  }
   .chips li { display: inline-flex; align-items: center; gap: 0.4em; }
   .chips :global(.ico) { font-size: 0.8em; }
 
-  /* topster: six covers, then the three charts */
+  /* topster: the chart's key under the lede, then nine covers across the text column */
+  .kinds { display: flex; flex-wrap: wrap; gap: 0 var(--k-space-3); margin-top: var(--k-space-2); }
+  .kinds a { display: inline-flex; align-items: center; gap: 0.4em; padding-block: 0.35em; color: var(--k-ink); text-decoration: none; }
+  .kinds a:hover { color: var(--k-accent); }
   .strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--k-space-2); }
-  .strip a { display: block; aspect-ratio: 1; overflow: hidden; border-radius: 0.2rem; transition: box-shadow 0.2s; }
-  .strip a:hover, .strip a:focus-visible { box-shadow: 0.25rem 0.25rem 0 color-mix(in srgb, var(--k-accent) 55%, transparent); }
+  .strip a {
+    display: block;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: 0.2rem;
+    transition:
+      translate 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  /* lifted off the page a little, the way a sleeve comes off a shelf. the hover is the li's, which stays
+     put, so a cover rising from under the pointer doesn't flicker */
+  .strip li:hover > a,
+  .strip a:focus-visible {
+    translate: 0 -0.2rem;
+    box-shadow: 0 0.6rem 1.2rem -0.5rem rgb(30 10 2 / 0.45);
+  }
   .strip img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .strip img:not([src]) { visibility: hidden; }
-  .kinds { display: flex; flex-wrap: wrap; gap: var(--k-space-1) var(--k-space-3); margin: var(--k-space-3) 0 0; font-size: var(--k-size-small); }
-  .kinds a { display: inline-flex; align-items: center; gap: 0.4em; color: var(--k-ink); text-decoration: none; }
-  .kinds a:hover { color: var(--k-accent); }
 
   @media (width < 56rem) {
-    .pair { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); gap: var(--k-space-5); }
+    .shelf { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); }
+    .gloss { grid-column: 1; grid-row: auto; padding-top: 0; margin-bottom: var(--k-space-3); }
+    .groups { columns: 2 10rem; column-gap: var(--k-space-4); }
+    /* a narrow column needs its width for the names more than the indent */
+    .chips { padding-left: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .strip a, h2 a::before { transition: none; }
+    .strip a { transition: none; }
+    .strip li:hover > a, .strip a:focus-visible { translate: none; }
   }
 </style>

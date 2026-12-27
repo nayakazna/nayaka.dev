@@ -49,8 +49,7 @@ export default {
   'notfound.home': 'Go to the home page',
   'notfound.terminal': 'Open the terminal',
   'home.work': 'Selected work',
-  'home.writing': 'Latest writing',
-  'home.all': 'See all',
+  'home.latest': 'Latest',
   'footer.colophon': 'Set in Newsreader and Plus Jakarta Sans.',
   // the note on the copyright year's sengkalan (Footer.astro); the phrase's own words are in data/sengkalan.ts
   'sengkalan.title': 'Surya sengkala',

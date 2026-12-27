@@ -6,18 +6,13 @@ import SocialLinks from '../../components/SocialLinks.astro';
 import HomeBlocks from '../../components/HomeBlocks.astro';
 import HomePair from '../../components/HomePair.astro';
 import scripts from '../../generated/scripts.json';
-import { localeFromParam, localeParams, localizePath, useTranslations } from '../../i18n';
+import { localeFromParam, localeParams, useTranslations } from '../../i18n';
 
 export const getStaticPaths = localeParams;
 const locale = localeFromParam(Astro.params.lang);
 const t = useTranslations(locale);
 
-const entries = [
-  { path: '/portfolio/', title: t('nav.portfolio'), lede: t('portfolio.lede') },
-  { path: '/blog/', title: t('nav.blog'), lede: t('blog.lede') },
-  { path: '/library/', title: t('nav.library'), lede: t('library.lede') },
-];
-// the name, then the same name in seven more scripts (packages/kolom-ornaments-web/scripts.py)
+// the same name in seven more scripts (packages/kolom-ornaments-web/scripts.py)
 const names = Object.entries(scripts.names);
 const g = scripts.greeting;
 ---
@@ -49,6 +44,7 @@ const g = scripts.greeting;
       </span>
     </h1>
     <p class="tagline">{t('site.tagline')}</p>
+    <SocialLinks locale={locale} />
     <!-- cloths hung over a gawangan, the rack batik is draped on while the wax goes on -->
     <div class="gawangan" aria-hidden="true">
       <Cloth motif="parang" />
@@ -57,22 +53,7 @@ const g = scripts.greeting;
       <Cloth motif="megamendung" />
     </div>
   </section>
-  <SocialLinks locale={locale} />
   <HomeBlocks locale={locale} />
-  <nav aria-label={t('nav.primary')}>
-    <ul class="entries">
-      {
-        entries.map((e) => (
-          <li>
-            <a href={localizePath(locale, e.path)}>{e.title}</a>
-            <span>
-              {e.lede}
-            </span>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
   <HomePair locale={locale} />
 </Base>
 
@@ -82,17 +63,14 @@ const g = scripts.greeting;
     --margin-col: 18rem;
   }
 
-  .hero,
-  .entries li {
+  /* ---- hero: the name in the text column, the cloths in the margin ---- */
+  .hero {
     display: grid;
     grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
-  }
-
-  /* ---- hero: the name in the text column, a kain swatch in the margin ---- */
-  .hero {
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto auto 1fr;
     padding-block: var(--k-space-5) var(--k-space-6);
   }
+  .hero > :not(.gawangan) { grid-column: 1; }
   /* the welcome: the width of the spread, capped so it never outgrows the page */
   .sugeng {
     display: flex;
@@ -103,8 +81,6 @@ const g = scripts.greeting;
   .sugeng .aksara { fill: var(--k-accent); }
   .sugeng .pada { fill: var(--k-dye-tegeran); }
   h1 {
-    grid-column: 1;
-    align-self: end;
     font-size: clamp(2.6rem, 1.6rem + 4vw, 4.75rem);
     line-height: 1.05;
     letter-spacing: -0.02em;
@@ -141,17 +117,19 @@ const g = scripts.greeting;
     :global(html.late) .v, :global(html.late) .latin { animation: none; }
   }
   .tagline {
-    grid-column: 1;
     max-width: 38ch;
     margin-top: var(--k-space-4);
     font-size: var(--k-size-h3);
     line-height: 1.5;
     color: var(--k-muted);
+    hyphens: manual;
   }
+  /* SocialLinks' own element: out of reach of the scoped rule above */
+  .hero > :global(.social) { grid-column: 1; margin-top: var(--k-space-4); }
 
   .gawangan {
     grid-column: 3;
-    grid-row: 1 / span 2;
+    grid-row: 1 / -1;
     position: relative;
     display: grid;
     grid-template-columns: 0.85fr 1.55fr 0.95fr 1.2fr;
@@ -177,59 +155,14 @@ const g = scripts.greeting;
   .gawangan > :global(.kawung) { height: 25rem; z-index: 0; }
   .gawangan > :global(.truntum) { height: 17.5rem; }
   .gawangan > :global(.megamendung) { height: 21rem; }
-  .hero + :global(.social) { margin-block: var(--k-space-5) var(--k-space-4); }
-  /* ---- entries: the title in the text column, its gloss in the margin ---- */
-  .entries {
-    list-style: none;
-    padding: 0;
-    background: var(--cecek-rule) left bottom / 7px 4px repeat-x;
-    padding-bottom: 4px;
-  }
-  .entries li {
-    align-items: baseline;
-    padding-block: var(--k-space-4);
-    background: var(--cecek-rule) left top / 7px 4px repeat-x;
-  }
-  .entries a {
-    grid-column: 1;
-    justify-self: start;
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.6em;
-    font-family: var(--font-display);
-    font-size: var(--k-size-h1);
-    line-height: 1.1;
-    color: var(--k-ink);
-    text-decoration: none;
-  }
-  /* solid kawung mark, as kolom/kawungfill: turns to its diagonal on hover */
-  .entries a::before {
-    content: '';
-    flex: none;
-    width: 0.5em;
-    height: 0.5em;
-    background: var(--k-accent);
-    mask: var(--orn-kawung-item) center / 100% 100% no-repeat;
-    transform: rotate(45deg);
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .entries a:hover { color: var(--k-accent); }
-  .entries a:hover::before,
-  .entries a:focus-visible::before { transform: rotate(0deg); }
-  .entries span {
-    grid-column: 3;
-    font-size: var(--k-size-small);
-    line-height: 1.45;
-    color: var(--k-muted);
-  }
 
   @media (width < 56rem) {
-    .hero,
-    .entries li {
+    .hero {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: none;
       max-width: var(--measure);
+      padding-block: var(--k-space-5);
     }
-    .hero { padding-block: var(--k-space-5); }
     .gawangan {
       grid-column: 1;
       grid-row: auto;
@@ -239,7 +172,5 @@ const g = scripts.greeting;
     .gawangan > :global(.kawung) { height: 12rem; }
     .gawangan > :global(.truntum) { height: 8rem; }
     .gawangan > :global(.megamendung) { height: 10rem; }
-    .entries a { font-size: var(--k-size-h2); }
-    .entries span { grid-column: 1; margin-top: var(--k-space-1); padding-left: calc(0.5em * 1.5 + 0.6em); }
   }
 </style>

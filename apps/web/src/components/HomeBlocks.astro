@@ -1,8 +1,8 @@
 ---
-// the landing page's own content: pinned work and the latest posts. each block
-// is left out until it has something to show, so an empty collection never leaves a bare heading
+// the landing page's own content: pinned work, then the newest three things across the blog and the library.
+// each block is left out until it has something to show, so an empty collection never leaves a bare heading
 import { getCollection } from 'astro:content';
-import { localizePath, useTranslations, type Locale } from '../i18n';
+import { localizePath, useTranslations, type Locale, type UIKey } from '../i18n';
 import { localeTags } from '../i18n/config';
 import { entrySlug, localizedEntries } from '../i18n/content';
 
@@ -14,23 +14,42 @@ const t = useTranslations(locale);
 
 // pinned work: a project with `featured: true` in its front matter
 const work = localizedEntries(await getCollection('projects', (p) => p.data.status === 'published' && p.data.featured), locale).slice(0, 4);
-
-const posts = localizedEntries(await getCollection('blog', (p) => p.data.status === 'published'), locale).slice(0, 3);
-const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'short', day: 'numeric' });
-const postHref = (p: (typeof posts)[number]) => localizePath(locale, `/blog/${entrySlug(p)}/`);
 const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.links.repo ?? p.data.links.paper;
+
+// latest: posts, notes, slides and cheatsheets in one list, newest first. only posts have pages of their own
+// so far; the rest link to their shelf until tex2web gives each one a page
+const published = <T extends { data: { status: string } }>(e: T) => e.data.status === 'published';
+const [blog, notes, slides, cheatsheets] = await Promise.all([
+  getCollection('blog', published),
+  getCollection('notes', published),
+  getCollection('slides', published),
+  getCollection('cheatsheets', published),
+]);
+type Latest = { kind: UIKey; shelf: string; title: string; date: Date; href: string };
+const shelf = (kind: 'notes' | 'slides' | 'cheatsheets') => localizePath(locale, `/${kind}/`);
+const latest: Latest[] = [
+  ...localizedEntries(blog, locale).map((p) => ({ kind: 'nav.blog' as const, shelf: localizePath(locale, '/blog/'), title: p.data.title, date: p.data.date, href: localizePath(locale, `/blog/${entrySlug(p)}/`) })),
+  ...localizedEntries(notes, locale)
+    .filter((n) => n.data.title && n.data.date)
+    .map((n) => ({ kind: 'nav.notes' as const, shelf: shelf('notes'), title: n.data.title!, date: n.data.date!, href: shelf('notes') })),
+  ...localizedEntries(slides, locale).map((s) => ({ kind: 'nav.slides' as const, shelf: shelf('slides'), title: s.data.title, date: s.data.date, href: shelf('slides') })),
+  ...localizedEntries(cheatsheets, locale).map((c) => ({ kind: 'nav.cheatsheets' as const, shelf: shelf('cheatsheets'), title: c.data.title, date: c.data.date, href: shelf('cheatsheets') })),
+]
+  .sort((a, b) => b.date.getTime() - a.date.getTime())
+  .slice(0, 3);
+const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'short', day: 'numeric' });
 ---
 
 {
   work.length > 0 && (
     <section class="block" aria-labelledby="h-work">
-      <h2 id="h-work">{t('home.work')}</h2>
-      <ol class="work">
+      <h2 id="h-work" class="kawung-mark">{t('home.work')}</h2>
+      <ol class="rows">
         {work.map((p) => (
           <li>
             <h3>{projectHref(p) ? <a href={projectHref(p)} rel="noreferrer">{p.data.title}</a> : p.data.title}</h3>
             {p.data.description && <p>{p.data.description}</p>}
-            <p class="meta">
+            <p class="gloss">
               {p.data.role} · {p.data.period}
               {p.data.stack.length > 0 && ` · ${p.data.stack.join(', ')}`}
             </p>
@@ -42,59 +61,63 @@ const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.li
 }
 
 {
-  posts.length > 0 && (
-    <section class="block" aria-labelledby="h-writing">
-      <div class="head">
-        <h2 id="h-writing">{t('home.writing')}</h2>
-        <a href={localizePath(locale, '/blog/')}>{t('home.all')}</a>
-      </div>
-      <ul class="posts">
-        {posts.map((p) => (
+  latest.length > 0 && (
+    <section class="block" aria-labelledby="h-latest">
+      <h2 id="h-latest" class="kawung-mark">{t('home.latest')}</h2>
+      <ol class="rows">
+        {latest.map((e) => (
           <li>
-            <time datetime={p.data.date.toISOString()}>{day.format(p.data.date)}</time>
-            <a href={postHref(p)}>{p.data.title}</a>
+            <h3><a href={e.href}>{e.title}</a></h3>
+            <p class="gloss">
+              <a href={e.shelf}>{t(e.kind)}</a> · <time datetime={e.date.toISOString()}>{day.format(e.date)}</time>
+            </p>
           </li>
         ))}
-      </ul>
+      </ol>
     </section>
   )
 }
 
 <style>
   .block {
-    display: grid;
-    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
-    margin-block: var(--k-space-6);
+    margin-block: var(--k-space-6) 0;
     /* below the fold: not laid out until it is near, which keeps the first render cheap */
     content-visibility: auto;
     contain-intrinsic-size: auto 9rem;
   }
-  .block > * { grid-column: 1; }
   h2 { margin-block: 0 var(--k-space-3); font-size: var(--k-size-h2); }
   h3 { margin: 0; font-size: var(--k-size-h3); }
-  ol, ul { list-style: none; padding: 0; margin: 0; }
-  .head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--k-space-3); }
-  .head a { font-size: var(--k-size-small); }
+  ol { list-style: none; padding: 0; margin: 0; }
 
-  /* pinned work: title and line in the text column, role and stack in the margin */
-  .work { background: var(--cecek-rule) left bottom / 7px 4px repeat-x; padding-bottom: 4px; }
-  .work li {
+  /* each row: the title (and its line) in the text column, its gloss in the margin, on cecek rules */
+  .rows { background: var(--cecek-rule) left bottom / 7px 4px repeat-x; padding-bottom: 4px; }
+  .rows li {
     display: grid;
     grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
-    padding-block: var(--k-space-4);
+    align-items: baseline;
+    padding-block: var(--k-space-3);
     background: var(--cecek-rule) left top / 7px 4px repeat-x;
   }
-  .work li > * { grid-column: 1; }
-  .work h3 a { color: var(--k-ink); text-decoration: none; }
-  .work h3 a:hover { color: var(--k-accent); }
-  .work p { margin-top: var(--k-space-1); }
-  .work .meta { grid-column: 3; grid-row: 1 / span 2; margin: 0; font-size: var(--k-size-small); line-height: 1.45; color: var(--k-muted); }
-
-  .posts li { display: flex; gap: var(--k-space-3); padding-block: var(--k-space-2); align-items: baseline; }
-  .posts time { flex: none; min-width: 7.5em; font-size: var(--k-size-small); color: var(--k-muted); font-variant-numeric: tabular-nums; }
+  .rows li > :not(.gloss) { grid-column: 1; }
+  .rows h3 a { color: var(--k-ink); text-decoration: none; }
+  .rows h3 a:hover { color: var(--k-accent); }
+  .rows p:not(.gloss) { margin-top: var(--k-space-1); }
+  .gloss {
+    grid-column: 3;
+    grid-row: 1 / span 2;
+    margin: 0;
+    font-size: var(--k-size-small);
+    line-height: 1.45;
+    color: var(--k-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .gloss a { color: inherit; }
+  .gloss a:hover { color: var(--k-accent); }
 
   @media (width < 56rem) {
-    .block, .work li { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); }
-    .work .meta { grid-column: 1; grid-row: auto; margin-top: var(--k-space-1); }
+    /* the hero above already ends on its own padding */
+    .block { max-width: var(--measure); margin-top: var(--k-space-5); }
+    .rows li { grid-template-columns: minmax(0, 1fr); }
+    .gloss { grid-column: 1; grid-row: auto; margin-top: var(--k-space-1); }
   }
 </style>
