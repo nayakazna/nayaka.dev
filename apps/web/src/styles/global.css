@@ -133,13 +133,10 @@
 
   ::selection { background: color-mix(in srgb, var(--k-accent) 25%, transparent); }
 
+  /* reduced motion is handled where each movement lives: things stop travelling, swinging and springing,
+     while fades and colour changes (the dye soaking in, a note appearing) stay, since they carry the state
+     change and do not move. page-to-page view transitions are left out altogether */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-      scroll-behavior: auto !important;
-    }
     @view-transition { navigation: none; }
   }
 }
