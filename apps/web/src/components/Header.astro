@@ -121,6 +121,13 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
   };
   const wide = matchMedia('(width >= 80rem)');
 
+  /* ---- narrow screens: the plates stick to the top; mark when the masthead has scrolled past ---- */
+  const masthead = document.querySelector('.masthead');
+  const band = document.querySelector<HTMLElement>('.plates');
+  if (masthead && band && 'IntersectionObserver' in window) {
+    new IntersectionObserver(([e]) => band.classList.toggle('stuck', !e!.isIntersecting)).observe(masthead);
+  }
+
   /* ---- seal: drag along the cord between the dye beads ---- */
   const plates = document.querySelector<HTMLElement>('.plates');
   const seal = document.querySelector<HTMLAnchorElement>('.seal');
@@ -692,19 +699,32 @@ const dyes = ['soga', 'lasem', 'nila', 'pandan', 'mangsi'] as const;
     .tassel { margin: 0.25rem 0 0 calc(var(--cord-x) - 0.8rem); }
   }
 
-  /* ---- narrow: the plates hang from the cord under the masthead, holes at the top ---- */
+  /* ---- narrow: the plates hang from the cord under the masthead, holes at the top. the cord stays at the
+     top edge as you scroll, on a band of the page's ground (border-image paints it to both edges of the
+     window without widening the page); once the masthead has gone by, a hairline closes the band ---- */
   @media (width < 80rem) {
     .plates {
       --seal: 2.5rem;
       --cord-y: 1.1rem;
+      position: sticky;
+      top: 0;
+      z-index: 4;
       width: 100%;
       max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
       margin-inline: auto;
-      padding: 0.25rem var(--page-pad) 0;
+      padding: 0.25rem var(--page-pad) 0.5rem;
       display: flex;
       align-items: flex-start;
       gap: var(--k-space-2);
+      border-image: linear-gradient(var(--k-paper) 0 0) fill 0 / / 0 100vmax;
     }
+    .plates.stuck {
+      border-image: linear-gradient(var(--k-paper) calc(100% - 1px), var(--k-rule) 0) fill 0 / / 0 100vmax;
+    }
+    /* on a long read the gauge sticks first, and the cord hangs under it */
+    .progress.reading ~ .plates { top: 2.75rem; }
+    /* a link to somewhere down the page lands below the band, not under it */
+    :global(html) { scroll-padding-top: 5rem; }
     .plates::before {
       left: calc(var(--page-pad) + var(--seal) / 2);
       right: calc(var(--page-pad) + 0.8rem);
