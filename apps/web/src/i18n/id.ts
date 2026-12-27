@@ -21,7 +21,7 @@ export default {
   'social.instagram': 'Instagram',
   'social.email': 'Email',
   'social.cv': 'CV',
-  'theme.toggle': 'Tarik tali untuk mode gelap',
+  'theme.toggle': 'Mode gelap (tarik talinya)',
   'seal.hint': 'Geser segel di sepanjang tali, atau pakai tombol panah, untuk mengganti warna celup.',
   'seal.dye': 'Celupan',
   'progress.label': 'Kemajuan membaca',

@@ -21,7 +21,8 @@ export default {
   'social.instagram': 'Instagram',
   'social.email': 'Email',
   'social.cv': 'CV',
-  'theme.toggle': 'Pull the cord for dark mode',
+  // a toggle: the name stays put and aria-pressed says whether it is on
+  'theme.toggle': 'Dark mode (pull the cord)',
   'seal.hint': 'Drag the seal along the cord, or use the arrow keys, to change the dye.',
   'seal.dye': 'Dye',
   'progress.label': 'Reading progress',
