@@ -1,47 +1,143 @@
 ---
+// the foot of every page, set like a book's colophon on the tufte grid: how to reach me and how the
+// pages were set in the text column, the fine print (imprint, licences, date, the palette) in the margin
 import SocialLinks from './SocialLinks.astro';
-import { localizePath, useTranslations, type Locale } from '../i18n';
+import { lastUpdated } from '../build-info';
+import { imprintYear, sengkalan } from '../data/sengkalan';
+import { author } from '../seo';
+import { useTranslations, type Locale } from '../i18n';
+import { localeTags } from '../i18n/config';
 
 interface Props {
   locale: Locale;
 }
 const { locale } = Astro.props;
 const t = useTranslations(locale);
-const year = new Date().getFullYear();
+const year = imprintYear;
+const updated = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'long', day: 'numeric' }).format(lastUpdated);
+// the year in words; the note beside it says what a sengkalan is, reads this one out digit by digit, and why
+const chrono = sengkalan[year];
 ---
 
 <footer class="foot">
   <div class="tumpal-band" aria-hidden="true"></div>
-  <SocialLinks locale={locale} variant="footer" />
-  <p class="kicker">
-    © {year} {t('site.name')} · <a href="https://github.com/nayakazna/nayaka.dev">{t('footer.source')}</a> · <a href={localizePath(locale, '/topster/')}>{t('nav.topster')}</a> · <a href={localizePath(locale, '/uses/')}>{t('footer.uses')}</a>
-  </p>
-  <p class="licence">
-    <button class="pal-open" type="button" data-pal-open aria-label={t('palette.open')}>{t('palette.name')}</button>
-    <kbd><span data-pal-key>Ctrl</span> K</kbd>
-  </p>
-  <p class="licence">
-    {t('footer.code')} <a href="https://github.com/nayakazna/nayaka.dev/blob/main/LICENSE" rel="license">MIT</a> ·
-    {t('footer.writing')} <a href={t('footer.cc.url')} rel="license">CC BY-NC-SA 4.0</a>
-  </p>
+  <div class="cols">
+    <div class="main">
+      <SocialLinks locale={locale} variant="footer" />
+      <p class="colophon">{t('footer.colophon')}</p>
+    </div>
+    <div class="fine">
+      <div class="imprint">
+        ©{' '}
+        {
+          chrono ? (
+            <>
+              <button type="button" class="year" popovertarget="sengkalan-note" data-note data-note-side="above">
+                {chrono.words.map((w) => w.word).join(' ')}
+                <span class="visually-hidden"> ({year})</span>
+              </button>
+              <div class="paper-note paper-slip" id="sengkalan-note" popover="auto" role="dialog" aria-labelledby="sengkalan-title" data-side="above">
+                <p class="paper-note-title" id="sengkalan-title">{t('sengkalan.title')}</p>
+                <p>{t('sengkalan.what')}</p>
+                <ol class="breakdown">
+                  {chrono.words.map((w) => (
+                    <li>
+                      <span class="w" lang="jv">{w.word.toLowerCase()}</span>
+                      <span class="g">{w[locale]}</span>
+                      <span class="d">{w.digit}</span>
+                    </li>
+                  ))}
+                </ol>
+                <p class="sum">{t('sengkalan.year').replace('{year}', String(year))}</p>
+                <p>
+                  <q>{chrono.reads[locale]}</q>. {chrono.about[locale]}
+                </p>
+                <p>
+                  <a href={t('sengkalan.url')} target="_blank" rel="noreferrer">{t('sengkalan.more')}</a>
+                </p>
+              </div>
+            </>
+          ) : (
+            year
+          )
+        }{' '}
+        <span class="sc">{author.name}</span> · <a href="https://github.com/nayakazna/nayaka.dev">{t('footer.source')}</a>
+      </div>
+      <p>
+        {t('footer.code')} <a href="https://github.com/nayakazna/nayaka.dev/blob/main/LICENSE" rel="license">MIT</a> ·
+        {t('footer.writing')} <a href={t('footer.cc.url')} rel="license">CC BY-NC-SA 4.0</a>
+      </p>
+      <p>{t('footer.updated')} <time datetime={lastUpdated.toISOString()}>{updated}</time></p>
+      <p>
+        <button class="pal-open" type="button" data-pal-open aria-label={t('palette.open')}>{t('palette.name')}</button>
+        <kbd><span data-pal-key>Ctrl</span> K</kbd>
+      </p>
+    </div>
+  </div>
 </footer>
+
+<script>
+  // the sengkalan note opens like every note on a slip (scripts/notes.ts)
+  import '../scripts/notes';
+</script>
 
 <style>
   .foot {
     width: 100%;
     max-width: calc(var(--measure) + var(--gutter) + var(--margin-col) + 2 * var(--page-pad));
     margin-inline: auto;
-    padding: 0 var(--page-pad) var(--k-space-5);
+    padding: 0 var(--page-pad) var(--k-space-6);
     /* the foot of the page: laid out when it is near */
     content-visibility: auto;
-    contain-intrinsic-size: auto 11rem;
+    contain-intrinsic-size: auto 12rem;
   }
-  .tumpal-band { margin-bottom: var(--k-space-3); }
-  .foot :global(.social) { margin-bottom: var(--k-space-3); }
-  /* regular weight: the 600 face is not used above the fold anywhere else, and would cost a font request */
-  .kicker { font-weight: 400; }
-  .licence { margin-top: var(--k-space-1); font-size: var(--k-size-kicker); color: var(--k-muted); }
-  a { color: inherit; }
+  .tumpal-band { margin-bottom: var(--k-space-4); }
+  .cols {
+    display: grid;
+    grid-template-columns: minmax(0, var(--measure)) var(--gutter) var(--margin-col);
+    align-items: start;
+  }
+  .main { grid-column: 1; }
+  .fine { grid-column: 3; font-size: var(--k-size-kicker); line-height: 1.5; color: var(--k-muted); }
+  .fine > * + * { margin-top: var(--k-space-1); }
+  .colophon { margin-top: var(--k-space-3); font-size: var(--k-size-small); line-height: 1.5; color: var(--k-muted); }
+  .fine a { color: inherit; }
+
+  /* the imprint, in the display face like a title page: the year as its sengkalan, the name in small caps.
+     neither face carries true small caps, so the browser draws them from the capitals; the 500 weight
+     keeps those scaled-down capitals from going thin beside the regular text */
+  .imprint { font-family: var(--font-display); font-size: var(--k-size-small); line-height: 1.4; color: var(--k-ink); }
+  .year {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, var(--k-accent) 55%, transparent);
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+  }
+  .year:hover { text-decoration-color: var(--k-accent); }
+
+  /* the phrase laid out word by word, each over what it means and the digit it stands for */
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--k-space-2);
+    margin: var(--k-space-3) 0 0;
+    padding: 0;
+    list-style: none;
+    text-align: center;
+  }
+  .breakdown li { display: grid; gap: 0.1em; }
+  .w { font-family: var(--font-display); font-size: 1.0625rem; line-height: 1.2; }
+  .g { font-size: var(--k-size-kicker); color: var(--k-muted); }
+  .d { font-family: var(--font-display); font-size: 1.5rem; line-height: 1.1; color: var(--k-accent); font-variant-numeric: lining-nums; }
+  .sum { text-align: center; font-size: var(--k-size-kicker); color: var(--k-muted); }
+  /* the name is never broken across lines; the line breaks before it instead */
+  .sc { font-variant-caps: small-caps; font-weight: 500; letter-spacing: 0.04em; white-space: nowrap; }
+
   .pal-open {
     padding: 0;
     border: 0;
@@ -55,4 +151,13 @@ const year = new Date().getFullYear();
   .pal-open:hover { text-decoration-color: var(--k-accent); }
   /* the page face: the mono face would cost every page a 24 KB font for these two keys */
   kbd { font-family: inherit; }
+  /* no keyboard to press it on: the button still opens the palette */
+  @media (hover: none) {
+    kbd { display: none; }
+  }
+
+  @media (width < 56rem) {
+    .cols { grid-template-columns: minmax(0, 1fr); max-width: var(--measure); gap: var(--k-space-4); }
+    .fine { grid-column: 1; }
+  }
 </style>

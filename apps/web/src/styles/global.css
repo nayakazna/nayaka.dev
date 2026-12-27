@@ -224,6 +224,63 @@
     .kawung-mark::before { transition: none; }
   }
 
+  /* a slip of the page tucked in beside what it explains (the guide, the footer's sengkalan note): the ground
+     dyed faintly in the accent, cecek rules along its top and foot, a drop shadow (it follows the tooth's
+     outline too), and a tumpal tooth on the side named by data-side, pointing at --at along that edge */
+  .paper-slip {
+    --tint: color-mix(in srgb, var(--k-accent) 11%, var(--k-paper));
+    position: relative;
+    border-radius: 0.3rem;
+    color: var(--k-ink);
+    background:
+      var(--cecek-rule) left 0.3rem top 0.25rem / 7px 4px repeat-x,
+      var(--cecek-rule) left 0.3rem bottom 0.25rem / 7px 4px repeat-x,
+      var(--tint);
+    filter: drop-shadow(0 0.35rem 0.6rem rgb(30 10 2 / 0.28));
+  }
+  .paper-slip::before {
+    content: '';
+    position: absolute;
+    width: 0.95rem;
+    height: 0.8rem;
+    background: var(--tint);
+    mask: var(--orn-tumpal-up) center / 100% 100% no-repeat;
+  }
+  .paper-slip[data-side='below']::before { top: -0.7rem; left: calc(var(--at, 2rem) - 0.475rem); }
+  .paper-slip[data-side='above']::before { bottom: -0.7rem; left: calc(var(--at, 2rem) - 0.475rem); rotate: 180deg; }
+  .paper-slip[data-side='left']::before { right: -0.78rem; top: calc(var(--at, 1.5rem) - 0.4rem); rotate: 90deg; }
+
+  /* a note on a slip, opened from a button by scripts/notes.ts: floated over the page, kept hidden until the
+     script has placed it, then faded in where it belongs */
+  .paper-note {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(22rem, calc(100vw - 1.5rem));
+    padding: var(--k-space-3) var(--k-space-4);
+    border: 0;
+    overflow: visible;
+    font-family: var(--font-body);
+    font-size: var(--k-size-small);
+    line-height: 1.5;
+    text-align: start;
+    white-space: normal;
+    opacity: 0;
+    transition:
+      opacity 0.2s ease-out,
+      overlay 0.2s allow-discrete,
+      display 0.2s allow-discrete;
+  }
+  .paper-note:not([data-placed]) { visibility: hidden; }
+  .paper-note[data-placed]:popover-open { opacity: 1; }
+  @starting-style {
+    .paper-note[data-placed]:popover-open { opacity: 0; }
+  }
+  .paper-note > * + * { margin-top: var(--k-space-2); }
+  .paper-note-title { font-family: var(--font-display); font-size: var(--k-size-h3); line-height: 1.2; }
+  .paper-note a { color: var(--k-accent); }
+  .paper-note .aside { font-size: var(--k-size-kicker); color: var(--k-muted); }
+
   /* a rule of cecek dots, the dotted fill of batik isen-isen, in place of a hairline */
   :root { --cecek-rule: radial-gradient(circle, color-mix(in srgb, var(--k-accent) 45%, var(--k-rule)) 1.1px, transparent 1.6px); }
 
