@@ -1,18 +1,20 @@
 ---
-// served by Cloudflare Pages for any address that has no page
+// served by the host (Vercel) for any address that has no page, in either language. it is built once, in
+// English; for an /id/ address the script below sets its text in Indonesian (data-id) and points home at /id/
 import Base from '../layouts/Base.astro';
-import Cloth from '../components/Cloth.astro';
+import ClothNote from '../components/ClothNote.astro';
 import { hasCv } from '../build-info';
 import { useTranslations } from '../i18n';
 
 const t = useTranslations('en');
+const ti = useTranslations('id');
 ---
 
 <Base locale="en" title={t('notfound.title')} description={t('notfound.body')} noindex>
   <article class="tufte">
-    <div class="hang"><Cloth motif="megamendung" /></div>
-    <h1>{t('notfound.title')}</h1>
-    <p class="lede">{t('notfound.body')}</p>
+    <div class="hang"><ClothNote locale="en" alt="id" motif="megamendung" /></div>
+    <h1 data-id={ti('notfound.title')}>{t('notfound.title')}</h1>
+    <p class="lede" data-id={ti('notfound.body')}>{t('notfound.body')}</p>
     <!-- the failed address, typed into a shell; filled in by the script below -->
     <pre class="shell" aria-hidden="true"><span class="p">nayaka@dev:~$</span> cd <span data-path>/</span>
 bash: cd: <span data-path>/</span>: No such file or directory<span data-guess hidden>
@@ -20,8 +22,8 @@ bash: cd: <span data-path>/</span>: No such file or directory<span data-guess hi
 <span class="p">nayaka@dev:~$</span> ls
 portfolio/  blog/  library/  uses/{hasCv && '  cv.pdf'}</pre>
     <p class="actions">
-      <a href="/">{t('notfound.home')}</a>
-      <button type="button" data-pal-open="terminal">{t('notfound.terminal')}</button>
+      <a href="/" data-home data-id={ti('notfound.home')}>{t('notfound.home')}</a>
+      <button type="button" data-pal-open="terminal" data-id={ti('notfound.terminal')}>{t('notfound.terminal')}</button>
     </p>
   </article>
 </Base>
@@ -46,6 +48,13 @@ portfolio/  blog/  library/  uses/{hasCv && '  cv.pdf'}</pre>
   // a near-miss on the first segment (/uess/, /id/blgo/) points at the page it was probably meant to be
   const [first, second] = path.split('/').filter(Boolean);
   const lang = first === 'id' ? 'id' : '';
+  // an Indonesian address gets the Indonesian page: its words, its language, and the way home to /id/
+  if (lang) {
+    document.documentElement.lang = 'id';
+    document.querySelectorAll<HTMLElement>('[data-id]').forEach((el) => (el.textContent = el.dataset.id ?? el.textContent));
+    document.querySelector<HTMLAnchorElement>('[data-home]')?.setAttribute('href', '/id/');
+    document.title = document.title.replace(/^[^·]+/, `${document.querySelector('h1')?.textContent ?? ''} `);
+  }
   const word = (lang ? second : first) ?? '';
   const guess = word && pages.find((p) => distance(p, word.toLowerCase()) <= 2);
   if (guess) {
