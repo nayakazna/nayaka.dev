@@ -1,0 +1,512 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import Base from '../layouts/Base.astro';
+
+interface BibEntry {
+  type: string;
+  key: string;
+  fields: Record<string, string>;
+  raw: string;
+}
+
+const LATEX_ACCENTS: Record<string, string> = {
+  "\\'a": 'á', "\\'e": 'é', "\\'i": 'í', "\\'o": 'ó', "\\'u": 'ú',
+  "\\'s": 'ś', "\\'S": 'Ś', "\\'c": 'ć', "\\'n": 'ń',
+  '\\`a': 'à', '\\`e': 'è', '\\`i': 'ì', '\\`o': 'ò', '\\`u': 'ù',
+  '\\"a': 'ä', '\\"e': 'ë', '\\"i': 'ï', '\\"o': 'ö', '\\"u': 'ü',
+  '\\^a': 'â', '\\^e': 'ê', '\\^i': 'î', '\\^o': 'ô', '\\^u': 'û',
+  '\\~a': 'ã', '\\~n': 'ñ', '\\~o': 'õ',
+  '\\=a': 'ā', '\\=e': 'ē', '\\=i': 'ī', '\\=o': 'ō', '\\=u': 'ū',
+  '\\=A': 'Ā', '\\=I': 'Ī', '\\=U': 'Ū',
+  '\\ue': 'ĕ', '\\ua': 'ă',
+  '\\vs': 'š', '\\vc': 'č', '\\vr': 'ř',
+  '\\.n': 'ṅ', '\\.m': 'ṁ',
+  '\\dn': 'ṇ', '\\ds': 'ṣ', '\\dt': 'ṭ', '\\dd': 'ḍ', '\\dr': 'ṛ', '\\dh': 'ḥ', '\\dl': 'ḷ',
+  '\\cc': 'ç', '\\cs': 'ş',
+};
+
+function latexToUnicode(text: string): string {
+  let s = text.trim().replaceAll('{\\i}', 'i').replaceAll('\\i', 'i');
+  const mapAccent = (_: string, cmd: string, ch: string) => LATEX_ACCENTS[cmd + ch] ?? ch;
+  s = s.replace(/\{\s*(\\[\'"`^~=uv.dc])\s*\{?([A-Za-z])\}?\s*\}/g, mapAccent);
+  s = s.replace(/(\\[\'"`^~=uv.dc])\s*\{([A-Za-z])\}/g, mapAccent);
+  s = s.replace(/(\\[\'"`^~])([A-Za-z])/g, mapAccent);
+  s = s
+    .replaceAll('\\&', '&')
+    .replaceAll('\\_', '_')
+    .replaceAll('\\%', '%')
+    .replaceAll('--', '–')
+    .replaceAll('``', '“')
+    .replaceAll("''", '”');
+  s = s.replace(/\\(?:textit|emph)\{([^{}]*)\}/g, '‹i›$1‹/i›');
+  while (s.includes('{') || s.includes('}')) {
+    const next = s.replace(/\{([^{}]*)\}/g, '$1');
+    if (next === s) {
+      s = s.replace(/[{}]/g, '');
+      break;
+    }
+    s = next;
+  }
+  return s.replace(/\s+/g, ' ').trim();
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+}
+
+function withItalics(text: string): string {
+  return escapeHtml(text).replaceAll('‹i›', '<em>').replaceAll('‹/i›', '</em>');
+}
+
+function parseBib(content: string): BibEntry[] {
+  const entries: BibEntry[] = [];
+  let i = 0;
+  const n = content.length;
+  while (i < n) {
+    const at = content.indexOf('@', i);
+    if (at === -1) break;
+    const head = content.slice(at).match(/^@([A-Za-z]+)\s*\{\s*([^,\s]+)\s*,/);
+    if (!head) {
+      i = at + 1;
+      continue;
+    }
+    const type = head[1].toLowerCase();
+    const key = head[2].trim();
+    let pos = at + head[0].length;
+    let depth = 1;
+    const bodyStart = pos;
+    while (pos < n && depth > 0) {
+      if (content[pos] === '{') depth++;
+      else if (content[pos] === '}') depth--;
+      pos++;
+    }
+    const raw = content.slice(at, pos).trim();
+    const body = content.slice(bodyStart, pos - 1);
+    i = pos;
+    if (type === 'comment' || type === 'preamble' || type === 'string') continue;
+
+    const fields: Record<string, string> = {};
+    let j = 0;
+    const bn = body.length;
+    while (j < bn) {
+      const fm = body.slice(j).match(/^\s*([A-Za-z0-9_-]+)\s*=\s*/);
+      if (!fm) {
+        j++;
+        continue;
+      }
+      const fname = fm[1].toLowerCase();
+      j += fm[0].length;
+      if (j >= bn) break;
+      let val = '';
+      if (body[j] === '{') {
+        let d = 1;
+        j++;
+        const vs = j;
+        while (j < bn && d > 0) {
+          if (body[j] === '{') d++;
+          else if (body[j] === '}') d--;
+          j++;
+        }
+        val = body.slice(vs, j - 1);
+      } else if (body[j] === '"') {
+        j++;
+        const vs = j;
+        while (j < bn && body[j] !== '"') {
+          j += body[j] === '\\' && j + 1 < bn ? 2 : 1;
+        }
+        val = body.slice(vs, j);
+        j++;
+      } else {
+        const vs = j;
+        while (j < bn && !',\n\r'.includes(body[j])) j++;
+        val = body.slice(vs, j).trim();
+      }
+      fields[fname] = val.trim();
+      while (j < bn && ' \t\r\n,'.includes(body[j])) j++;
+    }
+    entries.push({ type, key, fields, raw });
+  }
+  return entries;
+}
+
+function formatAuthors(rawAuthor: string): { label: string; sortKey: string } {
+  if (!rawAuthor) return { label: '', sortKey: 'zzz' };
+  const parts = rawAuthor.split(/\s+and\s+/);
+  const formatted: string[] = [];
+  let sortKey = 'zzz';
+  parts.forEach((p, idx) => {
+    const clean = latexToUnicode(p);
+    if (clean.includes(',')) {
+      const [last, first = ''] = clean.split(',', 2).map((x) => x.trim());
+      if (idx === 0) {
+        sortKey = last.toLowerCase();
+        formatted.push(first ? `${last}, ${first}` : last);
+      } else {
+        formatted.push(first ? `${first} ${last}` : last);
+      }
+    } else {
+      if (idx === 0) sortKey = (clean.split(/\s+/).at(-1) ?? 'zzz').toLowerCase();
+      formatted.push(clean);
+    }
+  });
+  if (formatted.length === 1) return { label: formatted[0], sortKey };
+  if (formatted.length === 2) return { label: `${formatted[0]} dan ${formatted[1]}`, sortKey };
+  return { label: `${formatted.slice(0, -1).join(', ')}, dan ${formatted.at(-1)}`, sortKey };
+}
+
+interface RenderedRef {
+  key: string;
+  sortKey: string;
+  year: string;
+  citationHtml: string;
+  doiHref: string | null;
+  urlHref: string | null;
+  urlLabel: string;
+  searchText: string;
+  raw: string;
+}
+
+const bibPath = path.join(process.cwd(), 'public', 'ta', 'daftar-pustaka.bib');
+const bibRaw = fs.readFileSync(bibPath, 'utf-8');
+const refs: RenderedRef[] = parseBib(bibRaw)
+  .map((entry) => {
+    const f = entry.fields;
+    const rawAuthor = f.author ?? f.editor ?? '';
+    const isEditor = !f.author && Boolean(f.editor);
+    const { label: authors, sortKey } = formatAuthors(rawAuthor);
+    const year = latexToUnicode(f.year ?? (f.date ? f.date.slice(0, 4) : 't.t.'));
+    const title = latexToUnicode(f.title ?? '');
+    const journal = latexToUnicode(f.journal ?? f.journaltitle ?? '');
+    const booktitle = latexToUnicode(f.booktitle ?? '');
+    const publisher = latexToUnicode(f.publisher ?? f.institution ?? f.organization ?? '');
+    const address = latexToUnicode(f.address ?? f.location ?? '');
+    const volume = latexToUnicode(f.volume ?? '');
+    const number = latexToUnicode(f.number ?? '');
+    const pages = latexToUnicode(f.pages ?? '');
+    const note = latexToUnicode(f.note ?? '');
+    const eprint = latexToUnicode(f.eprint ?? '');
+    const doi = (f.doi ?? '').trim();
+    const url = (f.url ?? '').trim();
+
+    const parts: string[] = [];
+    if (authors) {
+      parts.push(`<span class="ref-author">${withItalics(authors)}${isEditor ? ' (ed.)' : ''}</span>.`);
+    }
+    parts.push(`${escapeHtml(year)}.`);
+    if (['book', 'phdthesis', 'mastersthesis', 'manual'].includes(entry.type)) {
+      parts.push(`<em>${withItalics(title)}</em>.`);
+    } else {
+      parts.push(`“${withItalics(title)}.”`);
+    }
+    if (journal) {
+      let j = `<em>${withItalics(journal)}</em>`;
+      if (volume) {
+        j += ` ${escapeHtml(volume)}`;
+        if (number) j += ` (${escapeHtml(number)})`;
+      }
+      if (pages) j += `: ${escapeHtml(pages)}`;
+      parts.push(`${j}.`);
+    } else if (booktitle) {
+      let b = `Dalam <em>${withItalics(booktitle)}</em>`;
+      if (volume) b += `, vol. ${escapeHtml(volume)}`;
+      if (pages) b += `, hal. ${escapeHtml(pages)}`;
+      parts.push(`${b}.`);
+    }
+    if (publisher) {
+      parts.push(`${address ? `${escapeHtml(address)}: ` : ''}${escapeHtml(publisher)}.`);
+    } else if (note) {
+      parts.push(`${withItalics(note)}.`);
+    } else if (eprint) {
+      parts.push(`arXiv:${escapeHtml(eprint)}.`);
+    }
+
+    const doiHref = doi ? `https://doi.org/${doi.replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '')}` : null;
+    const urlHref = url || (eprint && !doi ? `https://arxiv.org/abs/${eprint}` : null);
+    const urlLabel = url ? 'Tautan' : 'arXiv';
+
+    return {
+      key: entry.key,
+      sortKey,
+      year,
+      citationHtml: parts.join(' '),
+      doiHref,
+      urlHref,
+      urlLabel,
+      searchText: `${authors} ${year} ${title} ${journal} ${booktitle} ${publisher} ${entry.key}`.toLowerCase(),
+      raw: entry.raw,
+    };
+  })
+  .sort((a, b) => a.sortKey.localeCompare(b.sortKey) || a.year.localeCompare(b.year));
+
+const rawBibMap = Object.fromEntries(refs.map((r) => [r.key, r.raw]));
+---
+
+<Base
+  locale="id"
+  title="Proposal Tugas Akhir"
+  description="Salindia seminar proposal dan daftar pustaka lengkap Tugas Akhir — Pengenalan Aksara Kawi pada Citra Prasasti."
+  alternates={{ id: '/ta/' }}
+>
+  <article class="page tufte ta-page">
+    <header class="ta-head">
+      <h1>Pengenalan Aksara Kawi pada Citra Prasasti dengan Data Sintetis dan Koreksi Kontekstual untuk Generalisasi Antarprasasti</h1>
+      <p class="ta-actions">
+        <a class="ta-primary" href="/ta/slides.pdf" target="_blank" rel="noopener">Buka salindia proposal (PDF)</a>
+        <a href="/ta/daftar-pustaka.bib" download>Unduh BibTeX</a>
+      </p>
+    </header>
+
+    <aside class="ta-meta" aria-label="Keterangan penelitian">
+      <p><strong>Z. Nayaka Athadiansyah</strong> (13523094)</p>
+      <p>Pembimbing: Prof. Dr. Ir. Rinaldi, M.T.</p>
+      <p>IF4091 Penyusunan Proposal · Teknik Informatika, STEI ITB</p>
+    </aside>
+
+    <hr class="ta-rule" />
+
+    <section class="ta-refs" aria-labelledby="dafpus-heading">
+      <div class="ta-refs-head">
+        <h2 id="dafpus-heading" class="kawung-mark">Daftar pustaka</h2>
+        <span class="ta-count" id="ta-count" aria-live="polite">{refs.length} rujukan</span>
+      </div>
+
+      <div class="ta-search-wrap">
+        <label class="visually-hidden" for="ta-search">Cari rujukan menurut penulis, judul, atau tahun</label>
+        <input
+          id="ta-search"
+          class="ta-search"
+          type="search"
+          placeholder="Saring penulis, judul, atau tahun…"
+          autocomplete="off"
+        />
+      </div>
+
+      <ol class="ta-list" id="ta-list">
+        {refs.map((r) => (
+          <li class="ta-item" data-search={r.searchText}>
+            <p class="ta-cit" set:html={r.citationHtml} />
+            <div class="ta-item-links">
+              {r.doiHref && (
+                <a href={r.doiHref} target="_blank" rel="noopener">DOI</a>
+              )}
+              {r.urlHref && (
+                <a href={r.urlHref} target="_blank" rel="noopener">{r.urlLabel}</a>
+              )}
+              <button type="button" class="ta-copy" data-key={r.key}>Salin BibTeX</button>
+            </div>
+          </li>
+        ))}
+      </ol>
+
+      <p class="ta-empty" id="ta-empty" hidden>Tidak ada rujukan yang cocok dengan kata kunci tersebut.</p>
+    </section>
+  </article>
+
+  <script is:inline define:vars={{ rawBibMap }}>
+    const input = document.getElementById('ta-search');
+    const items = Array.from(document.querySelectorAll('.ta-item'));
+    const countEl = document.getElementById('ta-count');
+    const emptyEl = document.getElementById('ta-empty');
+
+    input?.addEventListener('input', () => {
+      const q = input.value.trim().toLowerCase();
+      let visible = 0;
+      for (const el of items) {
+        const match = !q || (el.dataset.search ?? '').includes(q);
+        el.hidden = !match;
+        if (match) visible++;
+      }
+      if (countEl) countEl.textContent = `${visible} rujukan`;
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    });
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('.ta-copy') : null;
+      if (!(btn instanceof HTMLButtonElement)) return;
+      const raw = rawBibMap[btn.dataset.key ?? ''];
+      if (!raw) return;
+      try {
+        await navigator.clipboard.writeText(raw);
+        const orig = btn.textContent;
+        btn.textContent = 'Tersalin';
+        btn.dataset.copied = 'true';
+        setTimeout(() => {
+          btn.textContent = orig;
+          delete btn.dataset.copied;
+        }, 1500);
+      } catch {}
+    });
+  </script>
+</Base>
+
+<style>
+  .ta-head {
+    grid-column: 1;
+  }
+
+  .ta-head h1 {
+    font-size: clamp(1.5rem, 2.6vw, 2.05rem);
+    line-height: 1.24;
+    letter-spacing: -0.015em;
+  }
+
+  .ta-actions {
+    margin-top: var(--k-space-4);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.5rem 1.25rem;
+    font-size: var(--k-size-base);
+  }
+
+  .ta-primary {
+    font-weight: 600;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .ta-meta {
+    grid-column: 3;
+    padding-top: 0.35rem;
+    font-size: var(--k-size-small);
+    line-height: 1.55;
+    color: var(--k-muted);
+  }
+
+  .ta-meta p + p {
+    margin-top: 0.25rem;
+  }
+
+  .ta-meta strong {
+    color: var(--k-ink);
+    font-weight: 600;
+  }
+
+  .ta-rule {
+    grid-column: 1;
+    margin-block: var(--k-space-5) var(--k-space-4);
+  }
+
+  .ta-refs {
+    grid-column: 1;
+  }
+
+  .ta-refs-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--k-space-3);
+    margin-bottom: var(--k-space-3);
+  }
+
+  .ta-refs-head h2 {
+    margin: 0;
+  }
+
+  .ta-count {
+    font-size: var(--k-size-small);
+    color: var(--k-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .ta-search-wrap {
+    margin-bottom: var(--k-space-4);
+  }
+
+  .ta-search {
+    width: 100%;
+    padding: 0.45rem 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--k-rule);
+    font-size: var(--k-size-base);
+    color: var(--k-ink);
+    transition: border-color 0.2s ease-out;
+  }
+
+  .ta-search::placeholder {
+    color: var(--k-muted);
+    opacity: 0.85;
+  }
+
+  .ta-search:focus {
+    outline: none;
+    border-bottom-color: var(--k-accent);
+  }
+
+  .ta-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .ta-item {
+    padding-block: 0.9rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--k-rule) 65%, transparent);
+  }
+
+  .ta-item:last-child {
+    border-bottom: 0;
+  }
+
+  .ta-cit {
+    font-size: 0.94rem;
+    line-height: 1.62;
+    padding-left: 1.5em;
+    text-indent: -1.5em;
+    hyphens: none;
+  }
+
+  .ta-cit :global(.ref-author) {
+    font-weight: 600;
+  }
+
+  .ta-item-links {
+    margin-top: 0.35rem;
+    padding-left: 1.5em;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    font-size: var(--k-size-small);
+  }
+
+  .ta-copy {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--k-muted);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 0.2em;
+    transition: color 0.15s ease-out, text-decoration-color 0.15s ease-out;
+  }
+
+  .ta-copy:hover,
+  .ta-copy:focus-visible {
+    color: var(--k-accent);
+    text-decoration-color: color-mix(in srgb, var(--k-accent) 45%, transparent);
+  }
+
+  .ta-copy[data-copied='true'] {
+    color: var(--k-accent);
+  }
+
+  .ta-empty {
+    margin-top: var(--k-space-4);
+    color: var(--k-muted);
+    font-size: var(--k-size-small);
+  }
+
+  @media (width < 56rem) {
+    .ta-meta {
+      grid-column: 1;
+      margin-top: var(--k-space-3);
+      padding-top: 0;
+    }
+  }
+</style>
