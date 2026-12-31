@@ -63,7 +63,7 @@ const key = '<kbd><span data-pal-key>Ctrl</span> K</kbd>';
 <script>
   import { seep } from '../scripts/dye';
 
-  // shown once, on the first visit, a moment after the page settles; dismissing it, or reaching the end,
+  // shown once, on the first visit, once the visitor has had time with the page; dismissing it, or reaching the end,
   // is remembered. the command palette's "show the guide" plays it again (scripts/palette.ts)
   const root = document.documentElement;
   const slips = ['seal', 'tassel', 'done'].map((s) => document.getElementById(`guide-${s}`));
@@ -184,9 +184,34 @@ const key = '<kbd><span data-pal-key>Ctrl</span> K</kbd>';
     });
     document.addEventListener('k:guide', () => start(true));
 
+    // the hero is read first: the tour waits until a hand reaches for the cord, or the page has been in view for
+    // a while, so a first visit opens on who the site is by, not on a slip over the masthead
     if (!seen()) {
-      const later = () =>
-        setTimeout(() => ('requestIdleCallback' in window ? requestIdleCallback(() => start(false), { timeout: 1200 }) : start(false)), 1500);
+      const DWELL = 12000;
+      let shown = 0;
+      let since = 0;
+      let timer = 0;
+      let gone = false;
+      const go = () => {
+        if (gone) return;
+        gone = true;
+        clearTimeout(timer);
+        document.removeEventListener('visibilitychange', pace);
+        'requestIdleCallback' in window ? requestIdleCallback(() => start(false), { timeout: 1200 }) : start(false);
+      };
+      // only time with the tab in front counts toward the dwell
+      const pace = () => {
+        if (gone) return;
+        clearTimeout(timer);
+        if (document.hidden) shown += since ? Date.now() - since : 0;
+        else {
+          since = Date.now();
+          timer = window.setTimeout(go, Math.max(0, DWELL - shown));
+        }
+      };
+      for (const el of [seal, tassel]) for (const e of ['pointerenter', 'focusin']) el.addEventListener(e, go, { once: true });
+      document.addEventListener('visibilitychange', pace);
+      const later = () => pace();
       if (document.readyState === 'complete') later();
       else addEventListener('load', later, { once: true });
     }
