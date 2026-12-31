@@ -39,6 +39,7 @@ const ogKey = base.replaceAll('/', '');
 const hasCard = (ogPages as readonly string[]).includes(ogKey);
 const ogImage = new URL(hasCard ? `/og/${locale}/${ogKey}.jpg` : '/og.jpg', Astro.site);
 const ogAlt = hasCard ? fullTitle : t('og.alt');
+const feed = localizePath(locale, '/rss.xml');
 // structured data: who the site is by, on the home page
 const jsonld =
   base === '/'
@@ -98,6 +99,7 @@ const jsonld =
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${t('nav.blog')} · ${t('site.name')}`} href={feed} />
     {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
     <!-- set the stored theme and dye before first paint, so there is no flash -->
     <script is:inline>
