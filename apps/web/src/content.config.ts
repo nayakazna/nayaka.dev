@@ -51,6 +51,9 @@ const projects = defineCollection({
       links: z.object({ repo: z.url().optional(), demo: z.url().optional(), paper: z.url().optional() }).default({}),
       period: z.string(),
       featured: z.boolean().default(false),
+      // in the hands of real users, not a class or competition build. `impact` is its one line of evidence: "5,000+ students"
+      shipped: z.boolean().default(false),
+      impact: z.string().optional(),
       cover: image().optional(),
       model: z.string().optional(),
     }),
