@@ -20,7 +20,7 @@ const locale = localeFromParam(Astro.params.lang);
 const t = useTranslations(locale);
 const { entry, translations } = Astro.props;
 const { Content } = await render(entry);
-const { title, description, date, cover } = entry.data;
+const { title, description, date, updated, tags, cover } = entry.data;
 const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'long', day: 'numeric' });
 
 // a locale without a translation of this post points at the post's own language
@@ -32,7 +32,14 @@ const alternates = Object.fromEntries(
 );
 ---
 
-<Base locale={locale} title={title} description={description} alternates={alternates}>
+<Base
+  locale={locale}
+  title={title}
+  description={description}
+  alternates={alternates}
+  ogImage={`/og/${locale}/blog/${entrySlug(entry)}.jpg`}
+  article={{ published: date, modified: updated, tags }}
+>
   <article class="tufte">
     <p class="back"><a href={localizePath(locale, '/blog/')}>← {t('nav.blog')}</a></p>
     <h1>{title}</h1>

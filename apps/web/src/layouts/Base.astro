@@ -21,9 +21,13 @@ interface Props {
   noindex?: boolean;
   /** the page contains Aksara Jawa: preload that face so it doesn't shift the layout when it swaps in */
   aksara?: boolean;
+  /** a site path to this page's own social card, over the section card or the seal */
+  ogImage?: string;
+  /** the page is a post: og:type article and a BlogPosting in the structured data */
+  article?: { published: Date; modified?: Date | undefined; tags: string[] };
 }
 
-const { locale, title, description, noindex = false, aksara = false } = Astro.props;
+const { locale, title, description, noindex = false, aksara = false, article } = Astro.props;
 const t = useTranslations(locale);
 const base = unlocalizePath(Astro.url.pathname);
 const alternates: Alternates =
@@ -37,12 +41,25 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 // inner pages have a generated card; the home page, the 404 and fixtures share the seal
 const ogKey = base.replaceAll('/', '');
 const hasCard = (ogPages as readonly string[]).includes(ogKey);
-const ogImage = new URL(hasCard ? `/og/${locale}/${ogKey}.jpg` : '/og.jpg', Astro.site);
-const ogAlt = hasCard ? fullTitle : t('og.alt');
+const ogImage = new URL(Astro.props.ogImage ?? (hasCard ? `/og/${locale}/${ogKey}.jpg` : '/og.jpg'), Astro.site);
+const ogAlt = Astro.props.ogImage || hasCard ? fullTitle : t('og.alt');
 const feed = localizePath(locale, '/rss.xml');
-// structured data: who the site is by, on the home page
-const jsonld =
-  base === '/'
+// structured data: who the site is by, on the home page; what a post is and who wrote it, on a post
+const jsonld = article
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: title,
+      description: desc,
+      url: String(canonical),
+      image: String(ogImage),
+      inLanguage: localeTags[locale],
+      datePublished: article.published.toISOString(),
+      dateModified: (article.modified ?? article.published).toISOString(),
+      keywords: article.tags,
+      author: { '@type': 'Person', '@id': `${Astro.site}#me`, name: author.name, url: String(Astro.site) },
+    }
+  : base === '/'
     ? {
         '@context': 'https://schema.org',
         '@graph': [
@@ -81,7 +98,10 @@ const jsonld =
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={desc} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && <meta property="article:published_time" content={article.published.toISOString()} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified.toISOString()} />}
+    {article?.tags.map((tag) => <meta property="article:tag" content={tag} />)}
     <meta property="og:site_name" content={t('site.name')} />
     <meta property="og:locale" content={localeTags[locale]} />
     {locales.filter((l) => l !== locale && alternates[l]).map((l) => <meta property="og:locale:alternate" content={localeTags[l]} />)}
