@@ -1,0 +1,52 @@
+---
+// the landing's story, a little babad: a lede that stays open, then the chapters a step at a time (StoryChapter).
+// left out until a chapter is published, like the other blocks
+import { getCollection } from 'astro:content';
+import StoryChapter from './StoryChapter.astro';
+import { useTranslations, type Locale } from '../i18n';
+import { localizedEntries } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const chapters = localizedEntries(await getCollection('story', (c) => c.data.status === 'published'), locale).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+{
+  chapters.length > 0 && (
+    <section class="story" aria-labelledby="h-story">
+      <h2 id="h-story" class="kawung-mark">{t('home.story')}</h2>
+      <p class="lede">{t('story.lede')}</p>
+      <StoryChapter locale={locale} chapters={chapters} />
+    </section>
+  )
+}
+
+<script>
+  // a link to a chapter (#bab-…) opens it and every chapter before it, which it sits inside
+  const reveal = () => {
+    const at = location.hash ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+    if (!at?.closest('.story')) return;
+    for (let el: HTMLElement | null = at; el; el = el.parentElement?.closest('details') ?? null) {
+      if (el instanceof HTMLDetailsElement) el.open = true;
+    }
+    at.scrollIntoView();
+  };
+  reveal();
+  addEventListener('hashchange', reveal);
+  // a printed page has no hands to open it
+  addEventListener('beforeprint', () => document.querySelectorAll<HTMLDetailsElement>('.story details').forEach((d) => (d.open = true)));
+</script>
+
+<style>
+  .story { margin-block: var(--k-space-6) 0; counter-reset: sidenote; }
+  h2 { margin-block: 0 var(--k-space-3); font-size: var(--k-size-h2); }
+  .lede { max-width: var(--measure); margin: 0; }
+  @media (width < 56rem) {
+    .story { max-width: var(--measure); margin-top: var(--k-space-5); }
+  }
+</style>

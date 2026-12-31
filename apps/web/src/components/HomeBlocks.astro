@@ -1,5 +1,6 @@
 ---
-// the landing page's own content: pinned work, then the newest three things across the blog and the library.
+// the landing page's own content: pinned work, then what is slotted in (the story), then the newest three things
+// across the blog and the library.
 // each block is left out until it has something to show, so an empty collection never leaves a bare heading
 import { getCollection } from 'astro:content';
 import { localizePath, useTranslations, type Locale, type UIKey } from '../i18n';
@@ -72,6 +73,9 @@ const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month
     </section>
   )
 }
+
+<!-- between the work and the latest: the story (HomeStory.astro), which grows from what the work shows -->
+<slot />
 
 {
   latest.length > 0 && (

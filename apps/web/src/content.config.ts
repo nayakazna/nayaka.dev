@@ -59,6 +59,19 @@ const projects = defineCollection({
     }),
 });
 
+// the landing's story, a chapter per folder (`content/story/01-.../index.en.mdx`). each chapter opens from the
+// line before it: `invite` is that line, the summary a reader presses to read on
+const story = defineCollection({
+  loader: localized(`${root}/story`, '*/index.*.mdx'),
+  schema: z.object({
+    title: z.string(),
+    lang: z.enum(locales),
+    order: z.number().int(),
+    invite: z.string(),
+    status: z.enum(['draft', 'published']).default('draft'),
+  }),
+});
+
 const subjects = defineCollection({
   loader: localized(`${root}/notes`, '*/subject.*.yaml'),
   schema: z.object({
@@ -137,4 +150,4 @@ const pages = defineCollection({
   schema: common,
 });
 
-export const collections = { blog, projects, subjects, notes, slides, cheatsheets, music, topster, pages };
+export const collections = { blog, projects, story, subjects, notes, slides, cheatsheets, music, topster, pages };

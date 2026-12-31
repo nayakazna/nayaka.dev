@@ -59,6 +59,10 @@ export default {
   'notfound.terminal': 'Open the terminal',
   'home.work': 'Selected work',
   'home.latest': 'Latest',
+  // the landing's story (HomeStory.astro). the lede stays open above the first chapter's invite: TODO, yours to write
+  'home.story': 'My story',
+  'story.lede': '[One or two sentences that stay open above the story: who you are in a line, and why it’s worth a few minutes.]',
+  'story.pada': 'Pada luhur: in a Javanese letter it opens a message to someone held in high regard',
   'footer.colophon': 'Set in Newsreader and Plus Jakarta Sans.',
   // the note on the copyright year's sengkalan (Footer.astro); the phrase's own words are in data/sengkalan.ts
   'sengkalan.title': 'Surya sengkala',
