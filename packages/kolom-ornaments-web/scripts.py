@@ -51,6 +51,9 @@ NAMES = [
 # framed by the pada rerenggan, the ornaments that open and close a title in a Javanese manuscript
 GREETING = ('greeting', 'jawa', '꧁ꦱꦸꦒꦼꦁꦫꦮꦸꦃ꧂', 'jv', 1.6)
 ORNAMENTS = {'꧁', '꧂'}
+# pada luhur, which opens a letter to someone held in high regard: it opens each chapter of the landing's story.
+# drawn on its own (`scripts.py pada`), so the rest of scripts.json is left as it was made
+PADA = ('jawa', '꧅')
 
 # a common frame so every variant sits on the same baseline: y from -TOP to +BOTTOM, em = 1000
 TOP, BOTTOM = 1000, 420
@@ -103,6 +106,24 @@ def outline(font_key: str, text: str, target, split=frozenset()):
     return (pen.getCommands(), orn.getCommands(), width) if split else (pen.getCommands(), width)
 
 
+def pada():
+    """the chapter mark, cropped to its ink at em 1000, into scripts.json beside what is already there"""
+    font_key, text = PADA
+    tt, _ = load(FONTS[font_key])
+    gs = tt.getGlyphSet()
+    name = tt.getBestCmap()[ord(text)]
+    k = 1000 / tt['head'].unitsPerEm
+    bp = BoundsPen(gs)
+    gs[name].draw(TransformPen(bp, (k, 0, 0, k, 0, 0)))
+    x0, y0, x1, y1 = bp.bounds
+    pen = SVGPathPen(gs, lambda v: f'{v:.0f}')
+    gs[name].draw(TransformPen(pen, (k, 0, 0, -k, -x0, y1)))
+    path = WEB / 'src/generated/scripts.json'
+    meta = json.loads(path.read_text())
+    meta['pada'] = {'text': text, 'width': round(x1 - x0), 'height': round(y1 - y0), 'd': pen.getCommands()}
+    path.write_text(json.dumps(meta, ensure_ascii=False, indent=1) + '\n')
+
+
 def main():
     out = {}
     for key, font_key, text, lang, target in NAMES:
@@ -120,4 +141,5 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    pada() if sys.argv[1:] == ['pada'] else main()

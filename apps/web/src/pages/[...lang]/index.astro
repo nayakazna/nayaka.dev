@@ -5,6 +5,7 @@ import ClothNote from '../../components/ClothNote.astro';
 import SocialLinks from '../../components/SocialLinks.astro';
 import HomeBlocks from '../../components/HomeBlocks.astro';
 import HomePair from '../../components/HomePair.astro';
+import HomeStory from '../../components/HomeStory.astro';
 import scripts from '../../generated/scripts.json';
 import { localeFromParam, localeParams, useTranslations, type UIKey } from '../../i18n';
 
@@ -37,8 +38,8 @@ const g = scripts.greeting;
           {names.map(([id, n]) => <span class="g v" lang={n.lang} style={`--w: ${n.width / 1000}em; --m: url('/orn/name-${id}.svg')`} />)}
         </span>
         <span class="scripts" aria-hidden="true">
-          {/* the Latin name's width in Newsreader, measured (2.996em): the outlines carry theirs from scripts.py */}
-          <span class="script on" style="--w: 3em"><span>{t('script.latin')}</span></span>
+          {/* the Latin name's width in Piazzolla 550, measured (3.178em): the outlines carry theirs from scripts.py */}
+          <span class="script on" style="--w: 3.18em"><span>{t('script.latin')}</span></span>
           {
             names.map(([id, n]) => (
               <span class="script" style={`--w: ${n.width / 1000}em`}>
@@ -66,7 +67,9 @@ const g = scripts.greeting;
       <ClothNote locale={locale} motif="megamendung" />
     </div>
   </section>
-  <HomeBlocks locale={locale} />
+  <HomeBlocks locale={locale}>
+    <HomeStory locale={locale} />
+  </HomeBlocks>
   <HomePair locale={locale} />
 </Base>
 
@@ -172,11 +175,11 @@ const g = scripts.greeting;
     width: var(--w);
     height: 1.42em;
   }
-  /* Newsreader's baseline falls 0.733em into a 1em line: padded down to 1em, as in the outlines' frames */
+  /* Piazzolla's baseline falls 0.895em into a 1em line: padded down to 1em, as in the outlines' frames */
   .latin {
     display: block;
     height: 1.42em;
-    padding-top: 0.267em;
+    padding-top: 0.105em;
     line-height: 1;
   }
   /* the rule is as long as its name is wide: --w is in the heading's em (as the outlines are sized), so the box

@@ -1,0 +1,418 @@
+---
+// a note, read: the contents in a sidebar on the left, the text, and the margin for its sidenotes and
+// equation numbers. a note picks its layout in its front matter (`layout`):
+//   full      a longer measure, the sidenotes in the margin beside it (the default)
+//   margin    the same with the shorter measure
+//   endnotes  no margin column: a note's number opens it in place under its paragraph, and each section
+//             also lists its notes at its end, like a printed book
+// the contents sidebar folds away to a rail, and the reader's choice is remembered; below 73rem it becomes a
+// drawer that opens from a button
+import { getCollection, render } from 'astro:content';
+import { localizePath, useTranslations, type Locale } from '../i18n';
+import { localeTags } from '../i18n/config';
+import { entryKey, localizedEntries } from '../i18n/content';
+import { fieldPath, noteSlug, seriesNeighbours, type Note } from '../data/library';
+
+interface Props {
+  locale: Locale;
+  entry: Note;
+  /** overrides the note's own `layout` front matter */
+  layout?: Note['data']['layout'];
+}
+const { locale, entry } = Astro.props;
+const layout = Astro.props.layout ?? entry.data.layout;
+const t = useTranslations(locale);
+const { Content, headings } = await render(entry);
+const { title, description, date, field, prerequisites, series, preface } = entry.data;
+const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'long', day: 'numeric' });
+
+const fields = await getCollection('fields');
+const crumbs = fieldPath(fields, field.id);
+const notes = localizedEntries(await getCollection('notes', (n) => n.data.status === 'published'), locale);
+const bySlug = new Map(notes.map((n) => [noteSlug(n), n]));
+const prereqs = prerequisites.map((s) => {
+  const n = bySlug.get(s);
+  if (!n) throw new Error(`${entry.id}: unknown prerequisite "${s}"`);
+  return n;
+});
+const { prev, next } = seriesNeighbours(notes, entry);
+const seriesEntry = series
+  ? localizedEntries(await getCollection('series'), locale).find((s) => entryKey(s.id) === series.id)
+  : undefined;
+const href = (slug: string) => localizePath(locale, `/notes/${slug}/`);
+
+// sections and their subsections; deeper headings stay out of the sidebar
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+<div class="note-shell" data-note-shell data-layout={layout}>
+  <aside class="toc" id="note-toc" aria-label={t('toc.title')} data-toc>
+    <div class="toc-head">
+      <p class="toc-title">{t('toc.title')}</p>
+      <button type="button" class="toc-fold" data-toc-fold aria-controls="note-toc-list" aria-expanded="true" aria-label={t('toc.hide')} title={t('toc.hide')}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><path d="M9.5 4.5v15M15.5 9.5 13 12l2.5 2.5" /></svg>
+      </button>
+    </div>
+    <ol class="toc-list" id="note-toc-list">
+      {
+        toc.map((h) => (
+          <li class:list={[`d${h.depth}`]}>
+            <a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a>
+          </li>
+        ))
+      }
+    </ol>
+  </aside>
+  <button type="button" class="toc-open" data-toc-open aria-controls="note-toc" aria-expanded="false" aria-label={t('toc.show')} title={t('toc.show')}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h13" /></svg>
+    <span>{t('toc.title')}</span>
+  </button>
+  <div class="toc-scrim" data-toc-scrim hidden></div>
+
+  <article class="tufte prose" data-layout={layout} data-back={t('notes.back')} data-reading>
+    <nav class="crumbs" aria-label={t('notes.in')}>
+      <a href={localizePath(locale, '/library/')}>{t('nav.library')}</a>
+      {crumbs.map((f) => <> › <span>{f.data.name[locale]}</span></>)}
+    </nav>
+    <h1>{title}</h1>
+    {description && <p class="lede">{description}</p>}
+    <p class="muted"><time datetime={date.toISOString()}>{day.format(date)}</time></p>
+    {
+      prereqs.length > 0 && (
+        <p class="prereq muted">
+          {t('notes.prereq')}:{' '}
+          {prereqs.map((n, i) => <>{i > 0 && ', '}<a href={href(noteSlug(n))}>{n.data.title}</a></>)}
+        </p>
+      )
+    }
+    {
+      preface && (
+        <aside class="preface" aria-label={t('notes.preface')}>
+          <span class="preface-label">{t('notes.preface')}</span> {preface}
+        </aside>
+      )
+    }
+    <Content />
+    {
+      seriesEntry && (prev || next) && (
+        <nav class="series" aria-label={`${t('notes.series')}: ${seriesEntry.data.title}`}>
+          <p class="muted">{t('notes.series')}: {seriesEntry.data.title}</p>
+          <div class="pager">
+            {prev ? <a rel="prev" href={href(noteSlug(prev))}>← {prev.data.title}</a> : <span />}
+            {next && <a rel="next" href={href(noteSlug(next))}>{next.data.title} →</a>}
+          </div>
+        </nav>
+      )
+    }
+    <span class="canting" data-canting aria-hidden="true"><i class="nib"></i></span>
+  </article>
+</div>
+
+<script is:inline>
+  // before first paint: a reader who folded the sidebar away gets it folded, with no flash of it open
+  try {
+    if (localStorage.getItem('note-toc') === 'folded') document.querySelector('[data-note-shell]').classList.add('toc-folded');
+  } catch {}
+</script>
+
+<script>
+  const shell = document.querySelector<HTMLElement>('[data-note-shell]');
+  if (shell) {
+    const aside = shell.querySelector<HTMLElement>('[data-toc]')!;
+    const fold = shell.querySelector<HTMLButtonElement>('[data-toc-fold]')!;
+    const open = shell.querySelector<HTMLButtonElement>('[data-toc-open]')!;
+    const scrim = shell.querySelector<HTMLElement>('[data-toc-scrim]')!;
+    const drawer = matchMedia('(width < 73rem)');
+
+    // wide: the sidebar folds to a rail and back, remembered. narrow: it is a drawer, closed until asked for
+    const setFolded = (folded: boolean) => {
+      shell.classList.toggle('toc-folded', folded);
+      fold.setAttribute('aria-expanded', String(!folded));
+      open.setAttribute('aria-expanded', String(!folded));
+      try {
+        localStorage.setItem('note-toc', folded ? 'folded' : 'open');
+      } catch {}
+    };
+    const setDrawer = (on: boolean) => {
+      shell.classList.toggle('toc-drawer-open', on);
+      open.setAttribute('aria-expanded', String(on));
+      scrim.hidden = !on;
+      aside.inert = !on && drawer.matches;
+      if (on) aside.querySelector<HTMLElement>('a, button')?.focus();
+    };
+    const sync = () => {
+      shell.classList.remove('toc-drawer-open');
+      scrim.hidden = true;
+      aside.inert = drawer.matches;
+      open.setAttribute('aria-expanded', String(!drawer.matches && !shell.classList.contains('toc-folded')));
+    };
+    sync();
+    drawer.addEventListener('change', sync);
+
+    fold.addEventListener('click', () => (drawer.matches ? setDrawer(false) : setFolded(true)));
+    open.addEventListener('click', () => (drawer.matches ? setDrawer(true) : setFolded(false)));
+    scrim.addEventListener('click', () => setDrawer(false));
+    aside.addEventListener('click', (e) => {
+      if (drawer.matches && (e.target as HTMLElement).closest('a')) setDrawer(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && shell.classList.contains('toc-drawer-open')) {
+        setDrawer(false);
+        open.focus();
+      }
+    });
+
+    // where the reader is: a line a third of the way down the window. the section it's in is marked in the
+    // sidebar, each section's guide fills with how much of it lies above the line (read ones are full), and
+    // the canting line is drawn down the text to it
+    const links = [...aside.querySelectorAll<HTMLAnchorElement>('[data-toc-link]')];
+    const heads = links.map((a) => document.getElementById(a.dataset.tocLink!));
+    const body = shell.querySelector<HTMLElement>('article')!;
+    const canting = body.querySelector<HTMLElement>('[data-canting]')!;
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const line = innerHeight / 3;
+      const top = body.getBoundingClientRect().top;
+      const end = body.getBoundingClientRect().bottom;
+      const tops = heads.map((h) => h?.getBoundingClientRect().top ?? Infinity);
+      let current = -1;
+      links.forEach((a, i) => {
+        const from = tops[i]!;
+        const to = Math.min(tops[i + 1] ?? end, end);
+        if (from <= line) current = i;
+        const fill = Math.min(1, Math.max(0, (line - from) / Math.max(1, to - from)));
+        a.style.setProperty('--fill', fill.toFixed(3));
+      });
+      links.forEach((a, i) => a.toggleAttribute('aria-current', i === Math.max(0, current)));
+      canting.style.setProperty('--drawn', `${Math.max(0, Math.min(line, end) - top).toFixed(1)}px`);
+    };
+    addEventListener('scroll', () => (frame ||= requestAnimationFrame(mark)), { passive: true });
+    addEventListener('resize', () => (frame ||= requestAnimationFrame(mark)), { passive: true });
+    mark();
+
+    // endnotes: each section's sidenotes move to a numbered list at its end, and the note's place in the text
+    // becomes a link to it. without JS they stay where they are, opening in the line
+    // every layout builds the lists; the margin layouts show them only once the notes fold into the text
+    const article = shell.querySelector<HTMLElement>('article');
+    if (article) {
+      let n = 0;
+      let bucket: HTMLLIElement[] = [];
+      const flush = (before: Element | null) => {
+        if (!bucket.length) return;
+        const list = document.createElement('ol');
+        list.className = 'endnotes';
+        list.start = n - bucket.length + 1;
+        list.append(...bucket);
+        article.insertBefore(list, before);
+        bucket = [];
+      };
+      for (const child of [...article.children]) {
+        if (child.tagName === 'H2') flush(child);
+        // the note stays where it is too, folded: its number opens it in place, under its paragraph, and the
+        // list at the section's end holds a copy to read them all at once
+        for (const note of child.querySelectorAll<HTMLElement>('.sidenote')) {
+          n += 1;
+          const label = note.previousElementSibling as HTMLElement;
+          label.id = `en-ref-${n}`;
+          const item = document.createElement('li');
+          item.id = `en-${n}`;
+          item.append(...[...note.childNodes].map((c) => c.cloneNode(true)));
+          const back = document.createElement('a');
+          back.className = 'en-back';
+          back.href = `#en-ref-${n}`;
+          back.setAttribute('aria-label', article.dataset.back ?? '↩');
+          back.textContent = '↩';
+          item.append(' ', back);
+          bucket.push(item);
+        }
+      }
+      flush(article.querySelector('.series'));
+    }
+  }
+</script>
+
+<style>
+  /* ---- the frame: sidebar, then the tufte article (text and margin) ---- */
+  .note-shell {
+    --toc-w: 12.5rem;
+    display: grid;
+    grid-template-columns: var(--toc-w) 2rem minmax(0, 1fr);
+    align-items: start;
+    transition: grid-template-columns 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .note-shell.toc-folded { --toc-w: 2.75rem; }
+  .note-shell > article { position: relative; grid-column: 3; grid-row: 1; }
+
+  /* the canting line: a thread of wax drawn down the left edge of the text as far as you've read, its spout
+     (the nib) at the tip. it sits in the gap before the text, so it never crosses a word */
+  .canting {
+    position: absolute;
+    top: 0;
+    left: -1rem;
+    width: 2px;
+    height: var(--drawn, 0px);
+    border-radius: 1px;
+    background: linear-gradient(color-mix(in srgb, var(--k-accent) 25%, transparent), var(--k-accent));
+    pointer-events: none;
+  }
+  .canting .nib {
+    position: absolute;
+    bottom: -3px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    translate: -50% 0;
+    border-radius: 50% 50% 50% 0;
+    rotate: -45deg;
+    background: var(--k-accent);
+  }
+
+  .toc {
+    grid-column: 1;
+    grid-row: 1;
+    /* below the reading strip, which sticks to the top while a note is read (Header.astro) */
+    position: sticky;
+    top: 3.5rem;
+    max-height: calc(100dvh - 3.5rem - var(--k-space-5));
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    padding-right: var(--k-space-1);
+    font-size: var(--k-size-small);
+    line-height: 1.35;
+  }
+  .toc-head { display: flex; align-items: center; justify-content: space-between; gap: var(--k-space-2); margin-bottom: var(--k-space-2); }
+  .toc-title { margin: 0; font-family: var(--font-display); font-size: var(--k-size-h3); color: var(--k-ink); }
+  .toc-fold, .toc-open {
+    display: inline-grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0.45rem;
+    background: transparent;
+    color: var(--k-muted);
+    cursor: pointer;
+    transition: color 160ms ease-out, background-color 160ms ease-out;
+  }
+  .toc-fold:hover, .toc-open:hover { color: var(--k-ink); background: color-mix(in srgb, var(--k-rule) 30%, transparent); }
+  .toc svg { width: 1.2rem; height: 1.2rem; }
+  .toc-open svg { width: 1.2rem; height: 1.2rem; flex: none; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* depth reads twice: sections in the display serif, subsections smaller in the sans, and each level has
+     its own indent guide in its own dye (the accent for sections, the second dye for what's under them),
+     as an editor colours its indentation */
+  .toc-list {
+    --guide-1: color-mix(in srgb, var(--k-accent) 45%, transparent);
+    --guide-2: color-mix(in srgb, var(--k-second) 85%, var(--k-muted));
+    --indent: 0.95rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-left: 1px solid var(--guide-1);
+  }
+  .toc-list li { position: relative; }
+  .toc-list li.d3::before { content: ''; position: absolute; left: var(--indent); top: 0; bottom: 0; width: 1px; background: var(--guide-2); }
+  .toc-list a {
+    position: relative;
+    display: block;
+    padding: 0.3rem 0 0.3rem var(--indent);
+    color: var(--k-muted);
+    text-decoration: none;
+    text-wrap: pretty;
+    transition: color 160ms ease-out;
+  }
+  .toc-list li.d2 a { font-family: var(--font-display); font-size: 1rem; line-height: 1.3; }
+  .toc-list li.d2:not(:first-child) a { margin-top: 0.35rem; }
+  .toc-list li.d3 a { padding-left: calc(2 * var(--indent)); font-size: 0.8125rem; line-height: 1.35; }
+  .toc-list a:hover { color: var(--k-ink); }
+  /* reading progress: each entry's stretch of guide fills with its level's dye as its section is read, so the
+     sections behind you are dyed through and the one you're in is part way. the current one is also inked */
+  .toc-list a::before {
+    content: '';
+    position: absolute;
+    left: -1.5px;
+    top: 0;
+    width: 2px;
+    height: calc(var(--fill, 0) * 100%);
+    border-radius: 1px;
+    background: var(--k-accent);
+  }
+  .toc-list li.d3 a::before { left: calc(var(--indent) - 1px); background: var(--k-second); }
+  .toc-list a[aria-current] { color: var(--k-ink); }
+  .toc-list li.d3 a[aria-current] { font-weight: 600; }
+
+  /* folded: only the button to bring it back stays, in the rail */
+  .toc-open { display: none; }
+  .note-shell.toc-folded .toc { display: none; }
+  .note-shell.toc-folded .toc-open { display: inline-grid; grid-column: 1; grid-row: 1; position: sticky; top: 3.5rem; }
+  .toc-open span { display: none; }
+  .toc-scrim { display: none; }
+
+  /* ---- narrower: the sidebar becomes a drawer from the left, opened by a button that stays in reach ---- */
+  @media (width < 73rem) {
+    .note-shell, .note-shell.toc-folded { grid-template-columns: minmax(0, 1fr); }
+    .note-shell > article { grid-column: 1; }
+    .note-shell .toc, .note-shell.toc-folded .toc {
+      display: block;
+      position: fixed;
+      z-index: 60;
+      inset: 0 auto 0 0;
+      top: 0;
+      width: min(19rem, 86vw);
+      max-height: none;
+      padding: var(--k-space-5) var(--k-space-4);
+      background: var(--k-paper);
+      box-shadow: 12px 0 32px -16px rgb(0 0 0 / 0.5);
+      translate: -102% 0;
+      visibility: hidden;
+      transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.4s;
+    }
+    .note-shell.toc-drawer-open .toc { translate: 0 0; visibility: visible; transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+    .note-shell .toc-open, .note-shell.toc-folded .toc-open {
+      display: inline-flex;
+      gap: 0.45rem;
+      width: auto;
+      padding: 0 0.9rem 0 0.7rem;
+      position: fixed;
+      z-index: 50;
+      left: var(--page-pad);
+      bottom: var(--k-space-4);
+      background: var(--k-paper);
+      color: var(--k-ink);
+      box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.45), inset 0 0 0 1px var(--k-rule);
+    }
+    .toc-open span { display: inline; font-size: var(--k-size-small); }
+    .toc-scrim:not([hidden]) { display: block; position: fixed; z-index: 55; inset: 0; background: rgb(0 0 0 / 0.35); }
+  }
+
+  /* ---- the note's own furniture ---- */
+  h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
+  .lede { margin-block: var(--k-space-2) var(--k-space-3); font-size: var(--k-size-h3); line-height: 1.5; color: var(--k-muted); text-wrap: pretty; }
+  .crumbs { margin: 0; color: var(--k-muted); font-size: var(--k-size-small); }
+  .prereq { font-size: var(--k-size-small); }
+  /* the author's word before the note: set apart by a dyed ground and the reading face, not a box */
+  .preface {
+    margin-block: var(--k-space-3) var(--k-space-4);
+    padding: var(--k-space-3) var(--k-space-4);
+    border-radius: 0.5rem;
+    background: color-mix(in srgb, var(--k-accent) 9%, var(--k-paper));
+    color: var(--k-ink);
+    font-family: var(--font-reading);
+    font-size: var(--k-size-small);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+  .preface-label { font-family: var(--font-body); font-weight: 600; color: var(--k-accent); }
+  .series { margin-top: var(--k-space-6); padding-top: var(--k-space-4); border-top: var(--k-rule-hair) solid var(--k-rule); }
+  .series p { margin: 0 0 var(--k-space-2); font-size: var(--k-size-small); }
+  .pager { display: flex; justify-content: space-between; gap: var(--k-space-4); }
+  .pager a[rel='next'] { text-align: right; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .note-shell, .note-shell .toc { transition: none !important; }
+  }
+</style>

@@ -29,8 +29,9 @@ const BAND_H = 28;
 
 /** a 1200×630 JPEG. `kicker` is the line above the title; a section name fits the full size, a post title steps down */
 export async function ogCard({ kicker, title, lede = '' }: { kicker: string; title: string; lede?: string }) {
-  const [newsreader, jakarta, jakartaBold, kawung] = await Promise.all([
-    font('newsreader', 'newsreader-latin-400-normal.woff'),
+  // the headings' face at 500, the static cut nearest the site's 550 (satori reads no variable fonts)
+  const [piazzolla, jakarta, jakartaBold, kawung] = await Promise.all([
+    font('piazzolla', 'piazzolla-latin-500-normal.woff'),
     font('plus-jakarta-sans', 'plus-jakarta-sans-latin-400-normal.woff'),
     font('plus-jakarta-sans', 'plus-jakarta-sans-latin-600-normal.woff'),
     readFile(resolve('public/og.jpg')),
@@ -48,7 +49,7 @@ export async function ogCard({ kicker, title, lede = '' }: { kicker: string; tit
     [
       el('div', { fontFamily: 'Jakarta', fontWeight: 600, fontSize: 30, color: accent, letterSpacing: 1 }, kicker),
       el('div', { flexDirection: 'column', width: W - STRIP - 144 }, [
-        el('div', { fontFamily: 'Newsreader', fontSize: size, lineHeight: 1.05, color: ink, letterSpacing: size / -52 }, clip(title, 90)),
+        el('div', { fontFamily: 'Piazzolla', fontWeight: 500, fontSize: size, lineHeight: 1.05, color: ink, letterSpacing: size / -52 }, clip(title, 90)),
         lede && el('div', { fontFamily: 'Jakarta', fontSize: 30, lineHeight: 1.45, color: muted, marginTop: 24, lineClamp: 3 }, clip(lede, 150)),
       ]),
       el('div', { height: BAND_H }),
@@ -59,7 +60,7 @@ export async function ogCard({ kicker, title, lede = '' }: { kicker: string; tit
     width: W,
     height: H,
     fonts: [
-      { name: 'Newsreader', data: newsreader, weight: 400, style: 'normal' },
+      { name: 'Piazzolla', data: piazzolla, weight: 500, style: 'normal' },
       { name: 'Jakarta', data: jakarta, weight: 400, style: 'normal' },
       { name: 'Jakarta', data: jakartaBold, weight: 600, style: 'normal' },
     ],

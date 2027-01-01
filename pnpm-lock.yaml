@@ -59,7 +59,7 @@ importers:
       '@astrojs/check':
         specifier: ^0.9.12
         version: 0.9.12(prettier@3.10.2)(typescript@5.9.3)
-      '@fontsource/newsreader':
+      '@fontsource/piazzolla':
         specifier: ^5.3.1
         version: 5.3.1
       '@fontsource/plus-jakarta-sans':
@@ -509,8 +509,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@fontsource/newsreader@5.3.1':
-    resolution: {integrity: sha512-J5p6/1kMOBRwz09Jg+7S2TI3nIe/zYrIIW9ZK1LA4Xm2onRR2vd5BYMoisQ3/jeu/i9bzbTuf6i8b6BJCrdRdw==}
+  '@fontsource/piazzolla@5.3.1':
+    resolution: {integrity: sha512-F+rTpm2rMFS1p44BvJpMjpRiQtWgAuIUFVE+8dnWA2VXTVGY0wvO8GIjSrqIbB1vtRriFBLRgTXvgvGV6XfagA==}
 
   '@fontsource/plus-jakarta-sans@5.3.1':
     resolution: {integrity: sha512-69CJHuzGRXTqjLASkPMomwWcv/DBC34jMnQulLyag+2hjfFtcCg8MwRcCgquIVRPx99AZq3rqvKBDOu8a/WCaQ==}
@@ -2982,7 +2982,7 @@ snapshots:
   '@esbuild/win32-x64@0.28.2':
     optional: true
 
-  '@fontsource/newsreader@5.3.1': {}
+  '@fontsource/piazzolla@5.3.1': {}
 
   '@fontsource/plus-jakarta-sans@5.3.1': {}
 

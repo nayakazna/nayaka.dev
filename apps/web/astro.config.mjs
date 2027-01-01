@@ -11,6 +11,8 @@ import rehypeTemml from './src/plugins/rehype-temml.mjs';
 export default defineConfig({
   site: 'https://nayaka.dev',
   trailingSlash: 'always',
+  // the library was once split into kinds; notes live at /notes/<slug>/ and their index is the library
+  redirects: { '/notes/': '/library/', '/id/notes/': '/id/library/' },
   // $…$ and $$…$$ in MDX become native MathML at build time (spec D6)
   markdown: {
     remarkPlugins: [remarkMath],
@@ -60,15 +62,27 @@ export default defineConfig({
       fallbacks: ['Arial', 'sans-serif'],
     },
     {
-      // display: headings, entry titles, the ribbon and the plates. a large x-height that sits level
-      // with Jakarta's, where a Garamond would look shrunken beside it
+      // display: headings, entry titles, the ribbon and the plates. by Huerta Tipográfica; its optical sizes
+      // and sturdy serifs hold up from the plates' small engraving to a title
       provider: fontProviders.fontsource(),
-      name: 'Newsreader',
+      name: 'Piazzolla',
       cssVariable: '--font-serif',
-      weights: [400, 500],
-      styles: ['normal'],
+      weights: ['100 900'],
+      styles: ['normal', 'italic'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      // the reading text of notes and posts (global.css .prose). by Kiwari Kolektiv, named after the Kakawin
+      // Sutasoma; latin only, which covers Indonesian and English
+      provider: fontProviders.fontsource(),
+      name: 'Sutasoma',
+      cssVariable: '--font-text',
+      weights: ['200 800'],
+      // its slant is an axis of the one upright file, not a separate italic
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial', 'sans-serif'],
     },
     {
       provider: fontProviders.fontsource(),
@@ -78,6 +92,18 @@ export default defineConfig({
       styles: ['normal'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['monospace'],
+    },
+    {
+      // math in the notes and posts: a large x-height that holds up small and in dark mode, and the fullest set
+      // of symbols and stretching brackets. set to the body's x-height in global.css. only fetched where a page
+      // draws math, since nothing preloads it
+      provider: fontProviders.fontsource(),
+      name: 'STIX Two Math',
+      cssVariable: '--font-math',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['math'],
+      fallbacks: ['math'],
     },
     {
       // Aksara Jawa: only downloaded on pages that contain U+A980–A9DF

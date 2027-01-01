@@ -1,5 +1,6 @@
 ---
-// the landing page's own content: pinned work, then the newest three things across the blog and the library.
+// the landing page's own content: pinned work, then what is slotted in (the story), then the newest three things
+// across the blog and the library.
 // each block is left out until it has something to show, so an empty collection never leaves a bare heading
 import { getCollection } from 'astro:content';
 import { localizePath, useTranslations, type Locale, type UIKey } from '../i18n';
@@ -14,27 +15,19 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 
 // pinned work: a project with `featured: true` in its front matter
-const work = localizedEntries(await getCollection('projects', (p) => p.data.status === 'published' && p.data.featured), locale).slice(0, 4);
+// shipped work leads, newest first within each
+const work = localizedEntries(await getCollection('projects', (p) => p.data.status === 'published' && p.data.featured), locale)
+  .sort((a, b) => Number(b.data.shipped) - Number(a.data.shipped))
+  .slice(0, 4);
 const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.links.repo ?? p.data.links.paper;
 
-// latest: posts, notes, slides and cheatsheets in one list, newest first. only posts have pages of their own
-// so far; the rest link to their shelf until tex2web gives each one a page
+// latest: posts and notes in one list, newest first
 const published = <T extends { data: { status: string } }>(e: T) => e.data.status === 'published';
-const [blog, notes, slides, cheatsheets] = await Promise.all([
-  getCollection('blog', published),
-  getCollection('notes', published),
-  getCollection('slides', published),
-  getCollection('cheatsheets', published),
-]);
+const [blog, notes] = await Promise.all([getCollection('blog', published), getCollection('notes', published)]);
 type Latest = { kind: UIKey; shelf: string; title: string; date: Date; href: string };
-const shelf = (kind: 'notes' | 'slides' | 'cheatsheets') => localizePath(locale, `/${kind}/`);
 const latest: Latest[] = [
   ...localizedEntries(blog, locale).map((p) => ({ kind: 'nav.blog' as const, shelf: localizePath(locale, '/blog/'), title: p.data.title, date: p.data.date, href: localizePath(locale, `/blog/${entrySlug(p)}/`) })),
-  ...localizedEntries(notes, locale)
-    .filter((n) => n.data.title && n.data.date)
-    .map((n) => ({ kind: 'nav.notes' as const, shelf: shelf('notes'), title: n.data.title!, date: n.data.date!, href: shelf('notes') })),
-  ...localizedEntries(slides, locale).map((s) => ({ kind: 'nav.slides' as const, shelf: shelf('slides'), title: s.data.title, date: s.data.date, href: shelf('slides') })),
-  ...localizedEntries(cheatsheets, locale).map((c) => ({ kind: 'nav.cheatsheets' as const, shelf: shelf('cheatsheets'), title: c.data.title, date: c.data.date, href: shelf('cheatsheets') })),
+  ...localizedEntries(notes, locale).map((n) => ({ kind: 'nav.notes' as const, shelf: localizePath(locale, '/library/'), title: n.data.title, date: n.data.date, href: localizePath(locale, `/notes/${entrySlug(n)}/`) })),
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 3);
@@ -51,6 +44,7 @@ const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month
             <h3>{projectHref(p) ? <a href={projectHref(p)} rel="noreferrer">{p.data.title}</a> : p.data.title}</h3>
             {p.data.description && <p>{p.data.description}</p>}
             <p class="gloss">
+              {p.data.impact && <strong class="impact">{p.data.impact}</strong>}
               {p.data.role} · {p.data.period}
               {p.data.stack.map((s, i) => {
                 const use = findUse(s);
@@ -68,6 +62,9 @@ const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month
     </section>
   )
 }
+
+<!-- between the work and the latest: the story (HomeStory.astro), which grows from what the work shows -->
+<slot />
 
 {
   latest.length > 0 && (
@@ -121,6 +118,8 @@ const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month
     font-variant-numeric: tabular-nums;
   }
   .gloss a { color: inherit; }
+  /* the evidence first, on a line of its own, in ink: the number is what the margin is read for */
+  .impact { display: block; color: var(--k-ink); font-weight: 600; }
   .gloss a:hover { color: var(--k-accent); }
 
   @media (width < 56rem) {

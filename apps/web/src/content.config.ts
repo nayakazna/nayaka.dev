@@ -1,7 +1,8 @@
 import { defineCollection, reference } from 'astro:content';
-import { glob } from 'astro/loaders';
+import { file, glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { locales } from './i18n/config';
+import { fieldIcons } from './data/field-icons';
 
 // content lives at the repo root so Sveltia and tex2web can reach it
 const root = '../../content';
@@ -51,45 +52,63 @@ const projects = defineCollection({
       links: z.object({ repo: z.url().optional(), demo: z.url().optional(), paper: z.url().optional() }).default({}),
       period: z.string(),
       featured: z.boolean().default(false),
+      // in the hands of real users, not a class or competition build. `impact` is its one line of evidence: "5,000+ students"
+      shipped: z.boolean().default(false),
+      impact: z.string().optional(),
       cover: image().optional(),
       model: z.string().optional(),
     }),
 });
 
-const subjects = defineCollection({
-  loader: localized(`${root}/notes`, '*/subject.*.yaml'),
+// the landing's story, a chapter per folder (`content/story/01-.../index.en.mdx`). each chapter opens from the
+// line before it: `invite` is that line, the summary a reader presses to read on
+const story = defineCollection({
+  loader: localized(`${root}/story`, '*/index.*.mdx'),
   schema: z.object({
     title: z.string(),
     lang: z.enum(locales),
     order: z.number().int(),
-    level: z.enum(['shs', 'university']),
-    ornament: z.string().optional(),
+    invite: z.string(),
+    status: z.enum(['draft', 'published']).default('draft'),
+  }),
+});
+
+// the Pustaka shelves: a tree of fields (content/taxonomy.yaml), the parent read off the id path
+const fields = defineCollection({
+  loader: file(`${root}/taxonomy.yaml`),
+  schema: z.object({
+    order: z.number().int(),
+    icon: z.enum(fieldIcons),
+    name: z.object(Object.fromEntries(locales.map((l) => [l, z.string()])) as Record<(typeof locales)[number], z.ZodString>),
+  }),
+});
+
+// an optional ordered reading path through notes from any field (prev/next, one course)
+const series = defineCollection({
+  loader: localized(`${root}/series`, '*.*.yaml', { flat: true }),
+  schema: z.object({
+    title: z.string(),
+    lang: z.enum(locales),
     description: z.string().max(160).optional(),
   }),
 });
 
-// metadata only; the LaTeX bodies go through tex2web (Phase 1) into .generated/
+// a note sits on one shelf (`field`, its breadcrumb) and may be cross-listed on others (`also`), optionally
+// under a title that says where it comes from. URLs stay flat (/notes/<slug>/) so moving a note between
+// shelves breaks no links. MDX for now; tex2web notes join this collection later
 const notes = defineCollection({
-  loader: localized(`${root}/notes`, '*/*/note.*.yaml'),
+  loader: localized(`${root}/notes`, '*/index.*.mdx'),
   schema: common.extend({
-    date: z.coerce.date().optional(),
-    title: z.string().optional(), // falls back to \title
-    subject: reference('subjects'),
-    order: z.number().int(),
-    prerequisites: z.array(z.string()).default([]),
-    split: z.enum(['auto', 'none', 'chapter']).default('auto'),
-    pdf: z.boolean().default(true),
+    field: reference('fields'),
+    also: z.array(z.object({ field: reference('fields'), title: z.string().optional() })).default([]),
+    series: z.object({ id: z.string(), order: z.number().int() }).optional(),
+    prerequisites: z.array(z.string()).default([]), // note slugs
+    // a word from the author before the note begins: where it came from, how it was made (markdown-free text)
+    preface: z.string().optional(),
+    // full: a long measure with the sidenotes in the margin; margin: the same, shorter measure; endnotes: no
+    // margin, each note opens in place and is listed at its section's end (NoteView.astro)
+    layout: z.enum(['margin', 'full', 'endnotes']).default('full'),
   }),
-});
-
-const slides = defineCollection({
-  loader: localized(`${root}/slides`, '*/meta.*.yaml'),
-  schema: common.extend({ event: z.string(), venue: z.string().optional() }),
-});
-
-const cheatsheets = defineCollection({
-  loader: localized(`${root}/cheatsheets`, '*/meta.*.yaml'),
-  schema: common.extend({ course: z.string() }),
 });
 
 // the landing page's music shelf
@@ -134,4 +153,4 @@ const pages = defineCollection({
   schema: common,
 });
 
-export const collections = { blog, projects, subjects, notes, slides, cheatsheets, music, topster, pages };
+export const collections = { blog, projects, story, fields, series, notes, music, topster, pages };

@@ -1,0 +1,23 @@
+# the Pustaka shelves: a tree of fields, one entry per node. the id is the node's path and is only for
+# references (a note's `field`, `also`); readers see the names and the icon
+# (components/FieldIcon.astro). siblings sort by `order`
+- id: matematika
+  icon: pi
+  order: 1
+  name: { id: Matematika, en: Mathematics }
+- id: matematika/trigonometri
+  icon: triangle
+  order: 1
+  name: { id: Trigonometri, en: Trigonometry }
+- id: matematika/kalkulus
+  icon: area
+  order: 2
+  name: { id: Kalkulus, en: Calculus }
+- id: fisika
+  icon: pendulum
+  order: 2
+  name: { id: Fisika, en: Physics }
+- id: fisika/mekanika
+  icon: projectile
+  order: 1
+  name: { id: Mekanika, en: Mechanics }

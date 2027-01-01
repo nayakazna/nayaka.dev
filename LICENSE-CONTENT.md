@@ -11,9 +11,9 @@ same licence.
 
 **Not covered by either licence:**
 
-- Third-party fonts keep their own licences: Libertinus (SIL OFL 1.1), Plus Jakarta Sans (SIL OFL
-  1.1), Newsreader (SIL OFL 1.1), the Noto families (SIL OFL 1.1). Nyk Ngayogyan Jejeg, if used, is by
-  Apri Nugroho under CC BY-NC-ND 4.0.
+- Third-party fonts keep their own licences, all SIL OFL 1.1: Piazzolla, Sutasoma, Plus Jakarta Sans,
+  STIX Two Math, Libertinus, and the Noto families. Nyk Ngayogyan Jejeg, if used, is by Apri Nugroho under
+  CC BY-NC-ND 4.0.
 - The batik motif drawings in `packages/kolom-ornaments-web/` are derived from licensed stock
   references, used with permission.
 - Art and music, when added, are all rights reserved unless marked otherwise.

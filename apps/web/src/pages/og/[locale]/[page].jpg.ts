@@ -8,9 +8,6 @@ const copy: Record<(typeof ogPages)[number], { title: UIKey; lede: UIKey }> = {
   portfolio: { title: 'nav.portfolio', lede: 'portfolio.lede' },
   blog: { title: 'nav.blog', lede: 'blog.lede' },
   library: { title: 'nav.library', lede: 'library.lede' },
-  notes: { title: 'nav.notes', lede: 'notes.lede' },
-  slides: { title: 'nav.slides', lede: 'slides.lede' },
-  cheatsheets: { title: 'nav.cheatsheets', lede: 'cheatsheets.lede' },
   uses: { title: 'uses.title', lede: 'uses.lede' },
   topster: { title: 'nav.topster', lede: 'topster.lede' },
 };

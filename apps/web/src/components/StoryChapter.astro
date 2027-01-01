@@ -1,0 +1,61 @@
+---
+// one chapter of the landing's story, and inside its end the next one, closed: each chapter opens from the line
+// before it (its `invite`), so the story is read a step at a time and closing one folds away everything after it.
+// native <details>, so it opens with no JS, by keyboard, and in find-in-page, which opens what it finds
+import { render, type CollectionEntry } from 'astro:content';
+import Sidenote from './Sidenote.astro';
+import scripts from '../generated/scripts.json';
+import { useTranslations, type Locale } from '../i18n';
+import { entrySlug } from '../i18n/content';
+
+interface Props {
+  locale: Locale;
+  chapters: CollectionEntry<'story'>[];
+}
+const { locale, chapters } = Astro.props;
+const t = useTranslations(locale);
+const [entry, ...rest] = chapters;
+const { Content } = await render(entry!);
+const { width, height, d } = scripts.pada;
+---
+
+<details class="bab" id={`bab-${entrySlug(entry!)}`}>
+  <summary>{entry!.data.invite}</summary>
+  <div class="body">
+    <!-- pada luhur opens the chapter, as it opens a letter to someone held in high regard: here, the reader -->
+    <svg class="pada" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t('story.pada')}>
+      <title>{t('story.pada')}</title>
+      <path d={d} />
+    </svg>
+    <h3>{entry!.data.title}</h3>
+    <Content components={{ Sidenote }} />
+    {rest.length > 0 && <Astro.self locale={locale} chapters={rest} />}
+  </div>
+</details>
+
+<style>
+  .bab { margin: 0; }
+  /* the invite reads as the last line of what came before, set apart only by its marker */
+  summary {
+    cursor: pointer;
+    width: fit-content;
+    max-width: var(--measure);
+    margin-block: var(--k-space-3) 0;
+    font-family: var(--font-serif);
+    font-size: var(--k-size-h3);
+    line-height: 1.3;
+    color: var(--k-accent);
+    list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: ' →'; display: inline-block; transition: transform 0.3s ease; }
+  summary:hover { color: var(--k-ink); }
+  .bab[open] > summary { color: var(--k-muted); }
+  .bab[open] > summary::after { transform: rotate(90deg); }
+  .body { max-width: var(--measure); }
+  .pada { display: block; height: 2.4rem; width: auto; margin: var(--k-space-5) auto var(--k-space-3); fill: var(--k-second); }
+  h3 { margin: 0 0 var(--k-space-2); font-size: var(--k-size-h2); text-align: center; }
+  @media (prefers-reduced-motion: reduce) {
+    summary::after { transition: none; }
+  }
+</style>
