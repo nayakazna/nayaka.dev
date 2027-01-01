@@ -1,0 +1,77 @@
+---
+// a field's mark on the Pustaka shelves, cast as gamelan: a top-level field is a gong, hung from its cord, and
+// a branch the smaller bonang. the field's drawn sign stands raised on the pencu, the boss at the centre.
+// the gong hums when its heading is pointed at (Shelves.astro)
+import FieldIcon from './FieldIcon.astro';
+import type { FieldIconName } from '../data/field-icons';
+
+interface Props {
+  icon: FieldIconName;
+  kind: 'gong' | 'bonang';
+}
+const { icon, kind } = Astro.props;
+---
+
+<span class:list={['mark', kind]} aria-hidden="true">
+  {kind === 'gong' && <i class="cord" />}
+  <span class="face">
+    <span class="pencu"><FieldIcon name={icon} /></span>
+  </span>
+  {kind === 'gong' && <><i class="hum" /><i class="hum late" /></>}
+</span>
+
+<style>
+  .mark { position: relative; display: inline-grid; place-items: center; flex: none; }
+  /* bronze, from the plates' metal: a lit crown, the ring where the face turns into the rim, a darker edge */
+  .face {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 35% 30%, rgb(255 225 190 / 0.35), transparent 45%),
+      radial-gradient(circle, transparent 58%, rgb(0 0 0 / 0.28) 60%, transparent 63%),
+      radial-gradient(circle, color-mix(in srgb, var(--k-metal-burnished) 70%, var(--k-metal-patina)), var(--k-metal-patina) 72%, color-mix(in srgb, var(--k-metal-patina) 70%, #000));
+    box-shadow:
+      inset 0 0 0 2px rgb(0 0 0 / 0.35),
+      inset 0 -3px 5px rgb(0 0 0 / 0.35),
+      0 3px 8px -3px rgb(0 0 0 / 0.5);
+  }
+  .pencu {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--k-metal-burnished) 60%, #fff), var(--k-metal-burnished) 45%, color-mix(in srgb, var(--k-metal-burnished) 70%, #000));
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.45), inset 0 1px 1px rgb(255 240 220 / 0.5);
+  }
+  .pencu :global(.field-icon) { --icon-size: 62%; color: var(--k-metal-groove-dark); }
+
+  .gong { margin-top: 0.55rem; }
+  .gong .face { width: 3.2rem; height: 3.2rem; }
+  .gong .pencu { width: 1.75rem; height: 1.75rem; }
+  .bonang .face { width: 2.1rem; height: 2.1rem; }
+  .bonang .pencu { width: 1.3rem; height: 1.3rem; }
+
+  /* the gong hangs by a loop of cord through two holes in its rim */
+  .cord {
+    position: absolute;
+    top: -0.55rem;
+    left: 50%;
+    width: 1.6rem;
+    height: 0.8rem;
+    translate: -50% 0;
+    border: 2px solid #8a5a2e;
+    border-bottom: 0;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  }
+  /* struck: two rings of sound leave the rim, one after the other */
+  .hum { position: absolute; inset: 0; border-radius: 50%; border: 1.5px solid var(--k-accent); opacity: 0; pointer-events: none; }
+  :global(:hover) > .gong .hum { animation: hum 1.6s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
+  :global(:hover) > .gong .hum.late { animation-delay: 0.5s; }
+  @keyframes hum {
+    from { opacity: 0.6; scale: 1; }
+    to { opacity: 0; scale: 1.9; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    :global(:hover) > .gong .hum { animation: none; }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+// one note on a Pustaka shelf: the title on the left, its summary out in the margin column (two lines, the
+// rest is the note's own lede). the data-* attributes feed the catalog's search, tag filter and sort
+import FieldIcon from './FieldIcon.astro';
+import { localizePath, useTranslations, type Locale } from '../i18n';
+import { localeTags } from '../i18n/config';
+import { noteSlug, type Field, type Note } from '../data/library';
+
+interface Props {
+  locale: Locale;
+  note: Note;
+  title: string;
+  /** a cross-listing: the home field it comes from */
+  from?: Field | undefined;
+  /** the flat views: the note's shelf, shown under the title, and its date */
+  trail?: Field[] | undefined;
+}
+const { locale, note, title, from, trail } = Astro.props;
+const t = useTranslations(locale);
+const { description, date, tags } = note.data;
+const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'short', day: 'numeric' });
+const leaf = trail?.at(-1);
+const text = [title, note.data.title, description, ...tags, ...(trail ?? []).map((f) => f.data.name[locale])].join(' ');
+---
+
+<li
+  class="row"
+  data-note={noteSlug(note)}
+  data-title={title}
+  data-date={date.toISOString()}
+  data-tags={tags.join('|')}
+  data-text={text}
+>
+  <div class="head">
+    <a href={localizePath(locale, `/notes/${noteSlug(note)}/`)}>{title}</a>
+    {from && <span class="meta">{t('notes.from').replace('{field}', from.data.name[locale])}</span>}
+    {
+      trail && leaf && (
+        <span class="meta">
+          <FieldIcon name={leaf.data.icon} />
+          {trail.map((f) => f.data.name[locale]).join(' › ')} · <time datetime={date.toISOString()}>{day.format(date)}</time>
+        </span>
+      )
+    }
+  </div>
+  {description && <p class="summary" title={description}>{description}</p>}
+</li>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, var(--row-head, 17rem)) var(--gutter) minmax(0, 1fr);
+    align-items: baseline;
+    padding-block: var(--k-space-3);
+  }
+  .row:not([hidden]) ~ :global(.row:not([hidden])) { border-top: var(--k-rule-hair) solid color-mix(in srgb, var(--k-rule) 55%, transparent); }
+  .head { grid-column: 1; display: flex; flex-direction: column; gap: 0.2rem; }
+  .head a { font-family: var(--font-serif); font-size: var(--k-size-h3); line-height: 1.25; text-wrap: balance; }
+  .meta { font-size: var(--k-size-small); line-height: 1.45; color: var(--k-muted); }
+  .meta :global(.field-icon) { --icon-size: 1.05em; margin-right: 0.4em; vertical-align: -0.2em; }
+  .meta time { white-space: nowrap; }
+  .summary {
+    grid-column: 3;
+    margin: 0;
+    font-size: var(--k-size-small);
+    line-height: 1.5;
+    color: var(--k-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+  @media (width < 56rem) {
+    .row { grid-template-columns: minmax(0, 1fr); row-gap: var(--k-space-1); }
+    .summary { grid-column: 1; }
+  }
+</style>

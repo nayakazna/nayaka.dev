@@ -1,0 +1,132 @@
+---
+// a small choice menu, as a length of batik rolled up under a gawangan rod: the rod and the rolled cloth name
+// the current value, and opening it unrolls the cloth downward with the choices on it, a tumpal hem at its
+// end. native radios give arrow keys and form semantics; Catalog.astro's script opens, closes and reads it
+interface Props {
+  name: string;
+  label: string;
+  options: { value: string; label: string }[];
+  value: string;
+}
+const { name, label, options, value } = Astro.props;
+const id = `pick-${name}`;
+const current = options.find((o) => o.value === value) ?? options[0]!;
+---
+
+<div class="pick" data-pick={name}>
+  <button type="button" class="pick-btn" aria-expanded="false" aria-controls={id}>
+    <i class="rod" />
+    <span class="face">
+      <span class="pick-label">{label}</span>
+      <span class="pick-value" data-pick-value>{current.label}</span>
+    </span>
+    <i class="rolled" />
+  </button>
+  <div class="drop">
+    <div class="menu" id={id} role="radiogroup" aria-label={label} inert>
+      {
+        options.map((o) => (
+          <label class="opt">
+            <input type="radio" name={name} value={o.value} checked={o.value === current.value} />
+            <span>{o.label}</span>
+          </label>
+        ))
+      }
+    </div>
+    <i class="roll" />
+  </div>
+</div>
+
+<style>
+  .pick { --w: 12.5rem; --roll: 0.7rem; position: relative; width: var(--w); }
+  .pick-btn { display: block; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  /* the gawangan: a turned wooden rod a little wider than its cloth */
+  .rod {
+    display: block;
+    height: 0.55rem;
+    margin-inline: -0.5rem;
+    border-radius: 999px;
+    background: linear-gradient(#a06a3a, #6e4220 60%, #4a2a12);
+    box-shadow: 0 2px 3px rgb(0 0 0 / 0.35);
+  }
+  .face, .menu { background: var(--k-kain); color: var(--k-on-kain); }
+  .face { display: flex; align-items: baseline; gap: 0.5em; padding: 0.6rem 0.85rem 0.55rem; font-size: var(--k-size-small); line-height: 1.2; transition: background-color 160ms ease-out; }
+  .pick-label { color: color-mix(in srgb, var(--k-on-kain) 72%, transparent); }
+  .pick-value { font-weight: 600; }
+  /* the cloth rolled up: a cylinder of it, lit on top */
+  .rolled, .roll {
+    display: block;
+    height: var(--roll);
+    border-radius: 999px;
+    background: linear-gradient(color-mix(in srgb, var(--k-kain) 65%, #fff), var(--k-kain) 45%, color-mix(in srgb, var(--k-kain) 55%, #000));
+    box-shadow: 0 3px 4px -1px rgb(0 0 0 / 0.4);
+  }
+  .pick-btn:hover .face { background: color-mix(in srgb, var(--k-kain) 88%, #fff); }
+  .pick-btn:focus-visible { outline: 2px solid var(--k-accent); outline-offset: 3px; border-radius: 0.2rem; }
+
+  /* unrolling: the roll travels down as the cloth above it opens to its full length */
+  .drop {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% - var(--roll));
+    left: 0;
+    width: 100%;
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s linear 0.55s;
+  }
+  .pick:global(.open) .drop { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows 0.55s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
+  .pick:global(.open) .rolled { visibility: hidden; }
+  .menu { position: relative; overflow: hidden; min-height: 0; box-shadow: 0 10px 18px -10px rgb(0 0 0 / 0.55); }
+  /* the cloth's motif, faint, and its tumpal hem */
+  .menu::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--k-kain-motif);
+    mask: var(--orn-kawung) 0 0 / 2.4rem 2.4rem;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+  .menu::after {
+    content: '';
+    display: block;
+    height: 0.7rem;
+    margin-top: 0.2rem;
+    background: var(--k-kain-motif);
+    mask: var(--orn-tumpal-up) bottom left / 0.9rem 100% round no-repeat;
+    rotate: 180deg;
+    opacity: 0.75;
+  }
+  .opt {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    height: 2.35rem;
+    padding: 0 0.85rem;
+    font-size: var(--k-size-small);
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  /* a cecek dot marks each choice, filled for the one chosen */
+  .opt::before {
+    content: '';
+    flex: none;
+    width: 0.42rem;
+    height: 0.42rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--k-on-kain) 35%, transparent);
+    transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .opt:has(:checked)::before { background: var(--k-on-kain); scale: 1.35; }
+  .opt:has(:checked) { font-weight: 600; }
+  .opt:hover, .opt:has(:focus-visible) { background: rgb(0 0 0 / 0.16); }
+  .opt:has(:focus-visible) { outline: 2px solid var(--k-on-kain); outline-offset: -3px; }
+  @media (prefers-reduced-motion: reduce) {
+    .drop, .pick:global(.open) .drop { transition: none; }
+    .opt::before { transition: none; }
+  }
+</style>

@@ -1,0 +1,345 @@
+---
+// the Pustaka catalog: search (fuzzy), a tag filter, and two separate choices: how notes are grouped (field
+// tree, series, year, or not at all) and how they are sorted inside each group. every grouping is rendered
+// here and the script shows one; without JS the field tree shows as-is and the controls stay hidden.
+// the state rides in the query string (?q=&tag=&group=&sort=) so a filtered shelf can be linked
+import { getCollection } from 'astro:content';
+import Shelves from './Shelves.astro';
+import NoteRow from './NoteRow.astro';
+import Pick from './Pick.astro';
+import { useTranslations, type Locale } from '../i18n';
+import { entryKey, localizedEntries } from '../i18n/content';
+import { fieldPath, publishedNotes, shelves, type Note } from '../data/library';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const tree = await shelves(locale);
+const fields = await getCollection('fields');
+const notes = await publishedNotes(locale); // newest first
+const trail = (n: Note) => fieldPath(fields, n.data.field.id);
+const tags = [...new Set(notes.flatMap((n) => n.data.tags))].sort((a, b) => a.localeCompare(b, locale));
+
+// series, each in its reading order; notes outside any series gather last
+const seriesEntries = localizedEntries(await getCollection('series'), locale).sort((a, b) => a.data.title.localeCompare(b.data.title, locale));
+const bySeries = [
+  ...seriesEntries.map((s) => ({
+    title: s.data.title,
+    description: s.data.description,
+    notes: notes.filter((n) => n.data.series?.id === entryKey(s.id)).sort((a, b) => a.data.series!.order - b.data.series!.order),
+  })),
+  { title: t('catalog.standalone'), description: undefined, notes: notes.filter((n) => !n.data.series) },
+].filter((g) => g.notes.length > 0);
+
+const years = [...new Set(notes.map((n) => n.data.date.getFullYear()))].sort((a, b) => b - a);
+
+const groups = (['field', 'series', 'year', 'none'] as const).map((value) => ({ value, label: t(`catalog.group.${value}`) }));
+const sorts = (['default', 'newest', 'oldest', 'title'] as const).map((value) => ({ value, label: t(`catalog.sort.${value}`) }));
+---
+
+{
+  notes.length > 0 && (
+    <div class="catalog" data-catalog data-count={t('catalog.count')} data-count-one={t('catalog.count.one')} data-locale={locale}>
+      <form class="controls" role="search" data-controls hidden>
+        <div class="bar">
+          <label class="search">
+            <span class="visually-hidden">{t('catalog.search')}</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="10.5" cy="10.5" r="6.25" />
+              <path d="m15.2 15.2 4.8 4.8" />
+            </svg>
+            <input type="search" name="q" placeholder={t('catalog.placeholder')} autocomplete="off" spellcheck="false" />
+          </label>
+          <div class="picks">
+            <Pick name="group" label={t('catalog.group')} options={groups} value="field" />
+            <Pick name="sort" label={t('catalog.sort')} options={sorts} value="default" />
+          </div>
+        </div>
+        {
+          tags.length > 0 && (
+            <fieldset class="tags">
+              <legend class="visually-hidden">{t('catalog.tags')}</legend>
+              {tags.map((tag) => (
+                <button type="button" class="tag" data-tag={tag} aria-pressed="false">
+                  {tag}
+                </button>
+              ))}
+            </fieldset>
+          )
+        }
+      </form>
+      <p class="status muted" data-status aria-live="polite" />
+
+      <div class="view" data-view="field">
+        <Shelves locale={locale} shelves={tree} />
+      </div>
+      <div class="view" data-view="series" hidden>
+        {bySeries.map((g) => (
+          <section class="group" data-shelf>
+            <h2>{g.title}</h2>
+            {g.description && <p class="group-note muted">{g.description}</p>}
+            <ul class="rows">
+              {g.notes.map((n) => <NoteRow locale={locale} note={n} title={n.data.title} trail={trail(n)} />)}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <div class="view" data-view="year" data-years hidden>
+        {years.map((y) => (
+          <section class="group" data-shelf data-year={y}>
+            <h2>{y}</h2>
+            <ul class="rows">
+              {notes.filter((n) => n.data.date.getFullYear() === y).map((n) => <NoteRow locale={locale} note={n} title={n.data.title} trail={trail(n)} />)}
+            </ul>
+          </section>
+        ))}
+      </div>
+      <ul class="view rows" data-view="none" hidden>
+        {notes.map((n) => <NoteRow locale={locale} note={n} title={n.data.title} trail={trail(n)} />)}
+      </ul>
+
+      <div class="none" data-none hidden>
+        <p>{t('catalog.none')}</p>
+        <button type="button" class="clear" data-clear>{t('catalog.clear')}</button>
+      </div>
+    </div>
+  )
+}
+
+<script>
+  import { fuzzy } from '../scripts/fuzzy';
+
+  type Sort = 'default' | 'newest' | 'oldest' | 'title';
+  const GROUPS = ['field', 'series', 'year', 'none'];
+  const SORTS = ['default', 'newest', 'oldest', 'title'];
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-catalog]')) {
+    const form = root.querySelector<HTMLFormElement>('[data-controls]')!;
+    const q = form.elements.namedItem('q') as HTMLInputElement;
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-tag]')];
+    const views = [...root.querySelectorAll<HTMLElement>('[data-view]')];
+    const status = root.querySelector<HTMLElement>('[data-status]')!;
+    const none = root.querySelector<HTMLElement>('[data-none]')!;
+    const years = root.querySelector<HTMLElement>('[data-years]')!;
+    const locale = root.dataset.locale;
+
+    // the render order is each list's default order; remember it so "default" can come back to it
+    for (const list of root.querySelectorAll<HTMLElement>('.rows'))
+      [...list.children].forEach((row, i) => ((row as HTMLElement).dataset.order = String(i)));
+
+    // ---- the two menus ----
+    const picks = [...root.querySelectorAll<HTMLElement>('[data-pick]')].map((el) => {
+      const button = el.querySelector<HTMLButtonElement>('button')!;
+      const menu = el.querySelector<HTMLElement>('[role="radiogroup"]')!;
+      const shown = el.querySelector<HTMLElement>('[data-pick-value]')!;
+      const radios = [...menu.querySelectorAll<HTMLInputElement>('input')];
+      const value = () => radios.find((r) => r.checked)!.value;
+      const set = (v: string) => {
+        for (const r of radios) r.checked = r.value === v;
+        shown.textContent = radios.find((r) => r.checked)!.parentElement!.textContent!.trim();
+      };
+      const open = (on: boolean, focus = false) => {
+        // the cloth unrolls by a class, so it can animate; inert keeps a rolled-up menu out of the tab order
+        el.classList.toggle('open', on);
+        menu.inert = !on;
+        button.setAttribute('aria-expanded', String(on));
+        if (on) radios.find((r) => r.checked)!.focus();
+        else if (focus) button.focus();
+      };
+      button.addEventListener('click', () => {
+        const on = !el.classList.contains('open');
+        for (const p of picks) p.open(false);
+        open(on);
+      });
+      menu.addEventListener('change', () => {
+        set(value());
+        apply();
+      });
+      // a click or Enter/Space picks and closes; the arrow keys only move the choice
+      menu.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('label') && e.detail > 0) open(false, true);
+      });
+      menu.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+          e.preventDefault();
+          open(false, true);
+        }
+      });
+      return { name: el.dataset.pick!, el, open, value, set };
+    });
+    const pick = (name: string) => picks.find((p) => p.name === name)!;
+    document.addEventListener('click', (e) => {
+      for (const p of picks) if (!p.el.contains(e.target as Node)) p.open(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') for (const p of picks) if (p.el.querySelector('[aria-expanded="true"]')) p.open(false, true);
+    });
+
+    // ---- state from the address ----
+    const params = new URLSearchParams(location.search);
+    q.value = params.get('q') ?? '';
+    if (GROUPS.includes(params.get('group') ?? '')) pick('group').set(params.get('group')!);
+    if (SORTS.includes(params.get('sort') ?? '')) pick('sort').set(params.get('sort')!);
+    const picked = new Set(params.getAll('tag'));
+    for (const c of chips) c.setAttribute('aria-pressed', String(picked.has(c.dataset.tag!)));
+    form.hidden = false;
+
+    const order: Record<Sort, (a: HTMLElement, b: HTMLElement) => number> = {
+      default: (a, b) => Number(a.dataset.order) - Number(b.dataset.order),
+      newest: (a, b) => b.dataset.date!.localeCompare(a.dataset.date!),
+      oldest: (a, b) => a.dataset.date!.localeCompare(b.dataset.date!),
+      title: (a, b) => a.dataset.title!.localeCompare(b.dataset.title!, locale),
+    };
+
+    function apply() {
+      const group = pick('group').value();
+      const sort = pick('sort').value() as Sort;
+      const view = views.find((v) => v.dataset.view === group)!;
+      for (const v of views) v.hidden = v !== view;
+
+      const matches = fuzzy(q.value);
+      const lists = view.matches('.rows') ? [view] : [...view.querySelectorAll<HTMLElement>('.rows')];
+      const rows: HTMLElement[] = [];
+      for (const list of lists) {
+        const items = [...list.children] as HTMLElement[];
+        list.append(...items.sort(order[sort]));
+        rows.push(...items);
+      }
+      for (const row of rows) {
+        const tagged = row.dataset.tags ? row.dataset.tags.split('|') : [];
+        row.hidden = ![...picked].every((t) => tagged.includes(t)) || !matches(row.dataset.text ?? '');
+      }
+      // a group with nothing left on it, at any depth, folds away with its heading
+      for (const shelf of [...view.querySelectorAll<HTMLElement>('[data-shelf]')].reverse())
+        shelf.hidden = !shelf.querySelector('.row:not([hidden])');
+      // years run with the sort: oldest first puts the earliest year on top
+      const yearGroups = [...years.children] as HTMLElement[];
+      years.append(...yearGroups.sort((a, b) => (sort === 'oldest' ? 1 : -1) * (Number(a.dataset.year) - Number(b.dataset.year))));
+
+      // count each note once, even when it is cross-listed on several shelves
+      const shown = new Set(rows.filter((r) => !r.hidden).map((r) => r.dataset.note)).size;
+      const filtering = picked.size > 0 || q.value.trim() !== '';
+      status.textContent = filtering ? (shown === 1 ? root.dataset.countOne! : root.dataset.count!.replace('{n}', String(shown))) : '';
+      none.hidden = shown > 0;
+
+      const next = new URLSearchParams();
+      if (q.value.trim()) next.set('q', q.value.trim());
+      for (const t of picked) next.append('tag', t);
+      if (group !== 'field') next.set('group', group);
+      if (sort !== 'default') next.set('sort', sort);
+      const search = next.toString();
+      history.replaceState(history.state, '', search ? `?${search}` : location.pathname);
+    }
+
+    form.addEventListener('submit', (e) => e.preventDefault());
+    q.addEventListener('input', apply);
+    for (const c of chips)
+      c.addEventListener('click', () => {
+        const tag = c.dataset.tag!;
+        if (picked.has(tag)) picked.delete(tag);
+        else picked.add(tag);
+        c.setAttribute('aria-pressed', String(picked.has(tag)));
+        apply();
+      });
+    root.querySelector('[data-clear]')!.addEventListener('click', () => {
+      q.value = '';
+      picked.clear();
+      for (const c of chips) c.setAttribute('aria-pressed', 'false');
+      apply();
+      q.focus();
+    });
+    apply();
+  }
+</script>
+
+<style>
+  .catalog { grid-column: 1 / -1; }
+  .controls { display: grid; gap: var(--k-space-3); margin-bottom: var(--k-space-2); }
+  .controls[hidden] { display: none; }
+  /* the search's rule and the rolled cloths share one bottom line */
+  .bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--k-space-3) var(--k-space-4); }
+  .search {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex: 1 1 18rem;
+    max-width: 28rem;
+    height: 2.5rem;
+    border-bottom: var(--k-rule-hair) solid var(--k-rule);
+    transition: border-color 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .search:focus-within { border-bottom-color: var(--k-accent); box-shadow: 0 1px 0 var(--k-accent); }
+  .search svg { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--k-muted); stroke-width: 1.6; stroke-linecap: round; }
+  .search:focus-within svg { stroke: var(--k-accent); }
+  input[type='search'] {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    line-height: normal;
+    outline: none;
+  }
+  input[type='search']::placeholder { color: var(--k-muted); opacity: 1; }
+  input[type='search']::-webkit-search-cancel-button { cursor: pointer; }
+  .picks { display: flex; flex-wrap: wrap; gap: var(--k-space-3) var(--k-space-4); margin-left: auto; padding-inline: 0.5rem; }
+
+  .tags { display: flex; flex-wrap: wrap; gap: var(--k-space-2); margin: 0; padding: 0; border: 0; }
+  /* cecek tags: a batik isen dot before each word, on one flat ground, no outline */
+  .tag {
+    --ground: color-mix(in srgb, var(--k-rule) 26%, var(--k-paper));
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 2rem;
+    padding: 0 0.8rem 0 0.7rem;
+    border: 0;
+    border-radius: 0.45rem;
+    background: var(--ground);
+    color: var(--k-muted);
+    font-size: var(--k-size-small);
+    line-height: 1;
+    cursor: pointer;
+    transition: color 160ms ease-out, background-color 160ms ease-out;
+  }
+  .tag::before {
+    content: '';
+    flex: none;
+    width: 0.32rem;
+    height: 0.32rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--k-accent) 55%, var(--ground));
+    transition: scale 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 160ms ease-out;
+  }
+  .tag:hover { --ground: color-mix(in srgb, var(--k-rule) 44%, var(--k-paper)); color: var(--k-ink); }
+  .tag[aria-pressed='true'] { --ground: var(--k-accent); color: var(--k-paper); font-weight: 600; }
+  .tag[aria-pressed='true']::before { background: var(--k-paper); scale: 1.5; }
+  @media (prefers-reduced-motion: reduce) {
+    .tag::before { transition: none; }
+  }
+
+  .status { min-height: 1.5em; margin: 0 0 var(--k-space-4); font-size: var(--k-size-small); }
+  .view[hidden], .none[hidden] { display: none; }
+  .rows { list-style: none; padding: 0; margin: 0; }
+  .group + .group { margin-top: var(--k-space-6); }
+  .group h2 { margin-block: 0 var(--k-space-2); }
+  .group-note { margin: 0 0 var(--k-space-2); font-size: var(--k-size-small); }
+  .none { padding-block: var(--k-space-4); color: var(--k-muted); }
+  .none p { margin: 0 0 var(--k-space-2); }
+  .clear {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--k-ink);
+    text-decoration: underline var(--k-rule-ink) var(--k-accent);
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+  .catalog :global(.row[hidden]), .catalog :global([data-shelf][hidden]) { display: none; }
+  @media (width < 40rem) {
+    .picks { margin-left: 0; }
+  }
+</style>

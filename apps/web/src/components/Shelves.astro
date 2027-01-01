@@ -1,0 +1,45 @@
+---
+// the Pustaka shelves: a field, the notes shelved on it, then its branches, at any depth
+import FieldMark from './FieldMark.astro';
+import NoteRow from './NoteRow.astro';
+import type { Locale } from '../i18n';
+import type { Shelf } from '../data/library';
+
+interface Props {
+  locale: Locale;
+  shelves: Shelf[];
+  depth?: number;
+}
+const { locale, shelves, depth = 2 } = Astro.props;
+const Heading = `h${Math.min(depth, 4)}` as 'h2';
+const anchor = (id: string) => `shelf-${id.replaceAll('/', '-')}`;
+---
+
+{
+  shelves.map(({ field, listings, children }) => (
+    <section class:list={['shelf', depth === 2 ? 'root' : 'branch']} data-shelf aria-labelledby={anchor(field.id)}>
+      <Heading id={anchor(field.id)}>
+        <FieldMark icon={field.data.icon} kind={depth === 2 ? 'gong' : 'bonang'} />
+        {field.data.name[locale]}
+      </Heading>
+      {listings.length > 0 && (
+        <ul class="rows">
+          {listings.map(({ note, title, from }) => (
+            <NoteRow locale={locale} note={note} title={title} from={from} />
+          ))}
+        </ul>
+      )}
+      {children.length > 0 && <Astro.self locale={locale} shelves={children} depth={depth + 1} />}
+    </section>
+  ))
+}
+
+<style>
+  .root + .root { margin-top: var(--k-space-6); }
+  .branch { margin-top: var(--k-space-4); }
+  h2, h3, h4 { display: flex; align-items: center; }
+  h2 { gap: 0.85rem; margin-block: 0 var(--k-space-3); }
+  /* a bonang sits under the centre of its field's gong, so the tree reads down one line */
+  .branch > :is(h3, h4) { gap: 0.7rem; margin-block: 0 var(--k-space-2); padding-left: 0.55rem; font-size: var(--k-size-h3); color: var(--k-muted); }
+  .rows { list-style: none; padding: 0; margin: 0; }
+</style>
