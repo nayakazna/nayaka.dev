@@ -131,7 +131,9 @@
 
   code, kbd, pre { font-family: var(--font-mono), monospace; font-size: 0.85em; }
   /* Libertinus Math arrives in Phase 1 as a build-time subset of the glyphs actually used */
-  math { font-family: math; }
+  /* every math face is set to the body's x-height (Jakarta's is 0.55 of its em), so a formula reads at the
+     size of the words around it whichever face draws it */
+  math { font-family: var(--font-math); font-size-adjust: ex-height 0.55; }
 
   ::selection { background: color-mix(in srgb, var(--k-accent) 25%, transparent); }
 
@@ -373,7 +375,28 @@
 
 /* ---------- prose: figures, proofs, display math (MDX notes) ---------- */
 @layer kolom {
-  .math-block { display: block; overflow-x: auto; overflow-y: hidden; }
+  /* display math: one gap above and below, half a paragraph wider than a paragraph's; closed up when the
+     sentence runs on after it (rehype-temml marks those `continues`) */
+  .math-nobr { white-space: nowrap; }
+  .math-block { position: relative; margin-block: var(--k-space-4); }
+  .math-block.continues { margin-bottom: var(--k-space-2); }
+  .math-scroll { overflow-x: auto; overflow-y: hidden; padding-block: 0.15em; }
+  .math-block math { font-size: 1.1em; }
+  /* its number hangs in the margin column, level with the equation */
+  .eq-no {
+    position: absolute;
+    top: 50%;
+    right: calc(-1 * (var(--gutter) + var(--margin-col)));
+    width: var(--margin-col);
+    translate: 0 -50%;
+    color: var(--k-muted);
+    font-size: var(--k-size-small);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  @media (width < 56rem) {
+    .eq-no { right: 0; width: auto; }
+    .math-block:has(.eq-no) .math-scroll { padding-right: 3rem; }
+  }
   .tufte figure { margin: var(--k-space-4) 0; }
   .tufte figure svg { width: 100%; max-width: var(--fig-w, 28rem); height: auto; margin-inline: auto; }
   .tufte figcaption { margin-top: var(--k-space-2); font-size: var(--k-size-small); color: var(--k-muted); text-align: center; }

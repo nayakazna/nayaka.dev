@@ -80,6 +80,18 @@ export default defineConfig({
       fallbacks: ['monospace'],
     },
     {
+      // math in the notes and posts: a large x-height that holds up small and in dark mode, and the fullest set
+      // of symbols and stretching brackets. set to the body's x-height in global.css. only fetched where a page
+      // draws math, since nothing preloads it
+      provider: fontProviders.fontsource(),
+      name: 'STIX Two Math',
+      cssVariable: '--font-math',
+      weights: [400],
+      styles: ['normal'],
+      subsets: ['math'],
+      fallbacks: ['math'],
+    },
+    {
       // Aksara Jawa: only downloaded on pages that contain U+A980–A9DF
       provider: fontProviders.fontsource(),
       name: 'Noto Sans Javanese',
