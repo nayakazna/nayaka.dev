@@ -42,6 +42,18 @@
 :root.seep-dye::view-transition-new(root) { mask: url('/orn/ink-seep.webp') 0 0 / 0 0 no-repeat; }
 :root.seep-lamp::view-transition-new(root) { mask: radial-gradient(closest-side, #000 72%, transparent) 0 0 / 0 0 no-repeat; }
 :root.seeping { transition: none !important; }
+/* on narrow screens the sticky nav bar stays on its own layer during a dye or lamp seep so mobile browsers
+   never drop or clip it while animating the root mask */
+@media (width < 80rem) {
+  :root.seeping .plates { view-transition-name: plates; }
+  :root.seeping::view-transition-group(plates) { animation: none; z-index: 2; }
+  :root.seeping::view-transition-old(plates),
+  :root.seeping::view-transition-new(plates) {
+    animation-duration: 0.35s;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    mix-blend-mode: normal;
+  }
+}
 
 /* while it soaks in (html.soaking, set by Header.astro for the length of it), the links' own little colour
    transitions (their underline, a slip's ground) stand aside: one that eased its own colour would restart on
