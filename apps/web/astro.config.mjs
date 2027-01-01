@@ -74,15 +74,20 @@ export default defineConfig({
     },
     {
       // the reading text of notes and posts (global.css .prose). by Kiwari Kolektiv, named after the Kakawin
-      // Sutasoma; latin only, which covers Indonesian and English
-      provider: fontProviders.fontsource(),
+      // Sutasoma; bundled locally via @fontsource-variable/sutasoma so builds never drop it on a remote fetch miss
+      provider: fontProviders.local(),
       name: 'Sutasoma',
       cssVariable: '--font-text',
-      weights: ['200 800'],
-      // its slant is an axis of the one upright file, not a separate italic
-      styles: ['normal'],
-      subsets: ['latin'],
       fallbacks: ['Arial', 'sans-serif'],
+      options: {
+        variants: [
+          {
+            weight: '200 800',
+            style: 'normal',
+            src: ['./node_modules/@fontsource-variable/sutasoma/files/sutasoma-latin-full-normal.woff2'],
+          },
+        ],
+      },
     },
     {
       provider: fontProviders.fontsource(),

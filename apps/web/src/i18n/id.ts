@@ -47,7 +47,7 @@ export default {
   'notes.in': 'Rak',
   'notes.back': 'Kembali ke teks',
   'notes.preface': 'NB:',
-  'toc.title': 'Isi',
+  'toc.title': 'Daftar Isi',
   'toc.hide': 'Sembunyikan daftar isi',
   'toc.show': 'Tampilkan daftar isi',
   'catalog.search': 'Cari di pustaka',

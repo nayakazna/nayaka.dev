@@ -295,11 +295,11 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     background: transparent;
     color: var(--k-muted);
     cursor: pointer;
-    transition: color 160ms ease-out, background-color 160ms ease-out;
+    transition: color 160ms ease-out, background-color 160ms ease-out, transform 160ms ease-out, box-shadow 160ms ease-out;
   }
-  .toc-fold:hover, .toc-open:hover { color: var(--k-ink); background: color-mix(in srgb, var(--k-rule) 30%, transparent); }
+  .toc-fold:hover { color: var(--k-ink); background: color-mix(in srgb, var(--k-rule) 30%, transparent); }
   .toc svg { width: 1.2rem; height: 1.2rem; }
-  .toc-open svg { width: 1.2rem; height: 1.2rem; flex: none; }
+  .toc-open svg { width: 1.3rem; height: 1.3rem; flex: none; stroke-width: 2.1; }
   svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
   /* depth reads twice: sections in the display serif, subsections smaller in the sans, and each level has
@@ -345,10 +345,32 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
   .toc-list a[aria-current] { color: var(--k-ink); }
   .toc-list li.d3 a[aria-current] { font-weight: 600; }
 
-  /* folded: only the button to bring it back stays, in the rail */
-  .toc-open { display: none; }
+  /* folded: sticky button in the rail, accented so it stays easy to spot */
+  .toc-open {
+    display: none;
+    background: var(--k-accent);
+    color: var(--k-paper);
+    font-family: var(--font-body);
+    font-weight: 600;
+    box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.5), 0 0 0 1px color-mix(in srgb, var(--k-paper) 16%, transparent);
+  }
+  .toc-open:hover {
+    background: color-mix(in srgb, var(--k-accent) 88%, var(--k-ink));
+    color: var(--k-paper);
+    transform: translateY(-1px);
+    box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.55), 0 0 0 1px color-mix(in srgb, var(--k-paper) 22%, transparent);
+  }
   .note-shell.toc-folded .toc { display: none; }
-  .note-shell.toc-folded .toc-open { display: inline-grid; grid-column: 1; grid-row: 1; position: sticky; top: 3.5rem; }
+  .note-shell.toc-folded .toc-open {
+    display: inline-grid;
+    grid-column: 1;
+    grid-row: 1;
+    position: sticky;
+    top: 3.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.65rem;
+  }
   .toc-open span { display: none; }
   .toc-scrim { display: none; }
 
@@ -374,18 +396,22 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
     .note-shell.toc-drawer-open .toc { translate: 0 0; visibility: visible; transition: translate 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0s; }
     .note-shell .toc-open, .note-shell.toc-folded .toc-open {
       display: inline-flex;
-      gap: 0.45rem;
+      align-items: center;
+      gap: 0.55rem;
       width: auto;
-      padding: 0 0.9rem 0 0.7rem;
+      height: 2.75rem;
+      padding: 0 1.15rem 0 0.9rem;
+      border-radius: 999px;
       position: fixed;
       z-index: 50;
       left: var(--page-pad);
       bottom: var(--k-space-4);
-      background: var(--k-paper);
-      color: var(--k-ink);
-      box-shadow: 0 6px 18px -6px rgb(0 0 0 / 0.45), inset 0 0 0 1px var(--k-rule);
+      background: var(--k-accent);
+      color: var(--k-paper);
+      font-weight: 600;
+      box-shadow: 0 10px 26px -8px rgb(0 0 0 / 0.55), 0 0 0 1px color-mix(in srgb, var(--k-paper) 18%, transparent);
     }
-    .toc-open span { display: inline; font-size: var(--k-size-small); }
+    .toc-open span { display: inline; font-size: 0.9375rem; font-weight: 600; letter-spacing: 0.01em; line-height: 1; }
     .toc-scrim:not([hidden]) { display: block; position: fixed; z-index: 55; inset: 0; background: rgb(0 0 0 / 0.35); }
   }
 
@@ -394,19 +420,29 @@ const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
   .lede { margin-block: var(--k-space-2) var(--k-space-3); font-size: var(--k-size-h3); line-height: 1.5; color: var(--k-muted); text-wrap: pretty; }
   .crumbs { margin: 0; color: var(--k-muted); font-size: var(--k-size-small); }
   .prereq { font-size: var(--k-size-small); }
-  /* the author's word before the note: set apart by a dyed ground and the reading face, not a box */
+  /* the author's word before the note: unboxed, framed top and bottom by the house cecek dotted rule */
   .preface {
-    margin-block: var(--k-space-3) var(--k-space-4);
-    padding: var(--k-space-3) var(--k-space-4);
-    border-radius: 0.5rem;
-    background: color-mix(in srgb, var(--k-accent) 9%, var(--k-paper));
-    color: var(--k-ink);
-    font-family: var(--font-reading);
-    font-size: var(--k-size-small);
-    line-height: 1.6;
+    margin-block: var(--k-space-4) var(--k-space-5);
+    padding-block: var(--k-space-3);
+    background:
+      var(--cecek-rule) left top / 7px 4px repeat-x,
+      var(--cecek-rule) left bottom / 7px 4px repeat-x;
+    color: color-mix(in srgb, var(--k-ink) 84%, var(--k-muted));
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.96875rem;
+    line-height: 1.62;
     text-wrap: pretty;
   }
-  .preface-label { font-family: var(--font-body); font-weight: 600; color: var(--k-accent); }
+  .preface-label {
+    font-family: var(--font-display);
+    font-style: normal;
+    font-weight: 550;
+    font-size: 0.92em;
+    letter-spacing: 0.03em;
+    color: var(--k-accent);
+    margin-right: 0.2em;
+  }
   .series { margin-top: var(--k-space-6); padding-top: var(--k-space-4); border-top: var(--k-rule-hair) solid var(--k-rule); }
   .series p { margin: 0 0 var(--k-space-2); font-size: var(--k-size-small); }
   .pager { display: flex; justify-content: space-between; gap: var(--k-space-4); }

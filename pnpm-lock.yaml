@@ -59,6 +59,9 @@ importers:
       '@astrojs/check':
         specifier: ^0.9.12
         version: 0.9.12(prettier@3.10.2)(typescript@5.9.3)
+      '@fontsource-variable/sutasoma':
+        specifier: ^6.0.1
+        version: 6.0.1
       '@fontsource/piazzolla':
         specifier: ^5.3.1
         version: 5.3.1
@@ -508,6 +511,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/sutasoma@6.0.1':
+    resolution: {integrity: sha512-G2zRVzKWHCCEsObn3sNCeruO5TKsePzHYslTaNZBQsarKDFSlOXXdf5AJY5SDyzYhxxt+gXv10DtcR6ZTAgYDQ==}
 
   '@fontsource/piazzolla@5.3.1':
     resolution: {integrity: sha512-F+rTpm2rMFS1p44BvJpMjpRiQtWgAuIUFVE+8dnWA2VXTVGY0wvO8GIjSrqIbB1vtRriFBLRgTXvgvGV6XfagA==}
@@ -2981,6 +2987,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/sutasoma@6.0.1': {}
 
   '@fontsource/piazzolla@5.3.1': {}
 
