@@ -103,6 +103,8 @@ const notes = defineCollection({
     also: z.array(z.object({ field: reference('fields'), title: z.string().optional() })).default([]),
     series: z.object({ id: z.string(), order: z.number().int() }).optional(),
     prerequisites: z.array(z.string()).default([]), // note slugs
+    // a word from the author before the note begins: where it came from, how it was made (markdown-free text)
+    preface: z.string().optional(),
     // full: a long measure with the sidenotes in the margin; margin: the same, shorter measure; endnotes: no
     // margin, each note opens in place and is listed at its section's end (NoteView.astro)
     layout: z.enum(['margin', 'full', 'endnotes']).default('full'),

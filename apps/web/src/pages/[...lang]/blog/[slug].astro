@@ -40,7 +40,7 @@ const alternates = Object.fromEntries(
   ogImage={`/og/${locale}/blog/${entrySlug(entry)}.jpg`}
   article={{ published: date, modified: updated, tags }}
 >
-  <article class="tufte">
+  <article class="tufte prose">
     <p class="back"><a href={localizePath(locale, '/blog/')}>← {t('nav.blog')}</a></p>
     <h1>{title}</h1>
     <p class="muted"><time datetime={date.toISOString()}>{day.format(date)}</time></p>

@@ -62,15 +62,27 @@ export default defineConfig({
       fallbacks: ['Arial', 'sans-serif'],
     },
     {
-      // display: headings, entry titles, the ribbon and the plates. a large x-height that sits level
-      // with Jakarta's, where a Garamond would look shrunken beside it
+      // display: headings, entry titles, the ribbon and the plates. by Huerta Tipográfica; its optical sizes
+      // and sturdy serifs hold up from the plates' small engraving to a title
       provider: fontProviders.fontsource(),
-      name: 'Newsreader',
+      name: 'Piazzolla',
       cssVariable: '--font-serif',
-      weights: [400, 500],
-      styles: ['normal'],
+      weights: ['100 900'],
+      styles: ['normal', 'italic'],
       subsets: ['latin', 'latin-ext'],
       fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      // the reading text of notes and posts (global.css .prose). by Kiwari Kolektiv, named after the Kakawin
+      // Sutasoma; latin only, which covers Indonesian and English
+      provider: fontProviders.fontsource(),
+      name: 'Sutasoma',
+      cssVariable: '--font-text',
+      weights: ['200 800'],
+      // its slant is an axis of the one upright file, not a separate italic
+      styles: ['normal'],
+      subsets: ['latin'],
+      fallbacks: ['Arial', 'sans-serif'],
     },
     {
       provider: fontProviders.fontsource(),

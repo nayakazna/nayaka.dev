@@ -1,0 +1,20 @@
+<svg viewBox="0 0 230 176" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" font-family="Piazzolla, Georgia, serif" font-style="italic" font-size="13" fill="currentColor">
+<defs><marker id="trig-v-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor" /></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<path d="M20 156H222M34 168V10" />
+<path d="M214 152l8 4-8 4M30 18l4-8 4 8" />
+<path d="M34 156L88.4 44.5" marker-end="url(#trig-v-arr)" stroke-width="1.6" />
+<path d="M34 156L143.5 97.8" marker-end="url(#trig-v-arr)" stroke-width="1.6" />
+<path d="M64.0 156.0A30 30 0 0 0 47.2 129.0" stroke-width="0.9" />
+<path d="M80.0 156.0A46 46 0 0 0 74.6 134.4" stroke-width="0.9" />
+<path d="M95.8 123.1A70 70 0 0 0 64.7 93.1" stroke-width="0.9" stroke-dasharray="2 3" />
+</g>
+<text x="84.4" y="36.5" font-style="normal" font-weight="600">A</text>
+<text x="151.5" y="99.8" font-style="normal" font-weight="600">B</text>
+<text x="49.9" y="94.7">r</text>
+<text x="101.7" y="135.1">r</text>
+<text x="54.0" y="122.0" font-size="12">a</text>
+<text x="84.0" y="148.0" font-size="12">b</text>
+<text x="106.0" y="92.0" font-size="12">a − b</text>
+<text x="218" y="172">x</text><text x="42" y="16">y</text>
+</svg>

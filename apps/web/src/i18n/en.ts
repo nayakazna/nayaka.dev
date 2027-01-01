@@ -50,6 +50,7 @@ export default {
   'notes.prereq': 'Read first',
   'notes.in': 'Shelved in',
   'notes.back': 'Back to the text',
+  'notes.preface': 'Note:',
   'toc.title': 'Contents',
   'toc.hide': 'Hide the contents',
   'toc.show': 'Show the contents',
@@ -85,7 +86,7 @@ export default {
   'home.story': 'My story',
   'story.lede': '[One or two sentences that stay open above the story: who you are in a line, and why it’s worth a few minutes.]',
   'story.pada': 'Pada luhur: in a Javanese letter it opens a message to someone held in high regard',
-  'footer.colophon': 'Set in Newsreader and Plus Jakarta Sans.',
+  'footer.colophon': 'Set in Piazzolla (Huerta Tipográfica), Sutasoma (Kiwari Kolektiv) and Plus Jakarta Sans (Tokotype); math in STIX Two Math, code in Libertinus Mono; the scripts in Noto Sans Javanese, Noto Sans Kawi, Noto Serif Devanagari, Noto Naskh Arabic, Noto Serif CJK and Libertinus Serif.',
   // the note on the copyright year's sengkalan (Footer.astro); the phrase's own words are in data/sengkalan.ts
   'sengkalan.title': 'Surya sengkala',
   'sengkalan.what': 'An old Javanese chronogram: a year written as words, each standing for a digit, so the year carries an image as well as a number. The digits are read from the back.',

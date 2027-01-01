@@ -6,6 +6,7 @@ tags: [sudut, identitas, geometri]
 status: published
 field: matematika/trigonometri
 series: { id: pengantar-mekanika, order: 1 }
+preface: 'Catatan ini awalnya kutulis pada 2022, waktu aku masih belajar LaTeX. Zaman itu belum ada Claude atau ChatGPT, jadi semuanya benar-benar kutulis sendiri :v Sekarang catatan ini sudah dipindahkan ke situs ini dan dirapikan, dengan kata-kata yang sebagian besar masih sama seperti versi aslinya.'
 description: Enam fungsi trigonometri, sudut istimewa, dan perluasannya ke semua kuadran, lengkap dengan penurunan tiap identitasnya.
 ---
 
@@ -23,6 +24,7 @@ import f9 from './fig/09.svg?raw';
 import f10 from './fig/10.svg?raw';
 import f11 from './fig/11.svg?raw';
 import f12 from './fig/12.svg?raw';
+import vectors from './fig/vectors.svg?raw';
 
 **Trigonometri** adalah cabang geometri yang membahas segitiga. Trigonometri memberikan hubungan analitis antara sisi dan sudut suatu segitiga, sekaligus menghubungkan geometri dengan aljabar. Kenapa harus repot-repot mempelajarinya?
 
@@ -451,5 +453,193 @@ $$
 \sin (\theta \pm 360^\circ n) &= \sin \theta \\
 \cos (\theta \pm 360^\circ n) &= \cos \theta \\
 \tan (\theta \pm 180^\circ n) &= \tan \theta
+\end{aligned}
+$$
+
+## Identitas jumlah, selisih, dan sudut ganda
+
+Dengan identitas Pythagoras dan identitas sudut negatif dari bagian-bagian sebelumnya, kita bisa menurunkan identitas-identitas lain yang lebih jauh.<Sidenote>Bagian ini awalnya catatan terpisah, *Pembuktian Identitas Trigonometri*, yang kutulis pada 7 Mei 2022.</Sidenote>
+
+### Sinus dari kosinus, dan sebaliknya
+
+Dari identitas Pythagoras $\sin^2 \theta + \cos^2 \theta = 1$, kita bisa menurunkan identitas untuk mencari $\sin$ dan $\cos$:
+
+$$
+\begin{aligned}
+\cos^2 \theta &= 1 - \sin^2 \theta & \sin^2 \theta &= 1 - \cos^2 \theta \\[0.5em]
+\cos \theta &= \pm\sqrt{1 - \sin^2 \theta} & \sin \theta &= \pm\sqrt{1 - \cos^2 \theta}
+\end{aligned}
+$$
+
+Tanda $\pm$ menandakan bahwa nilai $\sin$ dan $\cos$ dapat positif atau negatif, tergantung sudut $\theta$. Metode yang mirip bisa dipakai untuk menurunkan identitas bagi keempat fungsi trigonometri lainnya.
+
+### Jumlah dan selisih sudut
+
+**Proposisi.** Untuk setiap sudut $a$ dan $b$,
+
+$$
+\cos (a \pm b) = \cos a \cos b \mp \sin a \sin b.
+$$
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Misalkan kita punya dua vektor $\vec{A}$ dan $\vec{B}$ yang sama-sama sepanjang $r$ dan berturut-turut membentuk sudut $a$ dan $b$ terhadap sumbu-$x$ positif.
+
+<figure style={{ '--fig-w': '16rem' }}>
+  <Fragment set:html={vectors} />
+  <figcaption>Dua vektor sepanjang $r$ dengan sudut apit $a - b$.</figcaption>
+</figure>
+
+Komponen-$x$ dan komponen-$y$ kedua vektor itu berturut-turut adalah $(r \cos a, r \sin a)$ dan $(r \cos b, r \sin b)$. Hasil kali titik (*dot product*) dua vektor adalah hasil kali panjang keduanya dengan kosinus sudut apitnya:
+
+$$
+\vec{A} \cdot \vec{B} = |\vec{A}|\,|\vec{B}| \cos (a - b) = r^2 \cos (a - b). \tag{1}
+$$
+
+Akan tetapi, hasil kali titik juga bisa dicari dengan cara lain, yakni menjumlahkan hasil kali komponen-$x$ dan hasil kali komponen-$y$ kedua vektor:
+
+$$
+\vec{A} \cdot \vec{B} = (r \cos a)(r \cos b) + (r \sin a)(r \sin b) = r^2 \cos a \cos b + r^2 \sin a \sin b. \tag{2}
+$$
+
+Menyamakan persamaan (1) dan (2), lalu membagi kedua ruas dengan $r^2$, kita dapatkan
+
+$$
+\cos (a - b) = \cos a \cos b + \sin a \sin b.
+$$
+
+Mengganti $b$ dengan $-b$, dan mengingat $\sin (-\theta) = -\sin \theta$ serta $\cos (-\theta) = \cos \theta$,
+
+$$
+\cos (a + b) = \cos a \cos (-b) + \sin a \sin (-b) = \cos a \cos b - \sin a \sin b.
+$$
+
+Dengan demikian, $\cos (a \pm b) = \cos a \cos b \mp \sin a \sin b$.
+
+</details>
+
+Identitas $\cos (90^\circ - a) = \sin a$ dan $\sin (90^\circ - a) = \cos a$ sudah kita buktikan dengan segitiga siku-siku. Dengan identitas selisih sudut, keduanya bisa dibuktikan lagi untuk sembarang sudut $a$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+\cos (90^\circ - a) = \cos 90^\circ \cos a + \sin 90^\circ \sin a = 0 \cdot \cos a + 1 \cdot \sin a = \sin a.
+$$
+
+Lalu, perhatikan bahwa $a = 90^\circ - (90^\circ - a)$. Dengan identitas yang sama,
+
+$$
+\cos a = \cos \big(90^\circ - (90^\circ - a)\big) = \cos 90^\circ \cos (90^\circ - a) + \sin 90^\circ \sin (90^\circ - a) = \sin (90^\circ - a).
+$$
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $a$ dan $b$,
+
+$$
+\sin (a \pm b) = \sin a \cos b \pm \cos a \sin b.
+$$
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+\begin{aligned}
+\sin (a - b) &= \cos \big(90^\circ - (a - b)\big) = \cos \big((90^\circ - a) + b\big) \\[0.5em]
+&= \cos (90^\circ - a) \cos b - \sin (90^\circ - a) \sin b \\[0.5em]
+&= \sin a \cos b - \cos a \sin b.
+\end{aligned}
+$$
+
+Mengganti $b$ dengan $-b$ memberikan $\sin (a + b) = \sin a \cos b + \cos a \sin b$ (silakan coba sendiri). Dengan demikian, $\sin (a \pm b) = \sin a \cos b \pm \cos a \sin b$.
+
+</details>
+
+### Sudut ganda
+
+Dengan memilih $b = a$ pada identitas jumlah sudut, kita dapatkan identitas sudut ganda:
+
+$$
+\sin 2a = \sin (a + a) = \sin a \cos a + \cos a \sin a = 2 \sin a \cos a,
+$$
+
+$$
+\cos 2a = \cos (a + a) = \cos a \cos a - \sin a \sin a = \cos^2 a - \sin^2 a.
+$$
+
+Identitas $\cos 2a$ masih bisa ditulis dalam bentuk lain. Dengan identitas Pythagoras, $\cos^2 a = 1 - \sin^2 a$ dan $\sin^2 a = 1 - \cos^2 a$, sehingga
+
+$$
+\cos 2a = (1 - \sin^2 a) - \sin^2 a = 1 - 2 \sin^2 a
+\qquad \text{dan} \qquad
+\cos 2a = \cos^2 a - (1 - \cos^2 a) = 2 \cos^2 a - 1.
+$$
+
+Membagi pembilang dan penyebut $\cos^2 a - \sin^2 a$ (dengan penyebut $1 = \cos^2 a + \sin^2 a$) dengan $\cos^2 a$, kita dapatkan pula
+
+$$
+\cos 2a = \dfrac{\cos^2 a - \sin^2 a}{\cos^2 a + \sin^2 a} = \dfrac{1 - \tan^2 a}{1 + \tan^2 a}.
+$$
+
+### Prosthaphaeresis
+
+Identitas-identitas berikut, yang mengubah penjumlahan dan pengurangan sinus atau kosinus menjadi perkalian, dipakai oleh para astronom Eropa pada abad ke-16. Namanya berasal dari kata Yunani *prosthesis* (πρόσθεσις, penjumlahan) dan *aphaeresis* (ἀφαίρεσις, pengurangan). Semuanya bisa diturunkan dari identitas jumlah dan selisih sudut.
+
+**Proposisi.** Untuk setiap sudut $a$ dan $b$,
+
+$$
+\begin{aligned}
+\sin (a + b) + \sin (a - b) &= 2 \sin a \cos b, \\
+\sin (a + b) - \sin (a - b) &= 2 \cos a \sin b, \\
+\cos (a + b) + \cos (a - b) &= 2 \cos a \cos b, \\
+\cos (a + b) - \cos (a - b) &= -2 \sin a \sin b.
+\end{aligned}
+$$
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Dari identitas jumlah dan selisih sudut,
+
+$$
+\begin{aligned}
+\sin (a + b) &= \sin a \cos b + \cos a \sin b, \\
+\sin (a - b) &= \sin a \cos b - \cos a \sin b.
+\end{aligned}
+$$
+
+Menjumlahkan kedua persamaan memberikan $\sin (a + b) + \sin (a - b) = 2 \sin a \cos b$, dan mengurangkannya memberikan $\sin (a + b) - \sin (a - b) = \cos a \sin b - (-\cos a \sin b) = 2 \cos a \sin b$.
+
+Dengan cara yang sama untuk kosinus,
+
+$$
+\begin{aligned}
+\cos (a + b) &= \cos a \cos b - \sin a \sin b, \\
+\cos (a - b) &= \cos a \cos b + \sin a \sin b,
+\end{aligned}
+$$
+
+menjumlahkan keduanya memberikan $\cos (a + b) + \cos (a - b) = 2 \cos a \cos b$, dan mengurangkannya memberikan $\cos (a + b) - \cos (a - b) = -\sin a \sin b - \sin a \sin b = -2 \sin a \sin b$.
+
+</details>
+
+Sekarang misalkan $\alpha = a + b$ dan $\beta = a - b$. Maka
+
+$$
+\alpha + \beta = 2a \iff \dfrac{\alpha + \beta}{2} = a
+\qquad \text{dan} \qquad
+\alpha - \beta = 2b \iff \dfrac{\alpha - \beta}{2} = b.
+$$
+
+Mengganti variabel-variabel pada keempat identitas tadi, kita dapatkan bentuk yang mengubah jumlah menjadi perkalian:
+
+$$
+\begin{aligned}
+\sin \alpha + \sin \beta &= 2 \sin \dfrac{\alpha + \beta}{2} \cos \dfrac{\alpha - \beta}{2}, \\[0.5em]
+\sin \alpha - \sin \beta &= 2 \cos \dfrac{\alpha + \beta}{2} \sin \dfrac{\alpha - \beta}{2}, \\[0.5em]
+\cos \alpha + \cos \beta &= 2 \cos \dfrac{\alpha + \beta}{2} \cos \dfrac{\alpha - \beta}{2}, \\[0.5em]
+\cos \alpha - \cos \beta &= -2 \sin \dfrac{\alpha + \beta}{2} \sin \dfrac{\alpha - \beta}{2}.
 \end{aligned}
 $$

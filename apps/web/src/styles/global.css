@@ -68,6 +68,7 @@
        (about 2em) lifted every latin label off-centre */
     --font-body: var(--font-sans), var(--font-javanese), sans-serif;
     --font-display: var(--font-serif), var(--font-javanese), serif;
+    --font-reading: var(--font-text), var(--font-javanese), sans-serif;
     --measure: 34rem;
     --measure-full: 42rem;
     --margin-col: 15rem;
@@ -95,7 +96,8 @@
 
   h1, h2, h3 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 550;
+    letter-spacing: -0.01em;
     line-height: 1.2;
     text-wrap: balance;
     font-variant-numeric: lining-nums;
@@ -134,7 +136,7 @@
   /* Libertinus Math arrives in Phase 1 as a build-time subset of the glyphs actually used */
   /* every math face is set to the body's x-height (Jakarta's is 0.55 of its em), so a formula reads at the
      size of the words around it whichever face draws it */
-  math { font-family: var(--font-math); font-size-adjust: ex-height 0.55; }
+  math { font-family: var(--font-math); font-size-adjust: ex-height var(--math-ex, 0.55); }
 
   ::selection { background: color-mix(in srgb, var(--k-accent) 25%, transparent); }
 
@@ -168,7 +170,7 @@
     --cord-clear: var(--page-pad);
     max-width: none;
     margin: 0;
-    padding-left: clamp(1.25rem, 2.5vw, 2.5rem);
+    padding-left: clamp(1.75rem, 3vw, 3rem);
     padding-right: var(--cord-clear);
   }
   /* from 80rem the nav cord hangs fixed down the right edge (Header.astro): keep its width clear */
@@ -345,6 +347,8 @@
     color: var(--k-accent);
   }
   .sn-ref::after { font-size: 0.7em; vertical-align: super; line-height: 0; padding-left: 0.08em; }
+  /* two notes in a row read as two numbers, not one: 8,9 rather than 89 */
+  .sidenote + .margin-toggle + .sn-ref::before { content: ','; font-size: 0.7em; vertical-align: super; line-height: 0; color: var(--k-accent); }
   .sidenote::before { padding-right: 0.4em; }
 
   .sidenote,
@@ -393,6 +397,8 @@
   /* the notes in the line: when there's no room for the margin (by layout), and always for endnotes before the
      script gathers them */
   @container note (width < 49.5rem) {
+    .tufte[data-layout='margin'] > * { max-width: none; }
+    .note-shell .tufte[data-layout='margin'] .endnotes { display: block; }
     .tufte[data-layout='margin'] :is(.sidenote, .marginnote) { display: none; float: none; width: auto; margin: var(--k-space-2) 0 var(--k-space-3); padding-left: var(--k-space-3); border-left: var(--k-rule-hair) solid var(--k-rule); }
     .tufte[data-layout='margin'] .margin-toggle:checked + label + :is(.sidenote, .marginnote) { display: block; }
     .tufte[data-layout='margin'] .margin-label { cursor: pointer; }
@@ -402,7 +408,9 @@
     .tufte[data-layout='margin'] .margin-figure svg { max-width: var(--fig-w, 18rem); margin-inline: auto; }
     .tufte[data-layout='margin'] .margin-figure figcaption { text-align: center; }
   }
-  @container note (width < 57.5rem) {
+  @container note (width < 56rem) {
+    .tufte[data-layout='full'] > * { max-width: none; }
+    .note-shell .tufte[data-layout='full'] .endnotes { display: block; }
     .tufte[data-layout='full'] :is(.sidenote, .marginnote) { display: none; float: none; width: auto; margin: var(--k-space-2) 0 var(--k-space-3); padding-left: var(--k-space-3); border-left: var(--k-rule-hair) solid var(--k-rule); }
     .tufte[data-layout='full'] .margin-toggle:checked + label + :is(.sidenote, .marginnote) { display: block; }
     .tufte[data-layout='full'] .margin-label { cursor: pointer; }
@@ -442,6 +450,8 @@
     color: var(--k-muted);
   }
   .endnotes li + li { margin-top: var(--k-space-2); }
+  /* with the margin in view the notes are there already; the lists are for when they fold into the text */
+  .tufte:not([data-layout='endnotes']) .endnotes { display: none; }
   .endnotes li::marker { color: var(--k-accent); font-variant-numeric: lining-nums; }
   .endnotes li:target { color: var(--k-ink); }
   .en-back { text-decoration: none; }
@@ -469,6 +479,11 @@
 
 /* ---------- prose: figures, proofs, display math (MDX notes) ---------- */
 @layer kolom {
+  /* the reading text of notes and posts is its own face, at a reading size; the interface around it stays the
+     body face. the math is matched to this face's x-height: Sutasoma's is 0.53 of its em, measured */
+  .prose { --math-ex: 0.53; }
+  .prose :is(p, li, .lede, .sidenote, .marginnote, figcaption, summary, blockquote, .endnotes) { font-family: var(--font-reading); }
+  .prose > :is(p, ul, ol, blockquote), .prose > details p { font-size: 1.125rem; line-height: 1.6; }
   /* display math: one gap above and below, half a paragraph wider than a paragraph's; closed up when the
      sentence runs on after it (rehype-temml marks those `continues`) */
   .math-nobr { white-space: nowrap; }

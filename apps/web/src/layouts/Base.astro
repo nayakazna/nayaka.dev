@@ -132,11 +132,12 @@ const jsonld = article
         if (/^(soga|lasem|nila|pandan|mangsi)$/.test(p)) document.documentElement.dataset.palette = p;
       } catch {}
     </script>
-    <!-- both faces are above the fold on every page: Jakarta for text, Newsreader for the headings.
-         on a page set in aksara the javanese face takes Newsreader's preload, keeping it to two -->
+    <!-- both faces are above the fold on every page: Jakarta for text, Piazzolla for the headings.
+         on a page set in aksara the javanese face takes Piazzolla's preload, keeping it to two -->
     <Font cssVariable="--font-sans" preload={[{ weight: '400', style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-serif" preload={aksara ? false : [{ weight: '400', style: 'normal', subset: 'latin' }]} />
     <Font cssVariable="--font-mono" />
+    <Font cssVariable="--font-text" />
     <Font cssVariable="--font-math" />
     <Font cssVariable="--font-javanese" preload={aksara ? [{ weight: '400' }] : false} />
     <slot name="head" />
