@@ -11,10 +11,11 @@ description: Gerak lurus, gerak parabola, dan gerak melingkar beraturan, diturun
 ---
 
 import Sidenote from '../../../apps/web/src/components/Sidenote.astro';
+import MarginFigure from '../../../apps/web/src/components/MarginFigure.astro';
 import parabola from './fig/parabola.svg?raw';
 import incline from './fig/incline.svg?raw';
 
-**Kinematika** adalah cabang fisika yang mempelajari gerak benda tanpa memedulikan penyebabnya, yakni gaya. Ada tiga macam gerak yang akan kita selidiki di sini: gerak lurus (*rectilinear motion*), gerak parabola (*projectile motion*), dan gerak melingkar (*circular motion*).
+**Kinematika** adalah cabang fisika yang mempelajari gerak benda tanpa memedulikan penyebabnya, yakni gaya. Ada tiga macam gerak yang akan kita selidiki di sini: gerak lurus, gerak parabola, dan gerak melingkar.<Sidenote>Dalam bahasa Inggris: *rectilinear motion*, *projectile motion*, dan *circular motion*.</Sidenote>
 
 ## Konsep dasar
 
@@ -122,7 +123,7 @@ $$
 \Delta s = vt. \tag{7}
 $$
 
-Grafik $a$-$t$ GLB berupa garis mendatar di $a = 0$. Grafik $v$-$t$-nya juga garis mendatar, di $v = v_0$ (atau di $-v_0$ jika benda bergerak ke arah negatif).<Sidenote>Gradien garis mendatar adalah nol. Karena percepatan adalah gradien kecepatan, percepatannya nol, dan memang begitulah GLB.</Sidenote> Luas di bawah grafik $v$-$t$ berupa persegi panjang dengan panjang $t$ dan lebar $v$, sehingga $\Delta s = vt$, persis persamaan (7). Jika kecepatannya negatif, luas "di atas" grafik itu adalah perpindahan ke arah negatif.
+Grafik $a$-$t$ GLB berupa garis mendatar di $a = 0$. Grafik $v$-$t$-nya juga garis mendatar, di $v = v_0$.<Sidenote>Atau di $-v_0$, jika benda bergerak ke arah negatif.</Sidenote><Sidenote>Gradien garis mendatar adalah nol. Karena percepatan adalah gradien kecepatan, percepatannya nol, dan memang begitulah GLB.</Sidenote> Luas di bawah grafik $v$-$t$ berupa persegi panjang dengan panjang $t$ dan lebar $v$, sehingga $\Delta s = vt$, persis persamaan (7). Jika kecepatannya negatif, luas "di atas" grafik itu adalah perpindahan ke arah negatif.
 
 Adapun grafik $s$-$t$ GLB berupa garis lurus dengan gradien $m = \Delta s / \Delta t = v_0$.
 
@@ -252,10 +253,7 @@ Misalkan sebuah benda diletakkan di atas bidang miring licin dengan sudut kemiri
 
 Kita pakai teknik **mengubah sumbu koordinat**. Sumbu Kartesius boleh digeser atau diputar sesuai kebutuhan. Di sini kita putar sumbunya sehingga sumbu-$x$ sejajar bidang miring dan sumbu-$y$ tegak lurus bidang miring, agar gerak menuruni bidang sepenuhnya berada di sumbu-$x$.
 
-<figure style={{ '--fig-w': '22rem' }}>
-  <Fragment set:html={incline} />
-  <figcaption>Percepatan gravitasi diuraikan menurut sumbu yang sejajar dan tegak lurus bidang miring.</figcaption>
-</figure>
+<MarginFigure svg={incline} width="22rem">Percepatan gravitasi diuraikan menurut sumbu yang sejajar dan tegak lurus bidang miring.</MarginFigure>
 
 Menguraikan $g$ menurut sumbu yang baru, percepatan yang searah bidang miring adalah $g \sin \theta$. Percepatan inilah yang kita pakai saat meninjau gerak benda di bidang miring.<Sidenote>Komponen yang tegak lurus bidang, $g \cos \theta$, tidak perlu dipedulikan dulu. Komponen ini baru berperan saat kita membahas gaya dalam dinamika.</Sidenote>
 
@@ -360,7 +358,7 @@ $$
 
 ## Gerak melingkar beraturan
 
-**Gerak melingkar beraturan** adalah gerak pada lintasan lingkaran dengan kelajuan konstan. Meski kelajuannya konstan, benda tetap mengalami percepatan karena arah kecepatannya terus berubah. Arah kecepatannya selalu tangensial (tegak lurus jari-jari), sedangkan percepatannya radial (menuju pusat lingkaran). Kecepatan di sini lebih sering disebut **kecepatan linear**, karena nanti akan ada besaran lain yang juga memakai kata "kecepatan".
+**Gerak melingkar beraturan** adalah gerak pada lintasan lingkaran dengan kelajuan konstan. Meski kelajuannya konstan, benda tetap mengalami percepatan karena arah kecepatannya terus berubah. Arah kecepatannya selalu tangensial (tegak lurus jari-jari), sedangkan percepatannya radial (menuju pusat lingkaran).<Sidenote>Kecepatan di sini lebih sering disebut **kecepatan linear**, karena nanti akan ada besaran lain yang juga memakai kata "kecepatan".</Sidenote>
 
 Misalkan pada lingkaran berjari-jari $R$ sebuah partikel bergerak dari titik A ke B, menempuh busur sepanjang $s$ dan menyapu sudut pusat $\theta$. Jika $\theta$ dinyatakan dalam radian, maka menurut definisi radian,
 
@@ -419,9 +417,7 @@ $$
 a_c = \dfrac{v^2}{R}.
 $$
 
-Perhatikan bahwa jika $\Delta\theta$ mendekati nol, $\alpha$ mendekati $90^\circ$. Artinya $\Delta\vec{v}$ cenderung tegak lurus terhadap kecepatan. Karena kecepatan arahnya tangensial, $\Delta\vec{v}$ arahnya radial, menuju pusat. Percepatan $\vec{a}_c$ pada dasarnya adalah $\Delta\vec{v}$ dikalikan skalar $1/\Delta t$, jadi arahnya juga radial. Itulah sebabnya ia disebut "sentripetal", yang berarti "cenderung menuju pusat".
-
-Fakta ini memberi cara pandang yang intuitif. Dalam gerak melingkar, benda sebenarnya "ingin" bergerak lurus, tetapi terus ditarik atau didorong menuju suatu titik pusat sehingga arah kecepatannya berubah. Proses ini berlangsung terus-menerus sehingga lintasannya melingkar. Yang menarik atau mendorong benda itu adalah gaya, yang menyebabkan percepatan, dalam hal ini percepatan sentripetal.
+Perhatikan bahwa jika $\Delta\theta$ mendekati nol, $\alpha$ mendekati $90^\circ$. Artinya $\Delta\vec{v}$ cenderung tegak lurus terhadap kecepatan. Karena kecepatan arahnya tangensial, $\Delta\vec{v}$ arahnya radial, menuju pusat. Percepatan $\vec{a}_c$ pada dasarnya adalah $\Delta\vec{v}$ dikalikan skalar $1/\Delta t$, jadi arahnya juga radial.<Sidenote>Itulah sebabnya ia disebut "sentripetal", yang berarti "cenderung menuju pusat".</Sidenote><Sidenote>Fakta ini memberi cara pandang yang intuitif. Dalam gerak melingkar, benda sebenarnya "ingin" bergerak lurus, tetapi terus ditarik atau didorong menuju suatu titik pusat sehingga arah kecepatannya berubah. Proses ini berlangsung terus-menerus sehingga lintasannya melingkar. Yang menarik atau mendorong benda itu adalah gaya, yang menyebabkan percepatan, dalam hal ini percepatan sentripetal.</Sidenote>
 
 ### Kecepatan sudut
 
@@ -456,14 +452,12 @@ $$
 \vec{\omega} = \dfrac{1}{r^2} \, \vec{r} \times \vec{v}.
 $$
 
-Arahnya mengikuti kaidah sekrup: kalau sekrup diputar dari $\vec{r}$ ke $\vec{v}$, sekrup akan bergerak searah $\vec{\omega}$. Definisi ini konsisten dengan yang sebelumnya, karena $\vec{r}$ dan $\vec{v}$ saling tegak lurus:
+Arahnya mengikuti kaidah sekrup: kalau sekrup diputar dari $\vec{r}$ ke $\vec{v}$, sekrup akan bergerak searah $\vec{\omega}$. Definisi ini konsisten dengan yang sebelumnya, karena $\vec{r}$ dan $\vec{v}$ saling tegak lurus:<Sidenote margin>Latihan: coba tentukan dimensi dan satuan $\omega$.</Sidenote>
 
 $$
 |\vec{\omega}| = \dfrac{1}{r^2} |\vec{r} \times \vec{v}| = \dfrac{1}{r^2} \cdot rv \sin 90^\circ = \dfrac{v}{r}
 \quad \therefore \quad v = \omega r.
 $$
-
-Sebagai latihan, coba tentukan dimensi dan satuan $\omega$.
 
 ### Hubungan roda-roda
 
