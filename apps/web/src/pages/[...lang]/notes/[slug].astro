@@ -1,10 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { getCollection } from 'astro:content';
 import Base from '../../../layouts/Base.astro';
-import { locales, localizePath, localeFromParam, useTranslations } from '../../../i18n';
-import { defaultLocale, localeTags } from '../../../i18n/config';
+import NoteView from '../../../components/NoteView.astro';
+import { locales, localizePath, localeFromParam } from '../../../i18n';
+import { defaultLocale } from '../../../i18n/config';
 import { entryKey, localizedEntries } from '../../../i18n/content';
-import { fieldPath, noteSlug, seriesNeighbours } from '../../../data/library';
+import { noteSlug } from '../../../data/library';
 
 export async function getStaticPaths() {
   const notes = await getCollection('notes', (n) => n.data.status === 'published');
@@ -17,26 +18,8 @@ export async function getStaticPaths() {
 }
 
 const locale = localeFromParam(Astro.params.lang);
-const t = useTranslations(locale);
 const { entry, translations } = Astro.props;
-const { Content } = await render(entry);
-const { title, description, date, updated, tags, field, prerequisites, series } = entry.data;
-const day = new Intl.DateTimeFormat(localeTags[locale], { year: 'numeric', month: 'long', day: 'numeric' });
-
-const fields = await getCollection('fields');
-const crumbs = fieldPath(fields, field.id);
-const notes = localizedEntries(await getCollection('notes', (n) => n.data.status === 'published'), locale);
-const bySlug = new Map(notes.map((n) => [noteSlug(n), n]));
-const prereqs = prerequisites.map((s) => {
-  const n = bySlug.get(s);
-  if (!n) throw new Error(`${entry.id}: unknown prerequisite "${s}"`);
-  return n;
-});
-const { prev, next } = seriesNeighbours(notes, entry);
-const seriesEntry = series
-  ? localizedEntries(await getCollection('series'), locale).find((s) => entryKey(s.id) === series.id)
-  : undefined;
-const href = (slug: string) => localizePath(locale, `/notes/${slug}/`);
+const { title, description, date, updated, tags } = entry.data;
 
 const alternates = Object.fromEntries(
   locales.map((l) => {
@@ -46,45 +29,6 @@ const alternates = Object.fromEntries(
 );
 ---
 
-<Base locale={locale} title={title} description={description} alternates={alternates} article={{ published: date, modified: updated, tags }}>
-  <article class="tufte">
-    <nav class="crumbs" aria-label={t('notes.in')}>
-      <a href={localizePath(locale, '/library/')}>{t('nav.library')}</a>
-      {crumbs.map((f) => <> › <span>{f.data.name[locale]}</span></>)}
-    </nav>
-    <h1>{title}</h1>
-    {description && <p class="lede">{description}</p>}
-    <p class="muted"><time datetime={date.toISOString()}>{day.format(date)}</time></p>
-    {
-      prereqs.length > 0 && (
-        <p class="prereq muted">
-          {t('notes.prereq')}:{' '}
-          {prereqs.map((n, i) => <>{i > 0 && ', '}<a href={href(noteSlug(n))}>{n.data.title}</a></>)}
-        </p>
-      )
-    }
-    <Content />
-    {
-      seriesEntry && (prev || next) && (
-        <nav class="series" aria-label={`${t('notes.series')}: ${seriesEntry.data.title}`}>
-          <p class="muted">{t('notes.series')}: {seriesEntry.data.title}</p>
-          <div class="pager">
-            {prev ? <a rel="prev" href={href(noteSlug(prev))}>← {prev.data.title}</a> : <span />}
-            {next && <a rel="next" href={href(noteSlug(next))}>{next.data.title} →</a>}
-          </div>
-        </nav>
-      )
-    }
-  </article>
+<Base locale={locale} title={title} description={description} alternates={alternates} article={{ published: date, modified: updated, tags }} wide>
+  <NoteView locale={locale} entry={entry} />
 </Base>
-
-<style>
-  h1 { font-size: var(--k-size-title); letter-spacing: -0.01em; }
-  .lede { margin-block: var(--k-space-2) var(--k-space-3); font-size: var(--k-size-h3); line-height: 1.5; color: var(--k-muted); text-wrap: pretty; }
-  .crumbs { margin: 0; color: var(--k-muted); font-size: var(--k-size-small); }
-  .prereq { font-size: var(--k-size-small); }
-  .series { margin-top: var(--k-space-6); padding-top: var(--k-space-4); border-top: var(--k-rule-hair) solid var(--k-rule); }
-  .series p { margin: 0 0 var(--k-space-2); font-size: var(--k-size-small); }
-  .pager { display: flex; justify-content: space-between; gap: var(--k-space-4); }
-  .pager a[rel='next'] { text-align: right; }
-</style>

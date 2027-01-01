@@ -1,0 +1,19 @@
+---
+// a small figure set in the margin beside the paragraph that follows it. the wrapper stands in the text column,
+// so the figure floats out from there as a sidenote does; where there's no margin (narrow, or a note laid out
+// with endnotes) it sits in the text as an ordinary figure. the caption is the slot, so it can hold math
+interface Props {
+  /** an inline svg, as imported with ?raw */
+  svg: string;
+  /** its width when it falls back into the text column */
+  width?: string;
+}
+const { svg, width } = Astro.props;
+---
+
+<div class="mfig">
+  <figure class="margin-figure" style={width ? `--fig-w: ${width}` : undefined}>
+    <Fragment set:html={svg} />
+    <figcaption><slot /></figcaption>
+  </figure>
+</div>

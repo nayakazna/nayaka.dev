@@ -25,9 +25,11 @@ interface Props {
   ogImage?: string;
   /** the page is a post: og:type article and a BlogPosting in the structured data */
   article?: { published: Date; modified?: Date | undefined; tags: string[] };
+  /** a wider frame, for pages with a sidebar beside the text and margin (the notes) */
+  wide?: boolean;
 }
 
-const { locale, title, description, noindex = false, aksara = false, article } = Astro.props;
+const { locale, title, description, noindex = false, aksara = false, article, wide = false } = Astro.props;
 const t = useTranslations(locale);
 const base = unlocalizePath(Astro.url.pathname);
 const alternates: Alternates =
@@ -142,7 +144,7 @@ const jsonld = article
   <body>
     <a class="skip visually-hidden" href="#main">{t('nav.skip')}</a>
     <Header locale={locale} alternates={alternates} />
-    <main id="main" class="page">
+    <main id="main" class:list={['page', { wide }]}>
       <slot />
     </main>
     <Footer locale={locale} />
