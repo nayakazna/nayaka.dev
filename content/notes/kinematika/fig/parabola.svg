@@ -1,0 +1,19 @@
+<svg viewBox="0 0 320 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="currentColor">
+<defs><marker id="kin-p-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor" /></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<path d="M20 190H305M40 205V25" />
+<path d="M297 186l8 4-8 4M36 33l4-8 4 8" />
+<path d="M40 190Q165 -90 290 190" stroke-width="1.6" />
+<path d="M40 190L70 123" marker-end="url(#kin-p-arr)" stroke-width="1.4" />
+<path d="M40 190H70M70 190V125" stroke-dasharray="3 3" stroke-width="0.8" />
+<path d="M165 190V52" stroke-dasharray="4 3" stroke-width="0.8" />
+<path d="M160 50H196" marker-end="url(#kin-p-arr)" stroke-width="1.4" />
+<path d="M40 212H290M40 207V217M290 207V217" stroke-width="0.8" />
+<path d="M58 190A18 18 0 0 0 48 173" stroke-width="0.8" />
+</g>
+<circle cx="165" cy="50" r="2.8" />
+<text x="62" y="183" font-size="12">θ₀</text><text x="44" y="118">v₀</text>
+<text x="172" y="128">h<tspan font-size="10" dy="3">max</tspan></text>
+<text x="200" y="46">v = vₓ</text>
+<text x="160" y="229">R</text><text x="308" y="194">x</text><text x="30" y="20">y</text>
+</svg>

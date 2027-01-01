@@ -1,0 +1,16 @@
+<svg viewBox="0 0 320 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true" font-family="Newsreader, Georgia, serif" font-style="italic" font-size="14" fill="currentColor">
+<defs><marker id="kin-i-arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="currentColor" /></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.2">
+<path d="M30 60V190H290Z" stroke-width="1.4" />
+<path d="M250 190A40 40 0 0 1 254 172" stroke-width="0.8" />
+<rect x="123.4" y="87.3" width="24" height="24" transform="rotate(26.57 135.4 99.3)" stroke-width="1.2" />
+<path d="M135.4 99.3V167" marker-end="url(#kin-i-arr)" stroke-width="1.4" />
+<path d="M135.4 99.3L162.5 112.9" marker-end="url(#kin-i-arr)" stroke-dasharray="4 3" stroke-width="1.2" />
+<path d="M135.4 99.3L108.3 153.4" marker-end="url(#kin-i-arr)" stroke-dasharray="4 3" stroke-width="1.2" />
+</g>
+<circle cx="135.4" cy="99.3" r="2" />
+<text x="230" y="184" font-size="13">θ</text>
+<text x="140" y="180">g</text>
+<text x="166" y="106">g sin θ</text>
+<text x="58" y="160">g cos θ</text>
+</svg>

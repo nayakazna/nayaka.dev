@@ -1,0 +1,467 @@
+---
+title: Trigonometri dasar
+lang: id
+date: 2022-10-19
+tags: [sudut, identitas, geometri]
+status: published
+field: matematika/trigonometri
+series: { id: pengantar-mekanika, order: 1 }
+description: Enam fungsi trigonometri, sudut istimewa, dan perluasannya ke semua kuadran, lengkap dengan penurunan tiap identitasnya.
+---
+
+import Sidenote from '../../../apps/web/src/components/Sidenote.astro';
+import f1 from './fig/01.svg?raw';
+import f2 from './fig/02.svg?raw';
+import f3 from './fig/03.svg?raw';
+import f4 from './fig/04.svg?raw';
+import f5 from './fig/05.svg?raw';
+import f6 from './fig/06.svg?raw';
+import f7 from './fig/07.svg?raw';
+import f8 from './fig/08.svg?raw';
+import f9 from './fig/09.svg?raw';
+import f10 from './fig/10.svg?raw';
+import f11 from './fig/11.svg?raw';
+import f12 from './fig/12.svg?raw';
+
+**Trigonometri** adalah cabang geometri yang membahas segitiga. Trigonometri memberikan hubungan analitis antara sisi dan sudut suatu segitiga, sekaligus menghubungkan geometri dengan aljabar. Kenapa harus repot-repot mempelajarinya?
+
+Kita mulai dengan satu persoalan. Misalkan kita punya segitiga yang panjang seluruh sisinya sudah diketahui. Apakah informasi itu cukup untuk menentukan bagian segitiga yang lain, yakni sudut-sudutnya? Misalnya:
+
+> Panjang sisi-sisi suatu segitiga adalah 3, 4, dan 5 sentimeter. Berapa besar sudut-sudutnya?
+
+Dengan bekal geometri dasar, adakah rumus atau fakta yang bisa dipakai di sini? Sayangnya tidak. Paling jauh kita hanya bisa menggambar segitiganya lalu mengukur sudutnya dengan busur. Dari sini kelihatan bahwa masih ada "lubang" dalam geometri yang belum terisi: pertanyaan sesepele ini saja belum bisa dijawab dengan pasti. Trigonometri hadir untuk mengisi lubang itu.
+
+## Enam fungsi trigonometri
+
+<figure style={{ '--fig-w': '16rem' }}>
+  <Fragment set:html={f1} />
+  <figcaption>Segitiga siku-siku dengan sudut $\theta$.</figcaption>
+</figure>
+
+Dengan segitiga siku-siku di atas, kita bisa mendefinisikan enam fungsi<Sidenote>Makna kata "fungsi" di sini bukan "kegunaan". "Fungsi" di sini sama seperti fungsi $f(x)$ di aljabar.</Sidenote> trigonometri pada sudut $\theta$ (dibaca "theta") sebagai berikut:<Sidenote>"Depan" adalah sisi yang berada di depan sudut $\theta$, "samping" adalah sisi di samping sudut dengan salah satu ujungnya di titik sudut $\theta$, dan "miring" adalah sisi miring atau hipotenusa segitiga siku-siku.</Sidenote>
+
+$$
+\begin{aligned}
+\sin \theta &= \dfrac{\text{depan}}{\text{miring}} = \dfrac{a}{c} & \csc \theta &= \dfrac{\text{miring}}{\text{depan}} = \dfrac{c}{a} \\[1em]
+\cos \theta &= \dfrac{\text{samping}}{\text{miring}} = \dfrac{b}{c} & \sec \theta &= \dfrac{\text{miring}}{\text{samping}} = \dfrac{c}{b} \\[1em]
+\tan \theta &= \dfrac{\text{depan}}{\text{samping}} = \dfrac{a}{b} & \cot \theta &= \dfrac{\text{samping}}{\text{depan}} = \dfrac{b}{a}
+\end{aligned}
+$$
+
+Keenam fungsi itu, yakni sinus, kosinus, tangen, kosekan, sekan, dan kotangen,<Sidenote>Dalam bahasa Inggris: *sine, cosine, tangent, cosecant, secant,* dan *cotangent*.</Sidenote> adalah aktor utama dalam trigonometri.
+
+## Hubungan antarfungsi trigonometri
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\tan \theta = \dfrac{\sin \theta}{\cos \theta}$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+\dfrac{\sin \theta}{\cos \theta} = \dfrac{a/c}{b/c} = \dfrac{a}{c} \times \dfrac{c}{b} = \dfrac{a}{b} = \tan \theta.
+$$
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\csc \theta = \dfrac{1}{\sin \theta}$, $\sec \theta = \dfrac{1}{\cos \theta}$, dan $\cot \theta = \dfrac{1}{\tan \theta}$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+\dfrac{1}{\sin \theta} = \dfrac{1}{a/c} = \dfrac{c}{a} = \csc \theta, \qquad
+\dfrac{1}{\cos \theta} = \dfrac{1}{b/c} = \dfrac{c}{b} = \sec \theta, \qquad
+\dfrac{1}{\tan \theta} = \dfrac{1}{a/b} = \dfrac{b}{a} = \cot \theta.
+$$
+
+</details>
+
+**Proposisi (identitas Pythagoras).** Untuk setiap sudut $\theta$,
+
+$$
+\sin^2 \theta + \cos^2 \theta = 1.
+$$
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Menurut teorema Pythagoras, pada segitiga siku-siku di atas berlaku $a^2 + b^2 = c^2$. Dengan demikian,
+
+$$
+\sin^2 \theta + \cos^2 \theta = \left( \dfrac{a}{c} \right)^2 + \left( \dfrac{b}{c} \right)^2 = \dfrac{a^2 + b^2}{c^2} = \dfrac{c^2}{c^2} = 1.
+$$
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\tan^2 \theta + 1 = \sec^2 \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Berangkat dari identitas Pythagoras $\sin^2 \theta + \cos^2 \theta = 1$, bagi kedua ruas dengan $\cos^2 \theta$:
+
+$$
+\begin{aligned}
+\dfrac{\sin^2 \theta}{\cos^2 \theta} + \dfrac{\cos^2 \theta}{\cos^2 \theta} &= \dfrac{1}{\cos^2 \theta} \\[0.5em]
+\tan^2 \theta + 1 &= \sec^2 \theta.
+\end{aligned}
+$$
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\cot^2 \theta + 1 = \csc^2 \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Lagi-lagi kita berangkat dari $\sin^2 \theta + \cos^2 \theta = 1$, kali ini membagi kedua ruas dengan $\sin^2 \theta$:
+
+$$
+\begin{aligned}
+\dfrac{\sin^2 \theta}{\sin^2 \theta} + \dfrac{\cos^2 \theta}{\sin^2 \theta} &= \dfrac{1}{\sin^2 \theta} \\[0.5em]
+1 + \cot^2 \theta &= \csc^2 \theta.
+\end{aligned}
+$$
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$,
+
+$$
+\sin (90^\circ - \theta) = \cos \theta \qquad \text{dan} \qquad \cos (90^\circ - \theta) = \sin \theta.
+$$
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Perhatikan sudut $\varphi$ (dibaca "phi") pada segitiga siku-siku di atas. Karena salah satu sudutnya $90^\circ$ dan jumlah sudut dalam segitiga adalah $180^\circ$,
+
+$$
+\varphi + \theta + 90^\circ = 180^\circ \iff \varphi = 90^\circ - \theta.
+$$
+
+Sisi $b$ berada di depan $\varphi$ dan sisi $a$ di sampingnya, sehingga
+
+$$
+\sin (90^\circ - \theta) = \sin \varphi = \dfrac{b}{c} = \cos \theta
+\qquad \text{dan} \qquad
+\cos (90^\circ - \theta) = \cos \varphi = \dfrac{a}{c} = \sin \theta.
+$$
+
+</details>
+
+## Sudut istimewa
+
+Ada beberapa sudut yang disebut "istimewa" karena nilai fungsi trigonometrinya diketahui secara pasti, tanpa perlu kalkulator atau deret Taylor.<Sidenote>Deret Taylor adalah cara mengaproksimasi nilai suatu fungsi dengan polinomial. Silakan cari tahu lebih lanjut tentang topik ini.</Sidenote> Sudut-sudut itu adalah $0^\circ$, $30^\circ$, $45^\circ$, $60^\circ$, dan $90^\circ$.
+
+### Sudut 30° dan 60°
+
+Kita awali dengan pertanyaan sederhana: *di mana kita bisa menjumpai sudut $60^\circ$ dan $30^\circ$?*
+
+Di segitiga sama sisi! Semua sudut segitiga sama sisi sama besar, yaitu $60^\circ$. Lebih lanjut, segitiga itu bisa dibelah menjadi dua segitiga siku-siku dengan sudut $30^\circ$ dan $60^\circ$. Cermati segitiga sama sisi dengan panjang sisi $a$ berikut.
+
+<figure style={{ '--fig-w': '36rem' }}>
+  <Fragment set:html={f2} />
+  <figcaption>Segitiga sama sisi dan sepasang segitiga siku-siku di dalamnya.</figcaption>
+</figure>
+
+Dengan teorema Pythagoras, tinggi segitiganya adalah $y = \frac{\sqrt{3}}{2} a$. Sekarang fokus pada segitiga siku-siku di bagian paling kanan gambar. Menerapkan definisi keenam fungsi tadi, kita dapatkan
+
+$$
+\begin{aligned}
+\sin 30^\circ &= \dfrac{a/2}{a} = \dfrac{1}{2} & \sin 60^\circ &= \dfrac{\frac{\sqrt{3}}{2} a}{a} = \dfrac{\sqrt{3}}{2} \\[1em]
+\cos 30^\circ &= \dfrac{\frac{\sqrt{3}}{2} a}{a} = \dfrac{\sqrt{3}}{2} & \cos 60^\circ &= \dfrac{a/2}{a} = \dfrac{1}{2} \\[1em]
+\tan 30^\circ &= \dfrac{a/2}{\frac{\sqrt{3}}{2} a} = \dfrac{\sqrt{3}}{3} & \tan 60^\circ &= \dfrac{\frac{\sqrt{3}}{2} a}{a/2} = \sqrt{3}
+\end{aligned}
+$$
+
+### Sudut 45°
+
+Pertanyaan sederhana lagi: *di mana kita bisa menemukan sudut $45^\circ$?*
+
+Persegi punya empat sisi sama panjang dan empat sudut $90^\circ$. Diagonal persegi membelah sudut $90^\circ$ itu menjadi dua sudut $45^\circ$. Misalkan persegi dengan panjang sisi $a$ seperti berikut.
+
+<figure style={{ '--fig-w': '28rem' }}>
+  <Fragment set:html={f3} />
+  <figcaption>Persegi dengan panjang sisi $a$ yang dibelah menjadi dua segitiga siku-siku yang kongruen.</figcaption>
+</figure>
+
+Menurut teorema Pythagoras, sisi miring segitiga siku-sikunya adalah $\sqrt{2} a$, sehingga
+
+$$
+\sin 45^\circ = \dfrac{a}{a\sqrt{2}} = \dfrac{\sqrt{2}}{2}, \qquad
+\cos 45^\circ = \dfrac{a}{a\sqrt{2}} = \dfrac{\sqrt{2}}{2}, \qquad
+\tan 45^\circ = \dfrac{a}{a} = 1.
+$$
+
+### Sudut 0° dan 90°
+
+Tidak ada segitiga yang punya sudut $0^\circ$, dan satu-satunya sudut $90^\circ$ di segitiga siku-siku sudah terpakai sebagai sudut sikunya. Sudut $0^\circ$ hanya ada pada garis lurus. Meski begitu, kita bisa memakai pendekatan untuk mengetahui nilai fungsi trigonometri kedua sudut itu. Cermati gambar berikut.
+
+<figure style={{ '--fig-w': '36rem' }}>
+  <Fragment set:html={f4} />
+  <figcaption>Sederet segitiga siku-siku dengan sudut $\theta$ yang makin lama makin kecil.</figcaption>
+</figure>
+
+Semakin $\theta$ mengecil, sisi samping makin mendekati panjang sisi miring, sedangkan sisi depan makin mendekati nol:
+
+$$
+\text{samping} \approx \text{miring} \qquad \text{dan} \qquad \text{depan} \approx 0.
+$$
+
+Akibatnya, ketika $\theta$ tepat $0^\circ$,
+
+$$
+\sin 0^\circ = \dfrac{0}{\text{miring}} = 0, \qquad
+\cos 0^\circ = \dfrac{\text{miring}}{\text{miring}} = 1, \qquad
+\tan 0^\circ = \dfrac{\sin 0^\circ}{\cos 0^\circ} = \dfrac{0}{1} = 0.
+$$
+
+Pendekatan sebaliknya bisa dipakai untuk sudut $90^\circ$.
+
+<figure style={{ '--fig-w': '24rem' }}>
+  <Fragment set:html={f5} />
+  <figcaption>Sederet segitiga siku-siku dengan sudut $\theta$ yang makin lama makin besar.</figcaption>
+</figure>
+
+Semakin $\theta$ mendekati $90^\circ$, sisi depan makin mendekati panjang sisi miring, sedangkan sisi samping mendekati nol:
+
+$$
+\text{depan} \approx \text{miring} \qquad \text{dan} \qquad \text{samping} \approx 0.
+$$
+
+Akibatnya, ketika $\theta$ tepat $90^\circ$,
+
+$$
+\sin 90^\circ = \dfrac{\text{miring}}{\text{miring}} = 1, \qquad
+\cos 90^\circ = \dfrac{0}{\text{miring}} = 0, \qquad
+\tan 90^\circ = \dfrac{1}{0} \;\longrightarrow\; \text{tidak terdefinisi}.
+$$
+
+## Perluasan ke sudut tumpul dan sudut refleks
+
+Sejauh ini kita baru membahas sudut lancip ($0^\circ$ hingga $90^\circ$). Masih ada sudut tumpul ($90^\circ < \theta < 180^\circ$), sudut lurus ($\theta = 180^\circ$), sudut refleks ($180^\circ < \theta < 360^\circ$), hingga sudut penuh ($\theta = 360^\circ$).
+
+Definisi berbasis segitiga siku-siku punya keterbatasan mendasar: ia hanya berlaku untuk sudut lancip. Untuk mengatasinya, kita perlu *mendefinisikan ulang* fungsi trigonometri di atas dasar yang lebih umum. Alih-alih bergantung pada rasio sisi segitiga siku-siku, kita akan memakai **sistem koordinat Kartesius**, yang bekerja untuk semua sudut, dari $0^\circ$ hingga $360^\circ$ bahkan lebih.
+
+<figure style={{ '--fig-w': '18rem' }}>
+  <Fragment set:html={f6} />
+  <figcaption>Sistem koordinat Kartesius dua dimensi.</figcaption>
+</figure>
+
+Bidang Kartesius dua dimensi tersusun atas dua sumbu yang saling tegak lurus: sumbu vertikal (sumbu-$y$) dan sumbu horizontal (sumbu-$x$). Tiap titik dinyatakan sebagai $(x, y)$, dengan $x$ (absis) adalah jarak titik ke sumbu-$y$ dan $y$ (ordinat) adalah jarak titik ke sumbu-$x$.
+
+Bidang ini terbagi menjadi empat kuadran, yakni kuadran I, II, III, dan IV. Titik $(x, y)$ di kuadran I memenuhi $x > 0$ dan $y > 0$; di kuadran II, $x < 0$ dan $y > 0$; di kuadran III, $x < 0$ dan $y < 0$; dan di kuadran IV, $x > 0$ dan $y < 0$.
+
+Lalu bagaimana memperluas definisi fungsi trigonometri ke sudut yang lebih besar? Perhatikan gambar berikut.
+
+<figure style={{ '--fig-w': '24rem' }}>
+  <Fragment set:html={f7} />
+  <figcaption>Garis sepanjang $r$ yang berpangkal di $(0, 0)$ dan membentuk sudut $\theta$ terhadap sumbu-$x$ positif. Garis ini bisa dipandang sebagai sisi miring segitiga siku-siku dengan sisi samping $x$ dan sisi depan $y$.</figcaption>
+</figure>
+
+Kita mulai dengan garis sepanjang $r$ yang berpangkal di titik asal $(0, 0)$ dan berujung di $(x, y)$. Garis ini membentuk sudut $\theta$ terhadap sumbu-$x$ positif, diukur berlawanan arah jarum jam. Sekilas garis itu membentuk segitiga siku-siku dengan hipotenusa $r$ dan kaki-kaki $x$ serta $y$. Mirip dengan sebelumnya, kita definisikan
+
+$$
+\begin{aligned}
+\sin \theta &= \dfrac{y}{r} & \csc \theta &= \dfrac{r}{y} \\[1em]
+\cos \theta &= \dfrac{x}{r} & \sec \theta &= \dfrac{r}{x} \\[1em]
+\tan \theta &= \dfrac{y}{x} & \cot \theta &= \dfrac{x}{y}
+\end{aligned}
+$$
+
+Sekilas tidak ada bedanya dengan definisi sebelumnya. Tapi perhatikan: $r$ selalu positif karena ia panjang garis, sedangkan $x$ dan $y$ bisa negatif karena keduanya koordinat, bukan panjang sisi. Akibatnya, nilai keenam fungsi trigonometri kini bisa negatif, dan sudut yang lebih besar dari $90^\circ$ kini punya makna.
+
+## Tanda fungsi trigonometri di tiap kuadran
+
+Garis $r$ tadi bisa terletak di kuadran mana saja, tergantung besar sudut $\theta$:
+
+- Jika $0^\circ < \theta < 90^\circ$, garis berada di kuadran I.
+- Jika $90^\circ < \theta < 180^\circ$, garis berada di kuadran II.
+- Jika $180^\circ < \theta < 270^\circ$, garis berada di kuadran III.
+- Jika $270^\circ < \theta < 360^\circ$, garis berada di kuadran IV.
+
+Tanda fungsi trigonometri di tiap kuadran adalah sebagai berikut.
+
+<figure style={{ '--fig-w': '36rem' }}>
+  <Fragment set:html={f8} />
+  <figcaption>Tanda fungsi trigonometri di tiap kuadran.</figcaption>
+</figure>
+
+## Sudut-sudut berelasi
+
+Dalam trigonometri ada sudut-sudut yang saling berelasi, dan identitasnya sangat mempermudah perhitungan.
+
+Tidak perlu menghafal *semua* identitas sudut berelasi. Memori manusia ada batasnya, jadi lebih baik dipakai untuk hal-hal yang lebih esensial. Yang terpenting adalah memahami dari mana identitas-identitas itu berasal. Kalau alur berpikirnya sudah dipahami, identitasnya bisa diturunkan ulang sendiri kapan saja.
+
+### Kuadran II
+
+Seperti sudut istimewa di kuadran I, ada pula sudut istimewa yang lebih besar dari $90^\circ$. Sebagai contoh, sudut tumpul $120^\circ$ di kuadran II. Perhatikan gambar berikut.
+
+<figure style={{ '--fig-w': '20rem' }}>
+  <Fragment set:html={f9} />
+  <figcaption>Sudut $120^\circ$ dan pasangannya, $60^\circ$.</figcaption>
+</figure>
+
+$$
+\begin{aligned}
+\sin 120^\circ &= \dfrac{y}{r} = \sin 60^\circ = \dfrac{\sqrt{3}}{2} \\[1em]
+\cos 120^\circ &= \dfrac{-x}{r} = -\cos 60^\circ = -\dfrac{1}{2} \\[1em]
+\tan 120^\circ &= \dfrac{\sin 120^\circ}{\cos 120^\circ} = \dfrac{\sin 60^\circ}{-\cos 60^\circ} = -\tan 60^\circ = -\sqrt{3}
+\end{aligned}
+$$
+
+Coba hitung nilai fungsi trigonometri untuk $135^\circ$, $150^\circ$, dan $180^\circ$ dengan cara serupa. Akan muncul pola:
+
+$$
+\sin (180^\circ - \theta) = \sin \theta, \qquad
+\cos (180^\circ - \theta) = -\cos \theta, \qquad
+\tan (180^\circ - \theta) = -\tan \theta.
+$$
+
+Mari buktikan hubungan ini secara umum. Perhatikan ilustrasi berikut.
+
+<figure style={{ '--fig-w': '20rem' }}>
+  <Fragment set:html={f10} />
+  <figcaption>Sudut $\theta$ dan $180^\circ - \theta$.</figcaption>
+</figure>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\sin(180^\circ - \theta) = \sin \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Dari ilustrasi, $\sin (180^\circ - \theta) = \dfrac{y}{r}$ dan $\sin \theta = \dfrac{y}{r}$. Keduanya identik.
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\cos (180^\circ - \theta) = -\cos \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$\cos \theta = \dfrac{x}{r}$, sedangkan $\cos (180^\circ - \theta) = \dfrac{-x}{r} = -\cos \theta$.
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\tan (180^\circ - \theta) = -\tan \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Dengan dua identitas sebelumnya,
+
+$$
+\tan(180^\circ - \theta) = \dfrac{\sin(180^\circ - \theta)}{\cos(180^\circ - \theta)} = \dfrac{\sin \theta}{-\cos \theta} = -\tan \theta.
+$$
+
+</details>
+
+Pola ini menunjukkan hubungan *berpelurus* antara sudut di kuadran II dan kuadran I. Contohnya, $120^\circ$ berpelurus dengan $60^\circ$ karena $120^\circ + 60^\circ = 180^\circ$. Sekarang, berdasarkan ilustrasi di bawah, coba buktikan tiga identitas berikutnya sebagai latihan.
+
+<figure style={{ '--fig-w': '30rem' }}>
+  <Fragment set:html={f11} />
+  <figcaption>Sudut $\theta$ dan $90^\circ + \theta$.</figcaption>
+</figure>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\sin (90^\circ + \theta) = \cos \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Memutar garis $r$ sejauh $90^\circ$ berlawanan arah jarum jam memindahkan ujungnya dari $(x, y)$ ke $(-y, x)$. Jadi $\sin (90^\circ + \theta) = \dfrac{x}{r} = \cos \theta$.
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\cos (90^\circ + \theta) = -\sin \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Dengan titik ujung $(-y, x)$ tadi, $\cos (90^\circ + \theta) = \dfrac{-y}{r} = -\sin \theta$.
+
+</details>
+
+**Proposisi.** Untuk setiap sudut $\theta$, $\tan (90^\circ + \theta) = -\cot \theta$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+\tan(90^\circ + \theta) = \dfrac{\sin(90^\circ + \theta)}{\cos(90^\circ + \theta)} = \dfrac{\cos \theta}{-\sin \theta} = -\cot \theta.
+$$
+
+</details>
+
+### Kuadran III
+
+Selanjutnya kita perluas cakupan ke kuadran III, antara $180^\circ$ sampai $270^\circ$. Sejauh ini sudut-sudut istimewa berbentuk $90^\circ - \theta$, $90^\circ + \theta$, dan $180^\circ - \theta$, dengan $\theta$ sudut lancip yang istimewa. Kalau polanya dilanjutkan, kita dapatkan bentuk $180^\circ + \theta$ dan $270^\circ - \theta$, yang berada di kuadran III.
+
+Kali ini giliran Anda membuktikan identitasnya sendiri. Penalarannya mirip dengan sebelumnya. Buktikan identitas-identitas berikut, dengan $\theta$ sudut lancip:
+
+$$
+\begin{aligned}
+\sin (180^\circ + \theta) &= -\sin \theta & \sin (270^\circ - \theta) &= -\cos \theta \\
+\cos (180^\circ + \theta) &= -\cos \theta & \cos (270^\circ - \theta) &= -\sin \theta \\
+\tan (180^\circ + \theta) &= \tan \theta & \tan (270^\circ - \theta) &= \cot \theta
+\end{aligned}
+$$
+
+### Kuadran IV
+
+Seperti sebelumnya, coba buktikan identitas untuk sudut di kuadran IV ($\theta$ sudut lancip):
+
+$$
+\begin{aligned}
+\sin (270^\circ + \theta) &= -\cos \theta & \sin (360^\circ - \theta) &= -\sin \theta \\
+\cos (270^\circ + \theta) &= \sin \theta & \cos (360^\circ - \theta) &= \cos \theta \\
+\tan (270^\circ + \theta) &= -\cot \theta & \tan (360^\circ - \theta) &= -\tan \theta
+\end{aligned}
+$$
+
+### Sudut negatif
+
+Matematikawan umumnya sepakat bahwa sudut yang diukur berlawanan arah jarum jam bernilai positif, sedangkan yang searah jarum jam bernilai negatif. Jadi selain $\sin 30^\circ$, kita juga punya $\sin (-30^\circ)$. Bagaimana menghitung fungsi trigonometri untuk sudut negatif?
+
+<figure style={{ '--fig-w': '16rem' }}>
+  <Fragment set:html={f12} />
+  <figcaption>Sudut $\theta$ dan $-\theta$.</figcaption>
+</figure>
+
+Dari gambar, $\sin \theta = \dfrac{y}{r}$ dan $\cos \theta = \dfrac{x}{r}$, sedangkan $\sin (-\theta) = \dfrac{-y}{r}$ dan $\cos (-\theta) = \dfrac{x}{r}$. Dengan demikian,
+
+$$
+\sin (-\theta) = -\sin \theta, \qquad
+\cos (-\theta) = \cos \theta, \qquad
+\tan (-\theta) = -\tan \theta.
+$$
+
+Ketiga identitas ini mudah dibuktikan sendiri. Lebih lanjut, garis yang membentuk sudut $-\theta$ berimpit dengan garis yang membentuk sudut $360^\circ - \theta$. Secara umum,
+
+$$
+\sin (-\theta) = \sin (360^\circ - \theta),
+$$
+
+dan identitas ini tetap berlaku jika sinus diganti dengan kelima fungsi trigonometri lainnya.
+
+### Periodisitas fungsi trigonometri
+
+Fungsi trigonometri bersifat periodik: nilainya berulang setiap kelipatan $360^\circ$. Sebagai contoh, $\sin 390^\circ$ bisa ditulis sebagai $\sin (30^\circ + 360^\circ)$. Karena $360^\circ$ adalah satu putaran penuh, menambahkannya membuat garis kembali ke posisi semula, yakni pada sudut $30^\circ$:
+
+$$
+\sin 390^\circ = \sin 30^\circ = \dfrac{1}{2}.
+$$
+
+Begitu pula $750^\circ = 30^\circ + 2 \times 360^\circ$, sehingga $\sin 750^\circ = \sin 30^\circ$.
+
+Jadi menambahkan kelipatan $360^\circ$ tidak mengubah nilai fungsi. Secara umum, untuk sembarang bilangan bulat $n$,
+
+$$
+\begin{aligned}
+\sin (\theta \pm 360^\circ n) &= \sin \theta \\
+\cos (\theta \pm 360^\circ n) &= \cos \theta \\
+\tan (\theta \pm 180^\circ n) &= \tan \theta
+\end{aligned}
+$$
+
+Perhatikan bahwa periode tangen hanya $180^\circ$. Kosekan, sekan, dan kotangen mengikuti periode kebalikannya masing-masing.

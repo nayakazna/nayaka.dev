@@ -1,0 +1,517 @@
+---
+title: Kinematika
+lang: id
+date: 2023-02-15
+tags: [gerak, grafik, turunan, sudut]
+status: published
+field: fisika/mekanika
+series: { id: pengantar-mekanika, order: 2 }
+prerequisites: [trigonometri-dasar]
+description: Gerak lurus, gerak parabola, dan gerak melingkar beraturan, diturunkan dari definisi dan dibaca lewat grafik.
+---
+
+import Sidenote from '../../../apps/web/src/components/Sidenote.astro';
+import parabola from './fig/parabola.svg?raw';
+import incline from './fig/incline.svg?raw';
+
+**Kinematika** adalah cabang fisika yang mempelajari gerak benda tanpa memedulikan penyebabnya, yakni gaya. Ada tiga macam gerak yang akan kita selidiki di sini: gerak lurus (*rectilinear motion*), gerak parabola (*projectile motion*), dan gerak melingkar (*circular motion*).
+
+## Konsep dasar
+
+Besaran-besaran yang dipakai dalam kinematika antara lain posisi, jarak, perpindahan, kelajuan, kecepatan, dan percepatan. **Posisi** adalah letak benda pada suatu waktu terhadap suatu acuan. **Jarak** adalah panjang lintasan yang ditempuh benda dalam selang waktu tertentu, sedangkan **perpindahan** adalah perubahan posisinya dalam selang waktu itu. Kalau kita berjalan berkelok-kelok dari A ke B, jaraknya adalah panjang jalan yang dilalui, sedangkan perpindahannya adalah garis lurus dari A ke B.
+
+Secara matematis, perpindahan didefinisikan sebagai
+
+$$
+\Delta s := s' - s_0,
+$$
+
+dengan $s'$ dan $s_0$ berturut-turut posisi akhir dan posisi awal benda.<Sidenote>Subskrip 0 biasa menandakan "awal" atau "mula-mula", jadi $s_0$ bisa dibaca "posisi awal". Untuk "akhir" biasa dipakai tanda aksen ('). Ada juga yang memakai subskrip $i$ (*initial*) dan $f$ (*final*), misalnya $v_i$ dan $v_f$.</Sidenote>
+
+Misalkan benda berpindah sejauh $\Delta s$ dalam selang waktu $\Delta t = t' - t_0$.<Sidenote>Untuk mempermudah analisis, sering kali kita memilih $t_0 = 0$.</Sidenote> **Kecepatan rata-rata**nya didefinisikan sebagai
+
+$$
+\bar{v} := \dfrac{\text{perpindahan}}{\text{selang waktu}} = \dfrac{\Delta s}{\Delta t}, \tag{1}
+$$
+
+sedangkan **kelajuan rata-rata** memakai jarak sebagai pembilangnya:
+
+$$
+\bar{v} := \dfrac{\text{jarak tempuh total}}{\text{selang waktu}}.
+$$
+
+**Kelajuan** adalah besar kecepatan:<Sidenote>Bedakan kecepatan dengan kecepatan rata-rata. Di sini "kecepatan" saja berarti kecepatan sesaat, yang akan kita bahas nanti. Kecepatan rata-rata dan kelajuan rata-rata tidak selalu sama besar. Setelah satu putaran penuh pada lintasan melingkar, perpindahannya nol karena kita kembali ke posisi semula, tetapi jarak tempuhnya jelas tidak nol.</Sidenote> $v = |\vec{v}|$.
+
+Terakhir, **percepatan rata-rata** benda yang kecepatannya berubah dari $v_0$ menjadi $v'$ dalam selang waktu $\Delta t$ adalah
+
+$$
+\bar{a} := \dfrac{v' - v_0}{\Delta t} = \dfrac{\Delta v}{\Delta t}. \tag{2}
+$$
+
+## Kinematika dalam grafik
+
+Grafik membantu kita memvisualisasikan gerak. Ada tiga grafik yang sering dipakai: grafik posisi, kecepatan, dan percepatan terhadap waktu, yang berturut-turut disebut grafik $s$-$t$, $v$-$t$, dan $a$-$t$.<Sidenote>Juga biasa disebut grafik $s$ vs. $t$, dan seterusnya.</Sidenote> Waktu selalu diletakkan di sumbu mendatar.
+
+### Gradien: dari posisi ke kecepatan
+
+Pada grafik $s$-$t$ yang berupa garis lurus, gradiennya adalah
+
+$$
+m = \dfrac{\text{perubahan vertikal}}{\text{perubahan horizontal}} = \dfrac{\Delta s}{\Delta t},
+$$
+
+yang tidak lain adalah kecepatan. Jadi **gradien grafik $s$-$t$ merepresentasikan kecepatan**.
+
+Bagaimana kalau grafiknya melengkung? Kecepatan pada suatu waktu tertentu direpresentasikan oleh gradien *garis singgung* di titik itu. Dalam kalkulus, gradien garis singgung grafik suatu fungsi adalah turunan fungsi tersebut, sehingga kecepatan adalah turunan perpindahan terhadap waktu:
+
+$$
+v = \dfrac{ds}{dt}. \tag{3}
+$$
+
+Penalaran yang sama berlaku untuk kecepatan: gradien garis singgung pada grafik $v$-$t$ adalah percepatan, atau
+
+$$
+a = \dfrac{dv}{dt}. \tag{4}
+$$
+
+Bagaimana dengan kecepatan *rata-rata* dari $t = 0$ hingga $t = T$? Menurut persamaan (1), nilainya $(s_2 - s_1)/T$, yang sama saja dengan gradien garis lurus yang menghubungkan titik pada $t = 0$ dengan titik pada $t = T$. Jadi **kecepatan rata-rata adalah gradien garis lurus yang menghubungkan posisi awal dan posisi akhir**. Hal serupa berlaku untuk percepatan rata-rata.
+
+### Luas: dari kecepatan ke perpindahan
+
+Sekarang tinjau grafik $v$-$t$ yang berupa garis lurus dari $v_i$ ke $v_f$. Daerah di bawahnya dari $t = 0$ sampai $t = T$ berbentuk trapesium seluas $\tfrac{1}{2}(v_i + v_f)T$. Ekspresi ini adalah hasil kali kecepatan dengan waktu, yaitu perpindahan. Jadi **luas daerah di bawah grafik $v$-$t$ sama dengan perpindahan**.
+
+Dalam kalkulus, luas di bawah grafik suatu fungsi adalah integralnya, sehingga perpindahan adalah integral kecepatan terhadap waktu:
+
+$$
+s = s_0 + \int_0^t v \, dt. \tag{5}
+$$
+
+Penalaran yang mirip berlaku untuk grafik $a$-$t$:
+
+$$
+v = v_0 + \int_0^t a \, dt. \tag{6}
+$$
+
+## Kecepatan sesaat
+
+Misalkan sebuah mobil bergerak dari posisi 0 ke 100 m dalam 5 detik dengan kecepatan yang tidak konstan. Kecepatan rata-ratanya mudah dicari: $\bar{v} = 100/5 = 20$ m/s. Tapi berapa kecepatannya tepat pada $t = 3$ detik? Di mobil, kita cukup melihat spidometer, yang menunjukkan kecepatan pada tiap saat. Kecepatan inilah yang disebut **kecepatan sesaat**.
+
+Kecepatan rata-rata tadi ditinjau pada selang waktu yang besar, $\Delta t = 5$ detik. Untuk kecepatan sesaat, kita memakai selang waktu yang sangat kecil dan mendekati nol, $\Delta t \to 0$.<Sidenote>Dalam kalkulus, perubahan dalam interval yang sangat kecil ditulis dengan mengganti $\Delta$ menjadi $d$. Jadi alih-alih $\Delta s$ dan $\Delta t$, kita menulis $ds$ dan $dt$.</Sidenote>
+
+**Definisi.** Kecepatan sesaat adalah kecepatan benda tepat pada saat tertentu:
+
+$$
+v = \lim_{\Delta t \to 0} \dfrac{\Delta s}{\Delta t} = \dfrac{ds}{dt}.
+$$
+
+Seperti dibahas sebelumnya, representasi grafisnya adalah gradien garis singgung pada grafik $s$-$t$. Serupa dengan itu, **percepatan sesaat** didefinisikan sebagai
+
+$$
+a = \lim_{\Delta t \to 0} \dfrac{\Delta v}{\Delta t} = \dfrac{dv}{dt}.
+$$
+
+## Gerak lurus
+
+Gerak lurus dibagi menjadi dua: gerak lurus beraturan (GLB) dan gerak lurus berubah beraturan (GLBB).
+
+### Gerak lurus beraturan
+
+Pada GLB, kecepatan benda selalu konstan ($v = v_0$)<Sidenote>Kalau kecepatannya konstan, kecepatannya selalu sama dengan kecepatan mula-mula.</Sidenote> dan percepatannya nol ($a = 0$). Hubungan kecepatan dengan perpindahan adalah
+
+$$
+\Delta s = vt. \tag{7}
+$$
+
+Grafik $a$-$t$ GLB berupa garis mendatar di $a = 0$. Grafik $v$-$t$-nya juga garis mendatar, di $v = v_0$ (atau di $-v_0$ jika benda bergerak ke arah negatif).<Sidenote>Gradien garis mendatar adalah nol. Karena percepatan adalah gradien kecepatan, percepatannya nol, dan memang begitulah GLB.</Sidenote> Luas di bawah grafik $v$-$t$ berupa persegi panjang dengan panjang $t$ dan lebar $v$, sehingga $\Delta s = vt$, persis persamaan (7). Jika kecepatannya negatif, luas "di atas" grafik itu adalah perpindahan ke arah negatif.
+
+Adapun grafik $s$-$t$ GLB berupa garis lurus dengan gradien $m = \Delta s / \Delta t = v_0$.
+
+### Gerak lurus berubah beraturan
+
+Pada GLBB, percepatan benda konstan sehingga kecepatannya bisa naik (dipercepat, $a > 0$) atau turun (diperlambat, $a < 0$). Dari persamaan (2), dengan $v$ kecepatan pada waktu $t$,
+
+$$
+a = \dfrac{v - v_0}{t - t_0}.
+$$
+
+Menyendirikan $v$ dan memilih $t_0 = 0$, kita dapatkan
+
+$$
+v = v_0 + at. \tag{8}
+$$
+
+Kecepatan rata-ratanya adalah<Sidenote>Menurut persamaan (8), kecepatan benda pada detik ke-0, ke-1, ke-2, dan seterusnya adalah $v_0$, $v_0 + a$, $v_0 + 2a$, …, membentuk barisan aritmetika. Jumlah $n$ suku pertama barisan aritmetika adalah $\tfrac{n}{2}(\text{suku pertama} + \text{suku terakhir})$, jadi rata-ratanya adalah $\tfrac{1}{2}(v_0 + v)$.</Sidenote>
+
+$$
+\bar{v} = \dfrac{v_0 + v}{2}. \tag{9}
+$$
+
+Dari persamaan (1), perpindahannya adalah $\Delta s = \bar{v} \, t$. Substitusikan persamaan (9):
+
+$$
+\Delta s = \dfrac{v_0 + v}{2} \, t. \tag{10}
+$$
+
+Substitusikan persamaan (8) untuk $v$:
+
+$$
+\Delta s = \left( \dfrac{v_0 + v_0 + at}{2} \right) t = \left( \dfrac{2v_0 + at}{2} \right) t = v_0 t + \tfrac{1}{2} a t^2.
+$$
+
+Jika posisi awal dan posisi pada waktu $t$ adalah $s_0$ dan $s$, maka $\Delta s = s - s_0$, sehingga
+
+$$
+s = s_0 + v_0 t + \tfrac{1}{2} a t^2. \tag{11}
+$$
+
+Kita pakai persamaan (10) sekali lagi. Kalikan kedua ruasnya dengan $a$:
+
+$$
+a \, \Delta s = \dfrac{v + v_0}{2} \cdot at.
+$$
+
+Dari persamaan (8), $at = v - v_0$. Substitusikan:
+
+$$
+a \, \Delta s = \dfrac{(v + v_0)(v - v_0)}{2}
+\quad \Longrightarrow \quad
+2a \, \Delta s = v^2 - v_0^2,
+$$
+
+sehingga
+
+$$
+v^2 = v_0^2 + 2a \, \Delta s. \tag{12}
+$$
+
+Persamaan (8), (11), dan (12) adalah persamaan utama GLBB.
+
+Grafik $a$-$t$ GLBB berupa garis mendatar, dan luas di bawahnya dalam selang $\Delta t$ adalah perubahan kecepatan, $a \, \Delta t = \Delta v$. Grafik $v$-$t$-nya berupa garis lurus dengan kemiringan $a$: miring ke atas jika benda dipercepat dan ke bawah jika diperlambat. Seperti biasa, luas di bawahnya adalah perpindahan. Adapun menurut persamaan (11), $s$ adalah fungsi kuadrat dari $t$,<Sidenote>Pindahkan semua suku ke satu ruas: $\tfrac{1}{2}at^2 + v_0 t + (s_0 - s) = 0$, mirip bentuk umum $Ax^2 + Bx + C = 0$ dengan $x = t$, $A = \tfrac{1}{2}a$, $B = v_0$, dan $C = s_0 - s$.</Sidenote> sehingga grafik $s$-$t$-nya berupa parabola: terbuka ke atas jika $a > 0$ dan ke bawah jika $a < 0$.
+
+### Gerak vertikal
+
+Gerak vertikal adalah gerak sepanjang sumbu tegak (sumbu-$y$). Di dekat permukaan Bumi, setiap benda ditarik gravitasi sehingga mengalami percepatan ke arah pusat Bumi sebesar $a = -g$.<Sidenote>Tanda minus muncul karena kita mengambil arah atas sebagai positif. Bagi kita yang kecil dibandingkan Bumi, arah ke pusat Bumi adalah "bawah".</Sidenote> Tanah biasanya dijadikan acuan ($y = 0$).
+
+Untuk menekankan bahwa geraknya terjadi di sumbu-$y$, kita tulis kecepatannya sebagai $v_{y0}$ dan $v_y$, mengganti $s$ dengan $y$, dan $a$ dengan $-g$. Persamaan (8), (11), dan (12) menjadi
+
+$$
+\begin{aligned}
+v_y &= v_{y0} - gt, \\
+y &= y_0 + v_{y0} t - \tfrac{1}{2} g t^2, \\
+v_y^2 &= v_{y0}^2 - 2g \, \Delta y.
+\end{aligned}
+$$
+
+**Contoh (jatuh bebas).** Misalkan benda dijatuhkan, bukan dilempar, dari ketinggian $h$ ($y_0 = h$). Karena hanya dilepaskan, kecepatan awalnya nol ($v_{y0} = 0$), sehingga
+
+$$
+v_y = -gt, \qquad y = h - \tfrac{1}{2} g t^2, \qquad v_y^2 = -2g \, \Delta y.
+$$
+
+Saat menyentuh tanah, $y = 0$. Jadi waktu dari saat dilepaskan hingga jatuh adalah
+
+$$
+0 = h - \tfrac{1}{2} g t^2 \iff t = \sqrt{\dfrac{2h}{g}},
+$$
+
+dan kelajuannya saat menumbuk tanah adalah
+
+$$
+v_y^2 = -2g(0 - h) \iff |v_y| = \sqrt{2gh}.
+$$
+
+**Contoh (dilempar ke atas).** Misalkan benda dilempar tegak ke atas dengan kecepatan awal $v_{y0}$ dari tanah. Benda naik hingga mencapai ketinggian maksimum $h_\text{max}$, tempat kecepatannya nol ($v_y = 0$).<Sidenote>Kalau kecepatan vertikalnya belum nol, benda masih bisa naik lebih tinggi, sehingga titik itu belum ketinggian maksimum.</Sidenote> Waktu untuk mencapai titik itu adalah
+
+$$
+0 = v_{y0} - gt \iff t = \dfrac{v_{y0}}{g}. \tag{13}
+$$
+
+Bagaimana dengan waktu hingga benda kembali ke tanah? Saat itu ketinggiannya kembali nol ($y = y_0 = 0$), sehingga
+
+$$
+0 = v_{y0} t - \tfrac{1}{2} g t^2 = \left( v_{y0} - \tfrac{1}{2} g t \right) t.
+$$
+
+Selain $t = 0$ (saat benda dilempar), solusinya adalah
+
+$$
+t = \dfrac{2 v_{y0}}{g}. \tag{14}
+$$
+
+Waktu naik-turun ternyata dua kali waktu naiknya saja. Terakhir, ketinggian maksimumnya:
+
+$$
+0 = v_{y0}^2 - 2g(h_\text{max} - 0) \iff h_\text{max} = \dfrac{v_{y0}^2}{2g}. \tag{15}
+$$
+
+Setelah mencapai ketinggian maksimum, benda jatuh bebas hingga menyentuh tanah lagi.
+
+### Gerak pada bidang miring
+
+Misalkan sebuah benda diletakkan di atas bidang miring licin dengan sudut kemiringan $\theta$. Benda pasti meluncur turun karena gravitasi, tetapi geraknya miring, bukan tegak ke bawah, sehingga percepatannya jelas bukan $-g$. Bagaimana menganalisisnya?
+
+Kita pakai teknik **mengubah sumbu koordinat**. Sumbu Kartesius boleh digeser atau diputar sesuai kebutuhan. Di sini kita putar sumbunya sehingga sumbu-$x$ sejajar bidang miring dan sumbu-$y$ tegak lurus bidang miring, agar gerak menuruni bidang sepenuhnya berada di sumbu-$x$.
+
+<figure style={{ '--fig-w': '22rem' }}>
+  <Fragment set:html={incline} />
+  <figcaption>Percepatan gravitasi diuraikan menurut sumbu yang sejajar dan tegak lurus bidang miring.</figcaption>
+</figure>
+
+Menguraikan $g$ menurut sumbu yang baru, percepatan yang searah bidang miring adalah $g \sin \theta$. Percepatan inilah yang kita pakai saat meninjau gerak benda di bidang miring.<Sidenote>Komponen yang tegak lurus bidang, $g \cos \theta$, tidak perlu dipedulikan dulu. Komponen ini baru berperan saat kita membahas gaya dalam dinamika.</Sidenote>
+
+## Gerak parabola
+
+Gerak parabola adalah gerak dua dimensi pada lintasan berbentuk parabola. Misalkan sebuah peluru meriam ditembakkan dengan sudut $\theta_0$ terhadap tanah dan kecepatan awal $v_0$. Dengan asumsi percepatan gravitasi konstan, hambatan udara diabaikan, dan rotasi Bumi tidak berpengaruh, lintasannya berupa parabola simetris.
+
+<figure style={{ '--fig-w': '24rem' }}>
+  <Fragment set:html={parabola} />
+  <figcaption>Lintasan parabola. $h_\text{max}$ dan $R$ berturut-turut adalah tinggi maksimum dan jangkauan horizontal maksimum. Di puncak, kecepatannya hanya tersisa komponen mendatar.</figcaption>
+</figure>
+
+Pada 1608, Galileo Galilei mengemukakan bahwa gerak parabola pada dasarnya adalah perpaduan GLB di sumbu mendatar dan GLBB di sumbu tegak. Karena hambatan udara diabaikan, kecepatan di sumbu-$x$ konstan, sedangkan di sumbu-$y$ geraknya dipengaruhi gravitasi. Mari kita analisis secara matematis.
+
+Kecepatan awal diuraikan menjadi
+
+$$
+v_{x0} = v_0 \cos \theta_0 \qquad \text{dan} \qquad v_{y0} = v_0 \sin \theta_0.
+$$
+
+Di sumbu-$x$ kecepatannya konstan, $v_x = v_{x0}$, sehingga
+
+$$
+x = v_0 \cos \theta_0 \cdot t. \tag{16}
+$$
+
+Di sumbu-$y$ benda mengalami percepatan $g$ ke bawah, sehingga
+
+$$
+y = y_0 + v_0 \sin \theta_0 \cdot t - \tfrac{1}{2} g t^2. \tag{17}
+$$
+
+Dari persamaan (16), $t = x / (v_0 \cos \theta_0)$. Substitusikan ke persamaan (17):
+
+$$
+\begin{aligned}
+y &= y_0 + v_0 \sin \theta_0 \left( \dfrac{x}{v_0 \cos \theta_0} \right) - \dfrac{1}{2} g \left( \dfrac{x}{v_0 \cos \theta_0} \right)^2 \\[0.5em]
+y &= y_0 + \tan \theta_0 \cdot x - \dfrac{g}{2 v_0^2 \cos^2 \theta_0} \cdot x^2,
+\end{aligned}
+$$
+
+yang merupakan persamaan kuadrat $y = Ax^2 + Bx + C$.<Sidenote>Di sini $A = -\dfrac{g}{2v_0^2 \cos^2 \theta_0}$, $B = \tan \theta_0$, dan $C = y_0$. Karena $A < 0$, kurvanya terbuka ke bawah.</Sidenote> Grafik persamaan kuadrat adalah parabola, jadi persamaan ini membuktikan secara matematis bahwa lintasan gerak parabola memang benar-benar parabola. Persamaan ini juga berguna untuk soal-soal gerak parabola yang melibatkan koordinat.
+
+Kapan benda mencapai tinggi maksimum, dan berapa tingginya? Substitusikan $v_{y0} = v_0 \sin \theta_0$ ke persamaan (13) dan (15):
+
+$$
+t = \dfrac{v_0 \sin \theta_0}{g}, \qquad h_\text{max} = \dfrac{v_0^2 \sin^2 \theta_0}{2g}.
+$$
+
+Kapan benda jatuh ke tanah, dan berapa jangkauan maksimumnya? Dari persamaan (14),
+
+$$
+t = \dfrac{2 v_0 \sin \theta_0}{g}.
+$$
+
+Saat itu benda telah menempuh jangkauan maksimum di sumbu mendatar. Substitusikan ke persamaan (16) untuk $x = R$:
+
+$$
+R = (v_0 \cos \theta_0) \left( \dfrac{2 v_0 \sin \theta_0}{g} \right) = \dfrac{v_0^2 \cdot 2 \sin \theta_0 \cos \theta_0}{g} = \dfrac{v_0^2 \sin 2\theta_0}{g}. \tag{18}
+$$
+
+**Proposisi.** Sudut elevasi dengan jangkauan terjauh adalah $45^\circ$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Karena $v_0$ dan $g$ konstan, menurut persamaan (18) $R$ maksimum ketika $\sin 2\theta_0$ maksimum. Nilai maksimum sinus adalah 1, sehingga
+
+$$
+\sin 2\theta_0 = 1 = \sin 90^\circ \iff 2\theta_0 = 90^\circ \iff \theta_0 = 45^\circ.
+$$
+
+</details>
+
+**Proposisi.** Perbandingan tinggi maksimum dengan jangkauan maksimum adalah
+
+$$
+\dfrac{h_\text{max}}{R} = \dfrac{\tan \theta_0}{4}.
+$$
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+\dfrac{h_\text{max}}{R} = \dfrac{v_0^2 \sin^2 \theta_0 / 2g}{2 v_0^2 \sin \theta_0 \cos \theta_0 / g} = \dfrac{\sin \theta_0}{4 \cos \theta_0} = \dfrac{\tan \theta_0}{4}.
+$$
+
+</details>
+
+**Proposisi.** Tinggi maksimum sama dengan jangkauan maksimum saat sudut elevasinya sekitar $75{,}96^\circ$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+Jika $h_\text{max} = R$, maka $h_\text{max}/R = 1$. Dari proposisi sebelumnya,
+
+$$
+\dfrac{\tan \theta_0}{4} = 1 \iff \tan \theta_0 = 4 \iff \theta_0 = \tan^{-1} 4 \approx 75{,}96^\circ.
+$$
+
+</details>
+
+## Gerak melingkar beraturan
+
+**Gerak melingkar beraturan** adalah gerak pada lintasan lingkaran dengan kelajuan konstan. Meski kelajuannya konstan, benda tetap mengalami percepatan karena arah kecepatannya terus berubah. Arah kecepatannya selalu tangensial (tegak lurus jari-jari), sedangkan percepatannya radial (menuju pusat lingkaran). Kecepatan di sini lebih sering disebut **kecepatan linear**, karena nanti akan ada besaran lain yang juga memakai kata "kecepatan".
+
+Misalkan pada lingkaran berjari-jari $R$ sebuah partikel bergerak dari titik A ke B, menempuh busur sepanjang $s$ dan menyapu sudut pusat $\theta$. Jika $\theta$ dinyatakan dalam radian, maka menurut definisi radian,
+
+$$
+s = R\theta. \tag{19}
+$$
+
+Jika benda bergerak dengan kelajuan $v$ selama $t$, maka $s = vt$, sehingga<Sidenote>Persamaan ini hanya alat bantu untuk menurunkan rumus berikutnya. Tidak perlu dihafalkan.</Sidenote>
+
+$$
+R\theta = vt. \tag{20}
+$$
+
+Untuk satu putaran penuh ($\theta = 2\pi$) dalam waktu $T$, persamaan (20) memberikan
+
+$$
+2\pi R = vT \iff T = \dfrac{2\pi R}{v}.
+$$
+
+$T$ disebut **periode**, yakni waktu yang diperlukan untuk menempuh satu putaran penuh.
+
+### Percepatan sentripetal
+
+Misalkan sebuah partikel mula-mula bergerak dengan kecepatan $\vec{v}_1$ di titik yang membentuk sudut $\theta_1$ terhadap sumbu mendatar. Beberapa saat kemudian kecepatannya menjadi $\vec{v}_2$ di sudut $\theta_2$.
+
+**Definisi.** *Perpindahan sudut* $\Delta\theta$ adalah sudut yang disapu benda yang bergerak melingkari titik pusat O dari sudut $\theta_1$ hingga $\theta_2$:
+
+$$
+\Delta\theta = \theta_2 - \theta_1.
+$$
+
+Sudut yang berlawanan arah jarum jam disepakati positif, dan sebaliknya.
+
+Karena kecepatan selalu tegak lurus jari-jari, sudut antara $\vec{v}_1$ dan $\vec{v}_2$ sama dengan sudut antara kedua jari-jarinya, yaitu $\Delta\theta$. Sekarang bayangkan gerak ini terjadi dalam selang waktu yang sangat singkat ($\Delta t \to 0$), sehingga $\Delta\theta$ sangat kecil. Kita punya dua segitiga sama kaki dengan sudut puncak $\Delta\theta$:
+
+- segitiga dari dua jari-jari sepanjang $R$, dengan alas (hampir sama dengan busur) $R\,\Delta\theta$;
+- segitiga dari vektor $\vec{v}_1$, $\vec{v}_2$, dan $\Delta\vec{v} = \vec{v}_2 - \vec{v}_1$, dengan kaki sepanjang $v$ karena $|\vec{v}_1| = |\vec{v}_2| = v$.
+
+Kedua sudut alasnya sama-sama $\alpha = (180^\circ - \Delta\theta)/2$. Karena sudut-sudutnya sama, kedua segitiga sebangun, sehingga perbandingan sisinya sama:
+
+$$
+\dfrac{R\,\Delta\theta}{R} = \dfrac{\Delta v}{v} \quad \Longrightarrow \quad \Delta\theta = \dfrac{\Delta v}{v}.
+$$
+
+Dari persamaan (20), $\Delta\theta = v\,\Delta t / R$. Substitusikan:
+
+$$
+\dfrac{v\,\Delta t}{R} = \dfrac{\Delta v}{v}
+\quad \Longrightarrow \quad
+\dfrac{v^2}{R} = \dfrac{\Delta v}{\Delta t} = a \qquad (\Delta t \to 0).
+$$
+
+Percepatan ini disebut **percepatan sentripetal**:
+
+$$
+a_c = \dfrac{v^2}{R}.
+$$
+
+Perhatikan bahwa jika $\Delta\theta$ mendekati nol, $\alpha$ mendekati $90^\circ$. Artinya $\Delta\vec{v}$ cenderung tegak lurus terhadap kecepatan. Karena kecepatan arahnya tangensial, $\Delta\vec{v}$ arahnya radial, menuju pusat. Percepatan $\vec{a}_c$ pada dasarnya adalah $\Delta\vec{v}$ dikalikan skalar $1/\Delta t$, jadi arahnya juga radial. Itulah sebabnya ia disebut "sentripetal", yang berarti "cenderung menuju pusat".
+
+Fakta ini memberi cara pandang yang intuitif. Dalam gerak melingkar, benda sebenarnya "ingin" bergerak lurus, tetapi terus ditarik atau didorong menuju suatu titik pusat sehingga arah kecepatannya berubah. Proses ini berlangsung terus-menerus sehingga lintasannya melingkar. Yang menarik atau mendorong benda itu adalah gaya, yang menyebabkan percepatan, dalam hal ini percepatan sentripetal.
+
+### Kecepatan sudut
+
+Ada satu besaran lagi dalam gerak melingkar beraturan, yaitu **kecepatan sudut**, yang pada dasarnya menyatakan seberapa cepat benda berputar.
+
+**Definisi.** Jika pada $t_1$ benda membentuk sudut $\theta_1$ dan pada $t_2$ membentuk sudut $\theta_2$, kecepatan sudut rata-ratanya adalah
+
+$$
+\bar{\omega} = \dfrac{\theta_2 - \theta_1}{t_2 - t_1} = \dfrac{\Delta\theta}{\Delta t},
+$$
+
+dan kecepatan sudut sesaatnya adalah
+
+$$
+\omega = \lim_{\Delta t \to 0} \dfrac{\Delta\theta}{\Delta t} = \dfrac{d\theta}{dt}.
+$$
+
+**Proposisi (hubungan kecepatan linear dan kecepatan sudut).** Jika benda bergerak melingkar dengan kecepatan linear $v$ dan kecepatan sudut $\omega$ pada lingkaran berjari-jari $R$, maka $v = R\omega$.
+
+<details class="proof">
+<summary>Bukti</summary>
+
+$$
+v = \dfrac{ds}{dt} = \dfrac{d}{dt}(R\theta) = R \dfrac{d\theta}{dt} = R\omega.
+$$
+
+</details>
+
+Kecepatan sudut juga bisa dipandang sebagai vektor, yaitu hasil kali silang vektor posisi dengan vektor kecepatan:
+
+$$
+\vec{\omega} = \dfrac{1}{r^2} \, \vec{r} \times \vec{v}.
+$$
+
+Arahnya mengikuti kaidah sekrup: kalau sekrup diputar dari $\vec{r}$ ke $\vec{v}$, sekrup akan bergerak searah $\vec{\omega}$. Definisi ini konsisten dengan yang sebelumnya, karena $\vec{r}$ dan $\vec{v}$ saling tegak lurus:
+
+$$
+|\vec{\omega}| = \dfrac{1}{r^2} |\vec{r} \times \vec{v}| = \dfrac{1}{r^2} \cdot rv \sin 90^\circ = \dfrac{v}{r}
+\quad \therefore \quad v = \omega r.
+$$
+
+Sebagai latihan, coba tentukan dimensi dan satuan $\omega$.
+
+### Hubungan roda-roda
+
+Ada tiga macam hubungan roda-roda: sepusat, setali, dan bersinggungan. Masing-masing menentukan hubungan kecepatan linear dan kecepatan sudut kedua roda.
+
+**Roda sepusat.** Dua roda yang berbagi sumbu putar yang sama berputar ke arah yang sama. Ketika roda 1 menempuh satu putaran, roda 2 juga menempuh satu putaran, sehingga kecepatan sudutnya sama:
+
+$$
+\omega_1 = \omega_2.
+$$
+
+Karena $\omega = v/r$,
+
+$$
+\dfrac{v_1}{r_1} = \dfrac{v_2}{r_2}, \quad \text{atau} \quad \dfrac{v_1}{v_2} = \dfrac{r_1}{r_2}.
+$$
+
+Jika $r_2 < r_1$, maka $v_2 < v_1$: roda yang lebih kecil punya kecepatan linear yang lebih kecil.
+
+**Roda setali.** Dua roda dihubungkan tali tegang yang cukup kesat sehingga tidak slip, dan keduanya berputar ke arah yang sama. Dalam waktu yang sama, ruas tali di roda 1 dan di roda 2 menempuh jarak yang sama, sehingga kecepatan linearnya sama:
+
+$$
+v_1 = v_2.
+$$
+
+Karena $v = \omega r$,
+
+$$
+\omega_1 r_1 = \omega_2 r_2, \quad \text{atau} \quad \dfrac{\omega_1}{\omega_2} = \dfrac{r_2}{r_1}.
+$$
+
+Jika $r_2 < r_1$, maka $\omega_2 > \omega_1$: roda yang lebih kecil berputar lebih cepat, seperti yang kita lihat pada roda gigi di berbagai mesin.
+
+**Roda bersinggungan.** Dua roda yang saling bersentuhan pada satu titik pasti berputar berlawanan arah. Jika tidak ada gerak relatif di antara keduanya, kecepatan di titik singgungnya haruslah sama:
+
+$$
+v_1 = v_2,
+$$
+
+dan seperti sebelumnya berlaku
+
+$$
+\dfrac{\omega_1}{\omega_2} = \dfrac{r_2}{r_1}.
+$$
+
+## Referensi
+
+- Morin, David. (2014). *Problems and Solutions in Introductory Mechanics*.
+- Kanginan, Marthen. (2013). *Fisika untuk SMA/MA Kelas X*. Jakarta: Erlangga.
+- Verma, H.C. (2008). *Concepts of Physics* (jilid 1). New Delhi: Bharati Bhawan.
+- Halliday, David; Resnick, Robert; Krane, Kenneth S. (1992). *Physics* (edisi ke-4). New York: John Wiley and Sons.
