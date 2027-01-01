@@ -1,10 +1,10 @@
 // sections that are still empty placeholders. they stay out of search results (noindex) and out of
 // the sitemap until their collection has content: delete a section from this list when it does
 // (topster: once content/topster/*.yaml holds real picks instead of the placeholders)
-export const placeholderSections = ['portfolio', 'slides', 'cheatsheets', 'topster'] as const;
+export const placeholderSections = ['portfolio', 'topster'] as const;
 
 // inner pages that get their own generated social card (src/pages/og); the home page keeps public/og.jpg
-export const ogPages = ['portfolio', 'blog', 'library', 'notes', 'slides', 'cheatsheets', 'uses', 'topster'] as const;
+export const ogPages = ['portfolio', 'blog', 'library', 'uses', 'topster'] as const;
 
 // pages that are never indexed: dev fixtures
 export const unlisted = ['typetest'] as const;

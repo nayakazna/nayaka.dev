@@ -30,7 +30,6 @@ interface Line {
 
 const dirs: Record<string, string[]> = {
   '': ['portfolio/', 'blog/', 'library/', 'topster/', 'uses/', 'cv.pdf'],
-  library: ['notes/', 'slides/', 'cheatsheets/'],
 };
 const commands = ['help', 'whoami', 'ls', 'cd', 'pwd', 'cat', 'open', 'email', 'neofetch', 'theme', 'lang', 'echo', 'sudo', 'clear', 'exit'];
 

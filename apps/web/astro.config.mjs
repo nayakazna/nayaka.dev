@@ -11,6 +11,8 @@ import rehypeTemml from './src/plugins/rehype-temml.mjs';
 export default defineConfig({
   site: 'https://nayaka.dev',
   trailingSlash: 'always',
+  // the library was once split into kinds; notes live at /notes/<slug>/ and their index is the library
+  redirects: { '/notes/': '/library/', '/id/notes/': '/id/library/' },
   // $…$ and $$…$$ in MDX become native MathML at build time (spec D6)
   markdown: {
     remarkPlugins: [remarkMath],

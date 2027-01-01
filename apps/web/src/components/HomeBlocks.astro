@@ -21,22 +21,13 @@ const work = localizedEntries(await getCollection('projects', (p) => p.data.stat
   .slice(0, 4);
 const projectHref = (p: (typeof work)[number]) => p.data.links.demo ?? p.data.links.repo ?? p.data.links.paper;
 
-// latest: posts, notes, slides and cheatsheets in one list, newest first. posts and notes have pages of their
-// own; slides and cheatsheets link to their shelf until they get one
+// latest: posts and notes in one list, newest first
 const published = <T extends { data: { status: string } }>(e: T) => e.data.status === 'published';
-const [blog, notes, slides, cheatsheets] = await Promise.all([
-  getCollection('blog', published),
-  getCollection('notes', published),
-  getCollection('slides', published),
-  getCollection('cheatsheets', published),
-]);
+const [blog, notes] = await Promise.all([getCollection('blog', published), getCollection('notes', published)]);
 type Latest = { kind: UIKey; shelf: string; title: string; date: Date; href: string };
-const shelf = (kind: 'notes' | 'slides' | 'cheatsheets') => localizePath(locale, `/${kind}/`);
 const latest: Latest[] = [
   ...localizedEntries(blog, locale).map((p) => ({ kind: 'nav.blog' as const, shelf: localizePath(locale, '/blog/'), title: p.data.title, date: p.data.date, href: localizePath(locale, `/blog/${entrySlug(p)}/`) })),
-  ...localizedEntries(notes, locale).map((n) => ({ kind: 'nav.notes' as const, shelf: shelf('notes'), title: n.data.title, date: n.data.date, href: localizePath(locale, `/notes/${entrySlug(n)}/`) })),
-  ...localizedEntries(slides, locale).map((s) => ({ kind: 'nav.slides' as const, shelf: shelf('slides'), title: s.data.title, date: s.data.date, href: shelf('slides') })),
-  ...localizedEntries(cheatsheets, locale).map((c) => ({ kind: 'nav.cheatsheets' as const, shelf: shelf('cheatsheets'), title: c.data.title, date: c.data.date, href: shelf('cheatsheets') })),
+  ...localizedEntries(notes, locale).map((n) => ({ kind: 'nav.notes' as const, shelf: localizePath(locale, '/library/'), title: n.data.title, date: n.data.date, href: localizePath(locale, `/notes/${entrySlug(n)}/`) })),
 ]
   .sort((a, b) => b.date.getTime() - a.date.getTime())
   .slice(0, 3);

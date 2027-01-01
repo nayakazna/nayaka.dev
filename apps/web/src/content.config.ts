@@ -106,16 +106,6 @@ const notes = defineCollection({
   }),
 });
 
-const slides = defineCollection({
-  loader: localized(`${root}/slides`, '*/meta.*.yaml'),
-  schema: common.extend({ event: z.string(), venue: z.string().optional() }),
-});
-
-const cheatsheets = defineCollection({
-  loader: localized(`${root}/cheatsheets`, '*/meta.*.yaml'),
-  schema: common.extend({ course: z.string() }),
-});
-
 // the landing page's music shelf
 const music = defineCollection({
   loader: glob({ base: `${root}/music`, pattern: '*.yaml' }),
@@ -158,4 +148,4 @@ const pages = defineCollection({
   schema: common,
 });
 
-export const collections = { blog, projects, story, fields, series, notes, slides, cheatsheets, music, topster, pages };
+export const collections = { blog, projects, story, fields, series, notes, music, topster, pages };
