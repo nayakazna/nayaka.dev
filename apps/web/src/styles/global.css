@@ -63,9 +63,11 @@
 /* ---------- base: the printed page ---------- */
 @layer base {
   :root {
-    /* the javanese face is unicode-range limited, so listing it first only claims Aksara Jawa */
-    --font-body: var(--font-javanese), var(--font-sans), sans-serif;
-    --font-display: var(--font-javanese), var(--font-serif), serif;
+    /* the javanese face comes after the latin ones: it is unicode-range limited, so it still takes every
+       Aksara Jawa glyph, but the first face in a stack sets the line metrics, and its tall ascent and descent
+       (about 2em) lifted every latin label off-centre */
+    --font-body: var(--font-sans), var(--font-javanese), sans-serif;
+    --font-display: var(--font-serif), var(--font-javanese), serif;
     --measure: 34rem;
     --margin-col: 15rem;
     --gutter: 2.5rem;
